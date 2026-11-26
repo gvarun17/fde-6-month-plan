@@ -1,105 +1,110 @@
-# Week 22 — Production readiness: monitoring, auth, reliability and incidents
+# Week 22 — Cloud AI on AWS II: AgentCore, agent memory and multi-cloud AI
 
-**Phase:** Phase 4 — Cloud and production delivery (weeks 19–23)  
+**Phase:** Phase 4 — Advanced AI, agents and cloud AI (weeks 18–23)  
 **Dates:** Mon 26 Apr 2027 to Sun 02 May 2027  
 **Time:** Mon–Fri 4 h/day (about 1.5 h study + 2.5 h lab). Sat 6 h (exam + practical + review). Sun 6 h (catch-up, capstone, rest).
 
 ## Why this week matters
 
-Customers buy reliability. When your deployment breaks at 2 AM, the customer judges you by how fast you see it,
-how well you fix it, and what you change afterwards. This week you add metrics and alarms, learn modern authentication
-(OAuth 2.0, OIDC, JWT), apply reliability patterns, load-test your service, and practise incident response.
+Running agents in production needs more than a model: isolated sessions, identity, tool gateways, memory and
+observability. AWS packages these as Amazon Bedrock AgentCore, and Azure and Google offer similar platforms. Customers will ask
+you to deploy into whichever one they use. This week you deploy your LangGraph agent to AgentCore Runtime, expose tools through
+AgentCore Gateway, add memory, and map the same design to Azure and Google Cloud.
 
 ## Learning objectives
 
 At the end of this week, you can:
 
-- Write structured logs and create CloudWatch metrics and alarms.
-- Explain OAuth 2.0, OpenID Connect, SSO and JWTs, and verify a JWT in FastAPI.
-- Apply timeouts, retries, idempotency keys and circuit breakers.
-- Load-test an API with Locust and read p50/p95 latency and error rates.
-- Run an incident drill and write a blameless postmortem.
+- Explain AgentCore's parts: Runtime, Gateway, Memory, Identity and Observability.
+- Deploy a LangGraph agent to AgentCore Runtime and invoke it.
+- Expose a Lambda function and your MCP server as agent tools through AgentCore Gateway.
+- Add short-term and long-term memory to the agent, with privacy rules.
+- Map your architecture to Azure AI Foundry and Google Vertex AI, and estimate cost on each.
 
 ## Study content
 
-### Monitoring and alerting
+### AgentCore in one page
 
-**Logs** tell you what happened. **Metrics** are numbers over time (requests, errors, latency p95, tokens, cost). **Traces** connect
-the steps of one request. Alert on symptoms users feel (**error rate**, **latency**), not on every small event. Each alert needs
-a runbook link. In AWS, **CloudWatch** stores logs and metrics, **metric filters** turn log lines into metrics, and **alarms** notify through SNS email.
+**Amazon Bedrock AgentCore** is a set of managed services for agents. **Runtime** runs your agent code (any framework, such as LangGraph)
+in isolated sessions and bills for the CPU and memory actually used. **Gateway** turns APIs and Lambda functions into MCP-compatible tools
+and connects to existing MCP servers. **Memory** stores short-term conversation events and long-term facts. **Identity** handles inbound
+auth and outbound credentials for tools. **Observability** sends traces and metrics to CloudWatch. You can use each part alone.
 
-### Authentication in enterprises
+### Runtime model
 
-**OAuth 2.0** lets an app get limited access tokens on behalf of a user. **OpenID Connect (OIDC)** adds login: an **ID token** says who the
-user is. **SSO** (single sign-on) lets employees use their company identity (Okta, Microsoft Entra ID, Google) everywhere. A **JWT** is a signed
-token with claims (`sub`, `email`, `exp`, `aud`). Your API must verify the **signature**, **issuer**, **audience** and **expiry** before trusting it.
+You wrap your agent in an entry point (the AgentCore Python SDK provides an app object and an `@entrypoint` decorator), package it as a
+container, and deploy it. Each user session runs isolated. Pricing is consumption-based (vCPU-hours and GB-hours while a session is active,
+with CPU not charged while waiting for I/O on current versions; check the pricing page). Watch for **hidden network costs**: sample stacks
+that put the agent in a VPC with a NAT gateway can cost about $30+ per month even when idle.
 
-### Reliability patterns
+### Memory for agents
 
-**Timeouts** on every network call. **Retries** with backoff and jitter only for safe, temporary errors. **Idempotency keys**: the client sends
-a unique key, and the server returns the same result for a repeated key (no double ticket). **Circuit breaker**: after many failures, stop calling
-a dependency for a short time and use a fallback. **Graceful degradation**: give a useful reduced answer instead of an error.
+**Short-term memory** keeps the recent turns of one session. **Long-term memory** extracts durable facts or summaries (for example
+"customer prefers email updates") and makes them searchable across sessions. Memory is personal data: store only what is needed, separate
+it per user (namespaces), set retention, allow deletion, and never let one user's memory reach another user's session.
 
-### Load testing and SLOs
+### Gateway and identity
 
-A **load test** sends many requests to find limits. Measure **throughput** (requests/second), **latency percentiles** (p50, p95, p99) and
-**error rate**. An **SLO** (service level objective) is a target, for example "95% of chat requests start streaming in under 2 s, monthly".
-Test against the SLO, not against a vague feeling. Never load-test a customer system without written approval.
+Gateway gives agents one controlled entry point to tools: it can wrap Lambda functions and APIs (from an OpenAPI spec) as MCP tools, and
+search tools by meaning so the agent sees only relevant ones. Identity lets the agent call tools with **the user's** delegated rights (OAuth)
+or with a scoped service credential. This addresses the confused-deputy risk from week 20 at platform level.
 
-### Incidents and postmortems
+### Multi-cloud map
 
-In an incident: **detect** (alarm), **triage** (impact, severity), **mitigate** first (roll back, turn off a feature), then **fix**.
-Communicate on a fixed schedule. Afterwards write a **blameless postmortem**: timeline, impact, root cause, what went well, what went wrong,
-and action items with owners and dates. Blameless means you fix systems, not people.
+**Azure:** Azure AI Foundry (models, agents service, AI Search for RAG, content safety). **Google Cloud:** Vertex AI (Gemini and other models,
+Agent Builder / Agent Engine, Vertex AI Search, model armor/safety). Concepts transfer: model access, managed RAG, agent runtime, tool
+connectors, safety filters, tracing, IAM. An FDE learns the customer's cloud quickly by mapping these building blocks.
 
 ## Diagrams
 
-### Alarm flow
+### AgentCore deployment of the copilot
 
 ```mermaid
 flowchart LR
-  APP["API logs (JSON)"] --> CW["CloudWatch Logs"]
-  CW --> MF["Metric filter: level=ERROR"]
-  MF --> M["Metric: ErrorCount"]
-  M --> AL{"Alarm: > 5 in 5 min?"}
-  AL -- yes --> SNS["SNS email to on-call"] --> RB["Runbook: 'High error rate'"]
+  U["Support UI (JWT)"] --> RT["AgentCore Runtime<br/>LangGraph supervisor (container)"]
+  RT --> MEM["AgentCore Memory<br/>short-term + long-term (per user namespace)"]
+  RT --> GW["AgentCore Gateway (MCP)"]
+  GW --> L1["Lambda: get_order → Integration API"]
+  GW --> M1["brightline-orders MCP server"]
+  RT --> BR["Bedrock model + Guardrail"]
+  RT --> KB["Knowledge Base (S3 Vectors)"]
+  RT --> OBS["Observability → CloudWatch"]
+  ID["AgentCore Identity"] -.-> GW
 ```
 
-### OIDC login with a JWT
+### Same design, three clouds
 
 ```mermaid
-sequenceDiagram
-  participant U as User (browser)
-  participant A as Copilot UI
-  participant I as Identity provider (Okta / Entra ID)
-  participant API as Copilot API
-  U->>A: open app
-  A->>I: redirect to login (OIDC)
-  I-->>A: ID token + access token (JWT)
-  A->>API: request + Authorization: Bearer <JWT>
-  API->>API: verify signature (JWKS), iss, aud, exp
-  API-->>A: 200 data for this user only
+flowchart TD
+  A["Agent runtime"] --- AWS1["AWS: AgentCore Runtime"]
+  A --- AZ1["Azure: AI Foundry Agent Service"]
+  A --- GC1["Google: Vertex AI Agent Engine"]
+  R["Managed RAG"] --- AWS2["Bedrock Knowledge Bases"]
+  R --- AZ2["Azure AI Search"]
+  R --- GC2["Vertex AI Search"]
+  S["Safety filters"] --- AWS3["Bedrock Guardrails"]
+  S --- AZ3["Azure AI Content Safety"]
+  S --- GC3["Model Armor"]
 ```
 
 ## Resources (free, official docs first)
 
-- [Amazon CloudWatch: Metric filters](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html)
-- [Amazon CloudWatch: Using alarms](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html)
-- [OAuth 2.0 simplified (oauth.net)](https://oauth.net/2/)
-- [OpenID Connect explained (openid.net)](https://openid.net/developers/how-connect-works/)
-- [PyJWT documentation](https://pyjwt.readthedocs.io/)
-- [Locust documentation](https://docs.locust.io/)
-- [Google SRE book: Postmortem culture](https://sre.google/sre-book/postmortem-culture/)
-- [AWS Builders' Library: Timeouts, retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+- [Amazon Bedrock AgentCore: Overview](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Amazon Bedrock AgentCore pricing](https://aws.amazon.com/bedrock/agentcore/pricing/)
+- [AgentCore Runtime: Get started](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-getting-started.html)
+- [AgentCore Gateway](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html)
+- [AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html)
+- [Azure AI Foundry documentation](https://learn.microsoft.com/en-us/azure/ai-foundry/)
+- [Google Cloud Vertex AI documentation](https://cloud.google.com/vertex-ai/docs)
 
 ## Plan for the week
 
 | Day | Lab | File |
 |---|---|---|
-| Monday | Structured logs, metric filter and alarm | [labs/day-1.md](labs/day-1.md) |
-| Tuesday | Verify JWTs in FastAPI | [labs/day-2.md](labs/day-2.md) |
-| Wednesday | Reliability: idempotency key and circuit breaker | [labs/day-3.md](labs/day-3.md) |
-| Thursday | Load test with Locust | [labs/day-4.md](labs/day-4.md) |
-| Friday | Incident drill and postmortem | [labs/day-5.md](labs/day-5.md) |
+| Monday | Wrap the agent for AgentCore Runtime | [labs/day-1.md](labs/day-1.md) |
+| Tuesday | Deploy to AgentCore Runtime | [labs/day-2.md](labs/day-2.md) |
+| Wednesday | AgentCore Gateway: Lambda and MCP tools | [labs/day-3.md](labs/day-3.md) |
+| Thursday | Agent memory with privacy rules | [labs/day-4.md](labs/day-4.md) |
+| Friday | Multi-cloud mapping and cost model | [labs/day-5.md](labs/day-5.md) |
 | Saturday | Weekly exam + practical | [exam.md](exam.md) — run `python3 scripts/take_exam.py 22` |
 | Sunday | Catch-up, notes, capstone work | [../../tracker/progress.md](../../tracker/progress.md) |

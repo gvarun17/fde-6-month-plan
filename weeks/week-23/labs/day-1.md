@@ -1,40 +1,27 @@
-# Week 23 · Day 1 (Monday) — Lambda container image with Mangum
+# Week 23 · Day 1 (Monday) — Integrate the multi-agent system
 
-**Goal:** Run the copilot API as a Lambda container locally, then push it to ECR.
+**Goal:** Connect supervisor, specialists, tools, retrieval, guardrails and memory.
 
-> 💲 **Cost warning:** ECR storage is about $0.10 per GB-month; one image costs a few cents per month. Delete old images.
+> 💲 **Cost warning:** Uses AWS (💲). Expected cost for the whole lab: under $1 if you follow the clean-up steps. Check the pricing page for each service first, and keep your budget alerts on.
 
 ## Steps
 
-1. `pip install mangum`. In `api/main.py` add `from mangum import Mangum` and `handler = Mangum(app)`.
+1. Create branch `capstone-5` in `brightline-copilot`. Add modules: `copilot/graph.py` (supervisor + specialists), `copilot/tools_gateway.py`, `copilot/retrieval.py` (KB or pgvector with role filter), `copilot/guarded_llm.py`, `copilot/memory.py`.
 
-2. Create `Dockerfile.lambda`:
-   ```dockerfile
-   FROM public.ecr.aws/lambda/python:3.12
-   COPY requirements-lambda.txt .
-   RUN pip install --no-cache-dir -r requirements-lambda.txt
-   COPY copilot ./copilot
-   COPY api ./api
-   CMD ["api.main.handler"]
-   ```
-   `requirements-lambda.txt` holds only runtime packages (fastapi, mangum, boto3, numpy, pydantic, pyjwt, openai if you use Gemini).
+2. Make one settings object choose: retrieval backend, model ID, guardrail ID/version, gateway URL, memory ID.
 
-3. Build and test locally with the built-in emulator: `docker build -f Dockerfile.lambda -t copilot-lambda .` then `docker run -p 9000:8080 copilot-lambda` and POST an API Gateway v2 test event to `http://localhost:9000/2015-03-31/functions/function/invocations`.
+3. Run the full flow locally against the AWS services (Bedrock, KB, Gateway, Memory) with your own AWS profile.
 
-4. Create an ECR repository (Terraform or `aws ecr create-repository --repository-name brightline-copilot`), log in, tag and push.
+4. Fix interface problems before you deploy.
 
 ## Check that it works
 
 ```bash
-aws ecr describe-images --repository-name brightline-copilot --query 'imageDetails[].imageTags' --output text
+python -m copilot.cli "Where is order 42 and can I still return it? Open a ticket if needed."
 ```
 
-**Expected result:** Your image tag (for example the commit SHA).
+**Expected result:** Hops: supervisor → order_agent → policy_agent → ticket_agent (interrupt). The answer covers status and the return rule with citations, and asks for approval.
 
-## Clean-up
-
-- Old images: add an ECR lifecycle policy that keeps the last 3 images.
-
-**Done when:** The image runs in the local Lambda emulator and is in ECR.
+**Done when:** The full flow works locally against AWS services.
 
 [← Back to week 23](../README.md)

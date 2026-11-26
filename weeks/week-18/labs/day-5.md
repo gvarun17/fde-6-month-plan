@@ -1,27 +1,27 @@
-# Week 18 · Day 5 (Friday) — Demo and publish
+# Week 18 · Day 5 (Friday) — Compare the single agent and the multi-agent graph
 
-**Goal:** Deliver Capstone 3 to portfolio quality.
+**Goal:** Decide with evidence which design to ship.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama and local tools. Optional hosted-model steps (Gemini free tier, Bedrock) are marked; never send real customer data to a free tier.
 
 ## Steps
 
-1. Demo script (7 min): problem → live chat (policy question, order question, approval, handover, attack blocked) → eval report → traces/cost → limits and next steps.
+1. Run your week 10 agent eval cases (`agent_cases.jsonl`) and the week 11 attack cases on: (a) the week 10 loop agent, (b) the LangGraph single agent from lab 2, (c) the supervisor from lab 4.
 
-2. Record it, link it in the README with a GIF or screenshots.
+2. Record: pass rate, average steps, p95 latency and tokens per case.
 
-3. README: one-paragraph pitch, architecture, quickstart (`make up`), eval results, design doc link.
+3. Write `docs/agent-architecture-decision.md` as an ADR (architecture decision record): context, options, decision, consequences.
 
-4. Tag `v3.0`, push, update your portfolio table.
+4. Commit the winning design to your `brightline-copilot` repo on a branch `langgraph`.
 
 ## Check that it works
 
 ```bash
-git tag --list | grep v3.0
+python eval_agents.py && cat docs/agent-architecture-decision.md | head -30
 ```
 
-**Expected result:** `v3.0`
+**Expected result:** A table with 3 designs × 4 metrics, and an ADR that picks one with a reason.
 
-**Done when:** Capstone 3 is public with a demo video, eval results and a design doc.
+**Done when:** Your decision uses numbers, and the attack cases still pass 5/5 on the chosen design.
 
 [← Back to week 18](../README.md)

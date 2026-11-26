@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: A
 
-**What does `terraform plan` do?** → Shows the changes Terraform would make
+**What is the Bedrock Converse API?** → One message format for many models, with tool use and system prompts
 
-Review the plan before apply.
+Converse abstracts provider differences.
 
 ### Q2 — Answer: A
 
-**Why should you not commit Terraform state files?** → They can contain secrets and must be shared safely (remote backend)
+**In Converse tool use, when the model wants a tool, the stop reason is:** → tool_use
 
-Use a remote backend with locking for teams.
+Your code runs the tool and returns a toolResult.
 
 ### Q3 — Answer: B
 
-**What is CI?** → Automatic checks (lint, tests, build) on every change
+**What does a Bedrock Knowledge Base manage for you?** → Ingestion, chunking, embedding, vector storage and retrieval
 
-Continuous integration catches problems early.
+It is managed RAG.
 
 ### Q4 — Answer: D
 
-**Why use OIDC instead of AWS access keys in GitHub Actions?** → Short-lived credentials, scoped to repo and branch; no stored secret
+**Why choose S3 Vectors for a small pilot Knowledge Base?** → Low storage and query cost, no servers to manage
 
-Nothing long-lived to leak.
+Pay per storage and query.
 
 ### Q5 — Answer: D
 
-**In an OIDC trust policy, the `sub` condition limits:** → Which repo/branch can assume the role
+**`RetrieveAndGenerate` returns:** → An answer with citations to the source documents
 
-It scopes the role to specific workflows.
+`Retrieve` returns chunks only.
 
 ### Q6 — Answer: A
 
-**Where should an app's API key live in AWS?** → SSM Parameter Store SecureString or Secrets Manager
+**Which Guardrails feature masks emails and phone numbers?** → Sensitive information filters
 
-Read it at runtime through the IAM role.
+It can block or mask PII types.
 
 ### Q7 — Answer: A
 
-**What does `needs: test` in a workflow job mean?** → Run only after the test job succeeds
+**A contextual grounding check flags:** → Answers not supported by the provided sources
 
-Jobs can depend on other jobs.
+It reduces hallucinations in RAG.
 
 ### Q8 — Answer: B
 
-**Why tag images with the commit SHA?** → Every image traces back to exact code
+**Can `ApplyGuardrail` check text from a non-Bedrock model?** → Yes, it evaluates any text you send
 
-Traceability for deploys and rollbacks.
+ApplyGuardrail is model-independent.
 
 ### Q9 — Answer: B
 
-**What should run in CI for an LLM app when no model is available in CI?** → Unit tests and deterministic checks such as retrieval metrics
+**A reason to keep custom retrieval instead of a Knowledge Base:** → You need full control of chunking, ranking and permission logic
 
-Run LLM evals in a separate job with a model and budget.
+Decide with evals and requirements.
 
 ### Q10 — Answer: B
 
-**`terraform destroy` is used to:** → Remove the resources managed by the configuration
+**Before choosing a Bedrock model, you must check:** → Quality on your tasks, latency, price and regional availability
 
-It is your clean-up tool.
+Availability and prices differ by region.
 
 ## Practical — how to grade it
 
-Pass when branch protection blocked the merge while CI was red, and the final merge happened only after green.
+Pass when: guardrails mask PII and block legal advice, at least 16/20 golden answers are correct, cost per 1,000 is computed from logged tokens, and clean-up is documented.

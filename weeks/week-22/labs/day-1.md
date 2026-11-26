@@ -1,33 +1,44 @@
-# Week 22 · Day 1 (Monday) — Structured logs, metric filter and alarm
+# Week 22 · Day 1 (Monday) — Wrap the agent for AgentCore Runtime
 
-**Goal:** Get an email when your Lambda logs too many errors.
+**Goal:** Make your LangGraph agent runnable as an AgentCore entry point and test it locally.
 
-> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. A few custom metrics and one alarm fit inside the CloudWatch free allowance.
+> 💲 **Cost warning:** Free in this lab (local run only).
 
 ## Steps
 
-1. Make your feedback Lambda log JSON lines: `{"level": "ERROR", "event": "bad_input", ...}`.
+1. `pip install bedrock-agentcore` (the AgentCore Python SDK). Check the current package name and quickstart in the Runtime getting-started guide.
 
-2. Create a metric filter on its log group with pattern `{ $.level = "ERROR" }` → metric `Brightline/ErrorCount`.
+2. Create `agent_app.py`:
+   ```python
+   from bedrock_agentcore.runtime import BedrockAgentCoreApp
+   from copilot.graph import build_app   # your LangGraph supervisor
 
-3. Create an SNS topic, subscribe your email, confirm it.
+   app = BedrockAgentCoreApp()
+   graph = build_app()
 
-4. Create an alarm: `ErrorCount` sum > 5 in 5 minutes → SNS topic.
+   @app.entrypoint
+   def invoke(payload, context=None):
+       q = payload.get("prompt", "")
+       thread = payload.get("session_id", "default")
+       out = graph.invoke({"question": q}, {"configurable": {"thread_id": thread}})
+       return {"answer": out.get("answer"), "interrupt": str(out.get("__interrupt__", ""))}
 
-5. Send 10 invalid requests. Wait for the email. Then fix and see the alarm return to OK.
+   if __name__ == "__main__":
+       app.run()
+   ```
+
+3. Switch the agent's LLM provider to Bedrock (AgentCore cannot reach your laptop's Ollama).
+
+4. Run locally: `python agent_app.py` and call it: `curl -s -X POST localhost:8080/invocations -H 'Content-Type: application/json' -d '{"prompt": "Where is order 42?"}'` (port and path from the SDK docs).
 
 ## Check that it works
 
 ```bash
-aws cloudwatch describe-alarms --alarm-names brightline-errors --query 'MetricAlarms[].StateValue' --output text
+curl -s -X POST localhost:8080/invocations -H 'Content-Type: application/json' -d '{"prompt":"Where is order 42?"}'
 ```
 
-**Expected result:** `ALARM` after the bad requests, then `OK` after some minutes without errors. You receive an email.
+**Expected result:** JSON with an answer that says order 42 was Delivered.
 
-## Clean-up
-
-- Delete the alarm, metric filter and SNS topic at the end of week 23 if you stop the project.
-
-**Done when:** An alarm fired from your own log data and you received the email.
+**Done when:** The agent runs locally behind the AgentCore entry point.
 
 [← Back to week 22](../README.md)

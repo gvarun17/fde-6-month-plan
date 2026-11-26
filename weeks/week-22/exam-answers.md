@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: D
 
-**Which alert is most useful?** → Error rate above the SLO threshold, with a runbook link
+**Which AgentCore part runs your agent code in isolated sessions?** → Runtime
 
-Alert on user-visible symptoms.
+Runtime is the managed compute for agents.
 
 ### Q2 — Answer: A
 
-**What does OIDC add to OAuth 2.0?** → Authentication: an ID token that says who the user is
+**What does AgentCore Gateway do?** → Turns APIs/Lambdas into agent tools (MCP) and connects MCP servers
 
-OAuth is authorization; OIDC adds login.
+It is a governed tool entry point.
 
 ### Q3 — Answer: B
 
-**Which claims must an API check in a JWT?** → Signature, issuer, audience and expiry
+**A hidden cost risk in AgentCore sample stacks is:** → A NAT gateway billing every hour even when idle
 
-All four are needed to trust a token.
+Avoid VPC/NAT setups for small labs.
 
 ### Q4 — Answer: B
 
-**What is an idempotency key?** → A client-sent unique key so repeated requests have one effect
+**Why can't AgentCore Runtime use the Ollama on your laptop?** → Cloud services cannot reach your local machine; use a hosted model
 
-It prevents duplicates on retry.
+Use Bedrock (or another reachable endpoint).
 
 ### Q5 — Answer: B
 
-**What does a circuit breaker do?** → Stops calling a failing dependency for a while and uses a fallback
+**Long-term agent memory should be:** → Namespaced per user, masked, with retention and deletion
 
-It protects both sides from overload.
+Memory is personal data.
 
 ### Q6 — Answer: B
 
-**p95 latency of 300 ms means:** → 95% of requests take 300 ms or less
+**What risk does delegated identity (acting with the user's rights) reduce?** → Confused-deputy actions
 
-Percentiles show tail latency.
+The agent cannot do more than the user may do.
 
 ### Q7 — Answer: C
 
-**What is an SLO?** → A measurable reliability target
+**Azure's closest equivalent to Bedrock Knowledge Bases retrieval is:** → Azure AI Search
 
-SLA = contract; SLO = internal target.
+AI Search provides indexing and vector/hybrid retrieval.
 
 ### Q8 — Answer: A
 
-**In an incident, what comes first?** → Mitigate impact (e.g. roll back)
+**Google's managed agent runtime on Vertex AI is called:** → Agent Engine (Agent Builder)
 
-Stop the bleeding, then fix.
+Vertex AI Agent Engine runs agents.
 
 ### Q9 — Answer: B
 
-**A blameless postmortem focuses on:** → Systems and process improvements with owners
+**AgentCore Runtime pricing is mainly based on:** → Resources consumed (vCPU-hours, GB-hours) during sessions
 
-Blameless culture improves systems.
+Consumption-based, with no minimum fee.
 
 ### Q10 — Answer: C
 
-**Load-testing a customer's production system requires:** → Written approval and an agreed plan
+**Before deploying in a customer's cloud, first ask about:** → Accounts, regions, network rules, approved models and data residency
 
-Unapproved load tests can cause outages.
+Constraints decide the design.
 
 ## Practical — how to grade it
 
-Pass when each SLO is measurable from real data (not invented), and the runbook entries say what to check first.
+Pass when each procedure has evidence, costs are marked, and teardown output shows the runtime, gateway, memory and related ECR/log resources deleted.

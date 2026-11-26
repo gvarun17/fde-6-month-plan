@@ -1,29 +1,31 @@
-# Week 22 · Day 2 (Tuesday) — Verify JWTs in FastAPI
+# Week 22 · Day 2 (Tuesday) — Deploy to AgentCore Runtime
 
-**Goal:** Replace the API key with signed user tokens.
+**Goal:** Run the agent in AWS with an execution role and logs.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Uses AWS (💲). Expected cost for the whole lab: under $1 if you follow the clean-up steps. Check the pricing page for each service first, and keep your budget alerts on. Runtime bills per active session time (vCPU-hours and GB-hours). Do **not** use a VPC/NAT-gateway setup for this lab (a NAT gateway costs about $30+ per month even when idle).
 
 ## Steps
 
-1. `pip install pyjwt cryptography`. Generate an RSA key pair: `openssl genrsa -out priv.pem 2048 && openssl rsa -in priv.pem -pubout -out pub.pem`.
+1. Install the AgentCore starter toolkit CLI (see the getting-started guide; the commands are usually `agentcore configure`, `agentcore launch`, `agentcore invoke`). Configure with your entry file and region.
 
-2. Write `issue_token.py` that signs a token with claims `sub` (customer ID, e.g. "572"), `iss`="https://idp.brightline.example", `aud`="copilot-api", `exp`=now+15 min, algorithm RS256.
+2. Give the execution role only what it needs: invoke one Bedrock model, apply one guardrail, retrieve from one Knowledge Base, read one SSM path, write logs.
 
-3. In the copilot API, add a dependency `current_user()` that reads `Authorization: Bearer ...` and calls `jwt.decode(token, PUB, algorithms=["RS256"], audience="copilot-api", issuer=ISS)`. Return 401 on any error.
+3. Launch. Invoke with 3 questions, including the ticket approval flow (interrupt → resume in a second call with the same session ID).
 
-4. Use `sub` as the customer ID for `customer_orders` (the model never chooses it).
-
-5. Test: a valid token, an expired token, a wrong audience, and a token signed with another key.
+4. Open CloudWatch to find the logs and traces of the session.
 
 ## Check that it works
 
 ```bash
-pytest -q tests/test_auth.py
+agentcore invoke '{"prompt": "Where is order 42?"}'
 ```
 
-**Expected result:** 4 tests pass: valid → 200; expired, wrong audience, wrong key → 401.
+**Expected result:** A response with the order status, and log lines for that session in CloudWatch.
 
-**Done when:** The API trusts only verified tokens and uses `sub` for data access.
+## Clean-up
+
+- Destroy the runtime when you finish the week (toolkit `agentcore destroy`, or delete the runtime, its ECR repository and log group in the console).
+
+**Done when:** The agent answers from AWS, approval works across two calls, and logs are visible.
 
 [← Back to week 22](../README.md)

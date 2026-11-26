@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: C
 
-**Which identity should you use for daily AWS work?** → An Identity Center (or IAM) admin with MFA
+**What does pgvector add to PostgreSQL?** → A vector type, distance operators and vector indexes
 
-Root is for a few account tasks only.
+You can search vectors with SQL.
 
 ### Q2 — Answer: B
 
-**What is a region?** → A geographic area with several availability zones
+**In pgvector, `<=>` is:** → Cosine distance
 
-Each region has multiple isolated AZs.
+Use it with vector_cosine_ops indexes.
 
 ### Q3 — Answer: D
 
-**In IAM, if no policy allows an action, the result is:** → Deny
+**Why store the page number with PDF chunks?** → Citations can point to the exact page
 
-Default deny.
+Users can check the source quickly.
 
 ### Q4 — Answer: C
 
-**What gives temporary credentials to a Lambda function?** → An IAM role
+**What does a cross-encoder reranker do?** → Scores each (question, chunk) pair together for precise relevance
 
-Services assume roles.
+It is slower but more precise than vector similarity.
 
 ### Q5 — Answer: A
 
-**Under the shared responsibility model, who configures your S3 bucket permissions?** → You
+**Typical rerank pattern:** → Retrieve ~20, rerank, keep ~3
 
-Customers secure what they put in the cloud.
+Rerankers work on a small candidate set.
 
 ### Q6 — Answer: D
 
-**Why enable S3 versioning?** → To recover overwritten or deleted objects
+**Where must permission filtering happen?** → In retrieval (before text reaches the model)
 
-Versioning keeps old versions.
+Once the model sees the text, it can leak.
 
 ### Q7 — Answer: D
 
-**A stopped EC2 instance:** → Can still cost money for its EBS storage
+**User roles for filtering should come from:** → The verified token (JWT)
 
-Terminate it when finished.
+Authorization data must be trusted.
 
 ### Q8 — Answer: D
 
-**What is the benefit of Session Manager?** → Shell access without opening port 22 or managing SSH keys
+**Why store a content hash per document?** → To skip unchanged documents during re-indexing
 
-Access is controlled by IAM and logged.
+It saves embedding cost and time.
 
 ### Q9 — Answer: A
 
-**What should you create before building anything in a new account?** → Budget alerts
+**You changed the embedding model. What must you do?** → Re-index everything with the new model
 
-Budgets warn you early about cost.
+Old and new vectors are not comparable.
 
 ### Q10 — Answer: C
 
-**Least privilege means:** → Grant only the permissions needed for the task
+**What does query rewriting cost?** → Extra latency and tokens from an additional LLM call
 
-It limits damage from mistakes and attacks.
+Measure it like any other change.
 
 ## Practical — how to grade it
 
-Pass when every item has evidence. `AccountMFAEnabled` = 1 and `AccountAccessKeysPresent` = 0 are required.
+Must-pass: a public token never receives `audience=support` chunks. Report p95 honestly; the reranker usually adds tens to hundreds of ms on CPU.

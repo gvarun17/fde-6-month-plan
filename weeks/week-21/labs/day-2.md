@@ -1,33 +1,27 @@
-# Week 21 · Day 2 (Tuesday) — Terraform: Lambda with a role
+# Week 21 · Day 2 (Tuesday) — Converse with tool use
 
-**Goal:** Deploy a Lambda and its least-privilege role as code.
+**Goal:** Run your order tool through Bedrock's native tool calling.
 
-> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps.
+> 💲 **Cost warning:** Uses AWS (💲). Expected cost for the whole lab: under $1 if you follow the clean-up steps. Check the pricing page for each service first, and keep your budget alerts on.
 
 ## Steps
 
-1. Use the `archive_file` data source to zip your `lambda_hello/app.py`.
+1. Define `toolConfig` with a `toolSpec` for `get_order` (name, description, `inputSchema.json`).
 
-2. Write `aws_iam_role` (trust: lambda.amazonaws.com), `aws_iam_role_policy_attachment` (AWSLambdaBasicExecutionRole), `aws_lambda_function` and `aws_lambda_function_url` (auth NONE for this test only).
+2. Call `converse(modelId=..., messages=..., toolConfig=...)`. When `stopReason == "tool_use"`, run the tool and send a `toolResult` content block back.
 
-3. Output the function URL. `terraform apply`. Call it with curl.
+3. Loop until the model returns final text (max 4 turns).
 
-4. Change the code, apply again, and see that only the function updates.
-
-5. `terraform destroy`. Check in the console that nothing is left.
+4. Add a Bedrock provider option to your LangGraph agent's LLM node (or use `langchain-aws` `ChatBedrockConverse`). Run 5 agent eval cases.
 
 ## Check that it works
 
 ```bash
-curl -s "$(terraform output -raw url)?name=tf"
+python bedrock_tools.py "What is the status of order 42?"
 ```
 
-**Expected result:** A JSON body from your function (for example `{"hello": "FDE"}`; the URL event puts query parameters in `queryStringParameters`).
+**Expected result:** A `toolUse` block for `get_order` with `order_id: 42`, then a final answer: Delivered, shipped 2025-12-04.
 
-## Clean-up
-
-- `terraform destroy` — confirm `Destroy complete! Resources: N destroyed.`
-
-**Done when:** Lambda, role and URL are created and destroyed by Terraform.
+**Done when:** Bedrock tool use works and passes at least 4 of 5 agent cases.
 
 [← Back to week 21](../README.md)

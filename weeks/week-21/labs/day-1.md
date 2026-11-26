@@ -1,49 +1,31 @@
-# Week 21 · Day 1 (Monday) — Terraform basics: an S3 bucket
+# Week 21 · Day 1 (Monday) — Pick a Bedrock model with evidence
 
-**Goal:** Install Terraform and manage one resource through its full life cycle.
+**Goal:** Compare 2–3 Bedrock models on your extraction and RAG tasks.
 
-> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps.
+> 💲 **Cost warning:** Uses AWS (💲). Expected cost for the whole lab: under $1 if you follow the clean-up steps. Check the pricing page for each service first, and keep your budget alerts on. About 100 short calls on small models usually cost well under $0.50.
 
 ## Steps
 
-1. Install Terraform (see resources). Check `terraform -version`.
+1. In the Bedrock console, list text models available in your region. Pick 2–3 small/medium ones (for example an Amazon Nova model and one other provider's small model). Note their price per million input/output tokens.
 
-2. Create `infra/main.tf`:
-   ```hcl
-   terraform {
-     required_providers { aws = { source = "hashicorp/aws", version = "~> 6.0" } }
-   }
-   provider "aws" { region = var.region }
-   variable "region" { default = "us-east-1" }
+2. Extend `llm.py` so `LLM_MODEL` can be any Bedrock model ID or inference profile ID.
 
-   resource "random_id" "s" { byte_length = 4 }
-   resource "aws_s3_bucket" "kb" { bucket = "brightline-tf-${random_id.s.hex}" }
-   resource "aws_s3_bucket_versioning" "kb" {
-     bucket = aws_s3_bucket.kb.id
-     versioning_configuration { status = "Enabled" }
-   }
-   output "bucket" { value = aws_s3_bucket.kb.bucket }
-   ```
-   (If `~> 6.0` is not available yet, use the version shown in the provider docs.)
+3. Run your week 7 extraction tests and your RAG answer eval (with your own retrieval) on each model.
 
-3. `terraform init`, `terraform fmt`, `terraform validate`, `terraform plan`, `terraform apply`.
-
-4. Change something (add a tag). Run `plan` and read the diff. Apply.
-
-5. Add `.terraform/`, `*.tfstate*` to `.gitignore`.
+4. Record valid-JSON rate, answer accuracy, p95 latency and cost per 1,000 requests in `bedrock_models.md`.
 
 ## Check that it works
 
 ```bash
-terraform output -raw bucket && aws s3api get-bucket-versioning --bucket $(terraform output -raw bucket)
+python compare_bedrock.py && cat bedrock_models.md
 ```
 
-**Expected result:** The bucket name, then `"Status": "Enabled"`.
+**Expected result:** A table with 2–3 Bedrock models × 4 metrics and a recommendation.
 
 ## Clean-up
 
-- `terraform destroy` at the end of the lab (or keep for lab 2 and destroy then).
+- No resources stay running. Check Billing after 24 hours.
 
-**Done when:** You created, changed and destroyed a resource only with Terraform.
+**Done when:** You picked a model with numbers, including cost.
 
 [← Back to week 21](../README.md)

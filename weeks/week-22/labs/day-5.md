@@ -1,29 +1,27 @@
-# Week 22 · Day 5 (Friday) — Incident drill and postmortem
+# Week 22 · Day 5 (Friday) — Multi-cloud mapping and cost model
 
-**Goal:** Practise incident response on your own stack.
+**Goal:** Prepare to deploy the same design on Azure or Google Cloud.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free (reading and spreadsheet work). Do not create Azure or Google resources unless you set budgets there first.
 
 ## Steps
 
-1. Ask a friend (or use a timer and a coin) to break one thing without telling you: wrong `DATABASE_URL`, stopped Ollama, deleted index, expired API key, full disk in a container.
+1. Make a table: for each building block (model API, managed RAG, vector store, agent runtime, tool gateway, memory, safety filters, tracing, secrets, IAM), name the AWS, Azure and Google service and one difference that matters.
 
-2. Respond: detect (health checks/alarm), write the time, find impact, mitigate, fix, verify.
+2. Estimate monthly cost for 1,000 chats/day on AWS from your own traces (tokens, runtime seconds, gateway calls, memory events, KB queries). Use each provider's pricing page for the same model size on Azure and Google; mark guesses clearly.
 
-3. Post status updates every 10 minutes in a text file as if for the customer.
+3. List 5 questions to ask a customer's cloud team in the first week (accounts, regions, network rules, approved models, data residency).
 
-4. Write `docs/postmortems/2027-xx-xx-<title>.md`: summary, impact, timeline, root cause, what went well, what went wrong, action items (owner, date).
-
-5. Add one action item to your runbook and one automated check that would have detected the problem sooner.
+4. Write it up as `docs/multi-cloud-map.md`.
 
 ## Check that it works
 
 ```bash
-ls docs/postmortems/ && grep -c 'Action items' docs/postmortems/*.md
+grep -c '|' docs/multi-cloud-map.md
 ```
 
-**Expected result:** One postmortem file with an Action items section.
+**Expected result:** A table with at least 10 rows and a cost estimate section with clearly marked assumptions.
 
-**Done when:** You restored service, wrote a blameless postmortem, and added one prevention.
+**Done when:** You can explain how to move the copilot to another cloud in 5 minutes.
 
 [← Back to week 22](../README.md)

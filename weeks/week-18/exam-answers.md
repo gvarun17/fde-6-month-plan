@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: B
 
-**Why should copilot tools call the Orders API instead of the database directly?** → Reuse its auth, validation and contract; fewer direct DB credentials
+**In LangGraph, what is a node?** → A step (function) that reads state and returns an update
 
-One controlled interface is easier to secure and change.
+Nodes are functions; edges connect them.
 
 ### Q2 — Answer: C
 
-**Streamlit is best for:** → Demos, pilots and internal tools
+**What does a conditional edge do?** → Chooses the next node based on the state
 
-It is fast to build but limited for big front ends.
+A routing function returns the next node name.
 
 ### Q3 — Answer: B
 
-**What belongs in 'non-goals' in a design doc?** → Bugs
+**Why use the `add_messages` reducer?** → To append new messages to the list instead of overwriting
 
-Non-goals prevent scope creep.
+Reducers define how updates merge.
 
 ### Q4 — Answer: C
 
-**Why show sources and steps in the UI?** → Users can verify answers and trust grows
+**What does `interrupt()` require?** → A checkpointer
 
-Transparency supports adoption.
+State must be saved to resume later.
 
 ### Q5 — Answer: A
 
-**A quality gate should:** → Fail (non-zero exit) when thresholds are missed
+**How do you resume an interrupted graph?** → `invoke(Command(resume=value), config)` with the same thread_id
 
-Automation needs a pass/fail signal.
+The thread ID finds the saved state.
 
 ### Q6 — Answer: B
 
-**Which is a good pilot success metric?** → Answer accuracy on the golden set and handover rate
+**Which checkpointer fits production better?** → A database-backed saver (SQLite/Postgres)
 
-Metrics should match customer outcomes.
+In-memory state is lost when the process stops.
 
-### Q7 — Answer: B
+### Q7 — Answer: D
 
-**RAG vs fine-tuning for policy answers that change monthly:** → RAG, because you update documents without retraining
+**What is a supervisor in a multi-agent system?** → A router that decides which specialist acts next
 
-RAG keeps knowledge in documents that you can update.
+The supervisor coordinates specialists.
 
 ### Q8 — Answer: A
 
-**What should happen when the copilot is not sure?** → Hand over to a human with a summary
+**When should you add more agents?** → Only when one well-tooled agent fails your evals
 
-This follows Brightline's escalation policy.
+More agents add cost, latency and failure points.
 
 ### Q9 — Answer: A
 
-**Why include a cost table per provider?** → The customer must choose a provider with known cost
+**`recursion_limit` protects against:** → Endless tool/model loops
 
-Cost drives architecture choices.
+It caps the number of steps.
 
 ### Q10 — Answer: A
 
-**A CISO asks where chat data goes. You answer with:** → The data-flow diagram, provider data terms, retention and masking rules
+**What is an ADR?** → An architecture decision record: context, options, decision, consequences
 
-Security teams need specifics.
+ADRs explain why a design was chosen.
 
 ## Practical — how to grade it
 
-All must-haves in the Capstone 3 brief must pass, including: eval gate exit 0, attack cases 5/5, approval before ticket creation, handover works, no full emails in logs.
+Check: the refund tool is only reachable through the approval node; the test for a never-paused thread handles the error cleanly; the approver is recorded in state. Full marks when all 4 tests pass.

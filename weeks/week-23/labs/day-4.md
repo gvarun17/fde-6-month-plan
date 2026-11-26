@@ -1,29 +1,27 @@
-# Week 23 · Day 4 (Thursday) — Deploy from GitHub Actions
+# Week 23 · Day 4 (Thursday) — Cost model, ADR and executive summary
 
-**Goal:** Ship every merge to main automatically with OIDC and a smoke test.
+**Goal:** Give decision makers the numbers and the reasoning.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Add a `deploy` job after `image`: assume `gha-deploy` with OIDC, push the image to ECR with tag `${{ github.sha }}`, run `terraform apply -auto-approve -var image_tag=${{ github.sha }}` in `infra/`.
+1. From traces and AWS billing, compute cost per chat: model tokens, Runtime vCPU/GB time, Gateway calls, Memory events, KB queries, guardrail units, logs.
 
-2. Store Terraform state in an S3 backend with locking (create the state bucket once by hand or with a small bootstrap config).
+2. Make a table for 100, 1,000 and 10,000 chats/day. Name the biggest cost driver and 2 ways to cut it.
 
-3. Add a smoke-test step: `curl -f $API/health` and one chat request that must contain a citation.
+3. Write `docs/adr-001-agent-platform.md`: AgentCore vs Lambda (Capstone 4) vs ECS for this customer.
 
-4. Add a manual `workflow_dispatch` job `rollback` that applies a given previous tag.
-
-5. Make a small change, merge, and watch it deploy.
+4. Write `docs/executive-summary.md` (one page).
 
 ## Check that it works
 
 ```bash
-gh run list --workflow ci --limit 1
+ls docs/ && wc -w docs/executive-summary.md
 ```
 
-**Expected result:** `completed success` with deploy and smoke-test steps green.
+**Expected result:** ADR, cost model and a one-page summary (about 300–450 words).
 
-**Done when:** A merge to main deploys automatically and a rollback job exists.
+**Done when:** A non-technical manager can decide go/no-go from the summary.
 
 [← Back to week 23](../README.md)

@@ -1,33 +1,31 @@
-# Week 23 · Day 5 (Friday) — Cost report and teardown
+# Week 23 · Day 5 (Friday) — Demo, publish and tear down
 
-**Goal:** Prove you can run it cheaply and remove it completely.
+**Goal:** Finish Capstone 5 to portfolio quality and leave no cost behind.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. From your traces, compute average tokens per chat. Write `docs/cost.md`: cost per 1,000 chats and per month at 100, 1,000 and 10,000 chats/day (Lambda, API Gateway, DynamoDB, logs, model tokens).
+1. Record a 8-minute demo: problem → multi-agent run with approval → permission test → attack blocked → eval report → cost table → architecture.
 
-2. Check the real spend: Billing → Cost Explorer, filter by tag `project=brightline-copilot` (activate the cost-allocation tag first).
+2. Update the README: pitch, architecture diagram, demo link, eval table, cost table, ADR link.
 
-3. Record a 7-minute demo of the cloud deployment (architecture, a live chat, an alarm, the cost page).
+3. Tag `v5.0`. Add Capstone 5 to your portfolio and resume.
 
-4. Tear down: `terraform destroy`. Then check ECR, S3 (all versions), CloudWatch log groups, DynamoDB and SSM. Delete leftovers.
-
-5. Keep `infra/` in Git so that anyone can recreate the stack in 15 minutes.
+4. `make destroy`. Then check ECR, log groups, S3 Vectors, Knowledge Bases, guardrails, gateways, memories and runtimes in the console.
 
 ## Check that it works
 
 ```bash
-aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=brightline-copilot --query 'ResourceTagMappingList[].ResourceARN'
+aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=brightline-ops-copilot --query 'ResourceTagMappingList[].ResourceARN'
 ```
 
-**Expected result:** `[]` after teardown (it can take a few minutes for deleted resources to disappear from this list).
+**Expected result:** `[]` after teardown (some services may need a manual check in the console; record what you checked).
 
 ## Clean-up
 
-- This lab *is* the clean-up. Also delete the Terraform state bucket if you will not redeploy.
+- This lab is the clean-up. Also check Billing → Bills after 24–48 hours for any remaining charges.
 
-**Done when:** You have a cost report, a demo video, and zero tagged resources left.
+**Done when:** Capstone 5 is public with a demo, and no tagged resources remain.
 
 [← Back to week 23](../README.md)

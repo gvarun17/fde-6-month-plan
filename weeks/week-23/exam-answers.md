@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: B
 
-**Why Lambda + API Gateway for a low-traffic pilot?** → Near-zero cost when idle and no servers to manage
+**Why keep stable interfaces between agent parts?** → To swap managed and custom parts without rewriting the system
 
-Pay per request fits pilots.
+Interfaces isolate change.
 
 ### Q2 — Answer: A
 
-**What does Mangum do?** → Adapts API Gateway/Lambda events to an ASGI app like FastAPI
+**If Terraform does not support an AgentCore resource yet, you should:** → Script it with the SDK/CLI and keep the script in Git
 
-It is the bridge between Lambda and ASGI.
+Every step must be reproducible.
 
 ### Q3 — Answer: B
 
-**Why precompute embeddings for a small corpus?** → Fast cold start, no extra service, very low cost
+**Which eval suites must block a release?** → Permission leaks, attacks and memory isolation
 
-Small index fits in memory.
+Security failures are must-pass.
 
 ### Q4 — Answer: C
 
-**The cloud index uses Titan embeddings. Query embeddings must use:** → The same embedding model
+**Why run evals against the deployed cloud system?** → Config, permissions and services can differ from local
 
-Different models give incomparable vectors.
+Test what users will use.
 
 ### Q5 — Answer: D
 
-**What is the safest way for CI to deploy to AWS?** → OIDC role scoped to repo/branch
+**The biggest cost driver of most LLM agents is usually:** → Model tokens
 
-Short-lived scoped credentials.
+Measure it per chat.
 
 ### Q6 — Answer: A
 
-**A smoke test after deploy fails. What next?** → Roll back to the previous image tag, then investigate
+**An ADR for the agent platform should compare:** → Options such as AgentCore, Lambda and ECS with consequences
 
-Restore service first.
+Record context, options, decision and consequences.
 
 ### Q7 — Answer: B
 
-**Which resources are often forgotten in teardown?** → ECR images, S3 object versions, log groups
+**An executive summary should include:** → Problem, results, risks/controls, cost and next step
 
-Check them by hand or with tags.
+One page for decision makers.
 
 ### Q8 — Answer: A
 
-**Why tag every resource with project=...?** → Cost allocation and finding leftovers
+**Teardown is complete when:** → The tagging API and console checks show no project resources
 
-Tags power cost reports and cleanup.
+Verify, do not assume.
 
 ### Q9 — Answer: C
 
-**Most of the copilot's running cost usually comes from:** → Model tokens
+**A multi-agent answer covers order status and return policy. Which hops are expected?** → order_agent and policy_agent
 
-Tokens dominate LLM app costs.
+Mixed questions need two specialists.
 
 ### Q10 — Answer: B
 
-**Where should Terraform state live in a team?** → A remote backend (e.g. S3) with locking
+**Why add memory-isolation tests?** → To prove one user's stored data never reaches another user
 
-Shared, locked state avoids conflicts and leaks.
+Isolation is a privacy requirement.
 
 ## Practical — how to grade it
 
-Pass when the README alone is enough, smoke and retrieval gates pass in AWS, and the tagging API shows no resources after destroy.
+All must-haves in the Capstone 5 brief must pass, including permissions 5/5, MCP attacks 2/2, memory isolation 3/3, and approval resume across calls.

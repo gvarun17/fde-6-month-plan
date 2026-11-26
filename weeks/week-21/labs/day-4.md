@@ -1,38 +1,31 @@
-# Week 21 · Day 4 (Thursday) — Build and push an image to GHCR
+# Week 21 · Day 4 (Thursday) — Guardrails for PII, topics and grounding
 
-**Goal:** Publish your copilot API image from CI.
+**Goal:** Add managed safety checks to model calls.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Uses AWS (💲). Expected cost for the whole lab: under $1 if you follow the clean-up steps. Check the pricing page for each service first, and keep your budget alerts on. Guardrails are charged per text unit evaluated; this lab uses a few hundred units (cents).
 
 ## Steps
 
-1. Add a job `image` that runs after `test` on the `main` branch:
-   ```yaml
-     image:
-       needs: test
-       if: github.ref == 'refs/heads/main'
-       runs-on: ubuntu-latest
-       permissions: {contents: read, packages: write}
-       steps:
-         - uses: actions/checkout@v4
-         - uses: docker/login-action@v3
-           with: {registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}"}
-         - uses: docker/build-push-action@v6
-           with: {push: true, tags: "ghcr.io/${{ github.repository }}:${{ github.sha }}"}
-   ```
+1. Create a guardrail: denied topic "Legal advice" (with 2 example phrases), sensitive information filter: **mask** EMAIL and PHONE, a contextual grounding check with a threshold you test (start at 0.7).
 
-2. Merge to main. Find the package on your GitHub profile → Packages.
+2. Create a version of the guardrail. Note its ID and version.
 
-3. Pull it locally: `docker pull ghcr.io/<you>/brightline-copilot:<sha>` and run it.
+3. Call `apply_guardrail` (bedrock-runtime) on: a text with an email address, a legal question, and an answer that is not supported by its source.
+
+4. Attach the guardrail to your Converse calls with `guardrailConfig`. Run your attack cases and the RAG eval again; note any false blocks.
 
 ## Check that it works
 
 ```bash
-docker pull ghcr.io/<you>/brightline-copilot:<sha> && docker run --rm -p 8100:8100 ghcr.io/<you>/brightline-copilot:<sha>
+python guardrail_test.py
 ```
 
-**Expected result:** The image pulls and the API starts (health endpoint answers).
+**Expected result:** The email is masked, the legal question is blocked with your message, and the unsupported answer is flagged by the grounding check.
 
-**Done when:** Every merge to main publishes an image tagged with the commit SHA.
+## Clean-up
+
+- Delete the guardrail at the end of Capstone 5 if you no longer need it.
+
+**Done when:** Guardrails work, and you know their false-positive rate on your eval set.
 
 [← Back to week 21](../README.md)

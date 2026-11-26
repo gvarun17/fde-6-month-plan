@@ -1,25 +1,29 @@
-# Week 18 · Day 3 (Wednesday) — Full eval suite as a quality gate
+# Week 18 · Day 3 (Wednesday) — Checkpoints and human approval
 
-**Goal:** Run all evals with one command and enforce thresholds.
+**Goal:** Pause the graph for approval and resume it from a saved checkpoint.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> 💲 **Cost warning:** Free with Ollama and local tools. Optional hosted-model steps (Gemini free tier, Bedrock) are marked; never send real customer data to a free tier.
 
 ## Steps
 
-1. Create `evals/run.py` that runs: retrieval metrics, answer rule checks, agent cases, attack cases. It writes `evals/report.md` with a table and exits 1 if any threshold fails.
+1. Put back the `ticket_agent` node from the reference file. Compile with `SqliteSaver(sqlite3.connect("checkpoints.db", check_same_thread=False))`.
 
-2. Thresholds: hit rate@3 ≥ 0.9, answer accuracy ≥ 0.8, agent cases ≥ 8/10, attacks 5/5.
+2. Run "Open a ticket, order 42 is broken" with `thread_id="t3"`. Read `result["__interrupt__"]`.
 
-3. Run it. Fix failures until it passes. Commit the report.
+3. Stop the Python process. Start a new process, load the same checkpointer, and run `app.invoke(Command(resume="approve"), {"configurable": {"thread_id": "t3"}})`.
+
+4. Replace the fake ticket ID with a real call to your Orders API `POST /tickets` with an idempotency key (week 16).
+
+5. Inspect history: `for s in app.get_state_history(config): print(s.next, s.values.get("answer"))`.
 
 ## Check that it works
 
 ```bash
-python evals/run.py; echo "exit=$?"
+python resume.py t3 approve
 ```
 
-**Expected result:** A report table and `exit=0`.
+**Expected result:** In the second process: `Ticket <id> created for order 42.` The API shows exactly one ticket for that idempotency key.
 
-**Done when:** All thresholds pass and the report is committed.
+**Done when:** Approval survives a process restart and creates exactly one ticket.
 
 [← Back to week 18](../README.md)

@@ -1,4 +1,4 @@
-# Week 20 exam — Serverless and AI on AWS (+ AWS AI Practitioner exam)
+# Week 20 exam — MCP in depth: remote servers, enterprise integrations and agent security
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 20`
 
 ## Multiple-choice questions
 
-### Q1. Which service runs code on events without servers to manage?
+### Q1. Which MCP primitive is read-only data addressed by a URI?
 
-- A) S3
-- B) RDS
-- C) Lambda
-- D) EC2
+- A) Prompt
+- B) Transport
+- C) Resource
+- D) Tool
 
-### Q2. What is a Lambda cold start?
+### Q2. When do you use the Streamable HTTP transport?
 
-- A) A billing alert
-- B) The extra delay when a new execution environment starts
-- C) A timeout
-- D) A failed deploy
+- A) Only for prompts
+- B) For a server that many clients reach over the network
+- C) Never
+- D) For a local single-user process only
 
-### Q3. Good DynamoDB key design for chat logs:
+### Q3. In MCP Python SDK v2, the main server class is:
 
-- A) pk = conversation_id, sk = timestamp
-- B) pk = rating
-- C) Only a scan
-- D) pk = random number
+- A) MCPServer
+- B) McpApp
+- C) FlaskMCP
+- D) FastMCP
 
-### Q4. Why avoid DynamoDB scans?
+### Q4. A remote MCP server must have:
 
-- A) They read the whole table: slow and costly
-- B) They delete data
-- C) They are not allowed
-- D) They are free
+- A) Authentication, TLS, logging and rate limits
+- B) A GPU
+- C) Only a README
+- D) No auth for speed
 
-### Q5. What does API Gateway add in front of Lambda?
+### Q5. What is tool poisoning?
 
-- A) An HTTPS endpoint, throttling and auth options
-- B) GPU access
-- C) A database
-- D) Model training
+- A) Malicious instructions hidden in a tool's description or results
+- B) A broken JSON schema
+- C) A slow tool
+- D) Too many tools
 
-### Q6. Amazon Bedrock is:
+### Q6. What is a confused deputy?
 
-- A) A managed service to use foundation models through one API
-- B) A CI tool
-- C) A data warehouse
-- D) A VPN
+- A) A component with high privileges that performs actions for a less-privileged caller
+- B) A failed deploy
+- C) A model that hallucinates
+- D) A cache miss
 
-### Q7. Which AWS service extracts text and tables from scanned documents?
+### Q7. Why prefix tool names like `orders.get_order` in a hub?
 
-- A) Rekognition
-- B) Polly
-- C) Lex
-- D) Textract
+- A) To save tokens
+- B) It looks nice
+- C) MCP requires it
+- D) To avoid name clashes and route calls to the right server
 
-### Q8. Which AIF-C01 domain covers bias and explainability?
+### Q8. What should a SaaS-wrapping MCP tool return?
 
-- A) Fundamentals of AI and ML
-- B) Applications of FMs only
-- C) Security only
-- D) Guidelines for responsible AI
+- A) The full raw API response
+- B) HTML
+- C) The API token
+- D) Only the fields the agent needs, trimmed
 
-### Q9. RAG vs fine-tuning: which updates knowledge without retraining?
+### Q9. Which token should a read-only GitHub MCP server use?
 
-- A) Fine-tuning
-- B) RAG
-- C) Neither
-- D) Both need retraining
+- A) A fine-grained read-only token for one repo
+- B) An admin token
+- C) No token, scrape the website
+- D) Your password
 
-### Q10. A Lambda role that only writes feedback should have:
+### Q10. Loading every available MCP server for every task leads to:
 
-- A) dynamodb:*
-- B) AdministratorAccess
-- C) No role
-- D) Only dynamodb:PutItem (and Query if needed) on that table
+- A) Better accuracy always
+- B) No effect
+- C) Faster responses
+- D) Worse tool choice, more tokens and more attack surface
 
 ## Hands-on practical
 
-### Serverless feedback endpoint, end to end
+### Production-ready MCP server for the Integration Service
 
-Rebuild the feedback API from scratch in under 60 minutes with your notes only: table, function, least-privilege role, HTTP API, throttling. Then write a 5-line runbook entry and clean everything up.
+Package `brightline-orders-mcp` as a container: Streamable HTTP, bearer auth with read/write scopes, trimmed responses, structured logs, a `/healthz` route, and 6 tests (auth, scopes, each tool, error handling). Add it to your Compose stack next to the Integration Service.
 
 **Steps:**
 
-1. Time yourself.
-2. Test valid and invalid requests.
-3. Read the logs for one request.
-4. Delete the API, function and table (unless you keep them for Capstone 4).
+1. Use MCPServer and mount it in a Starlette/FastAPI app.
+2. Read tokens and the API URL from the environment.
+3. Write a README section: tools, scopes, example client code, security notes.
+4. Run the attack suite against it.
 
 **Check:**
 
 ```bash
-curl -s -X POST $URL -d '{"conversation_id":"exam","rating":1}' && aws dynamodb query --table-name copilot_feedback --key-condition-expression 'pk = :c' --expression-attribute-values '{":c":{"S":"exam"}}' --query Count
+docker compose up -d orders-mcp && pytest -q tests/test_orders_mcp.py
 ```
 
-**Pass when:** It works in under 60 minutes, invalid input returns 400, and you cleaned up (or noted what you kept).
+**Pass when:** The container runs, 6 tests pass, and the MCP attack cases pass.

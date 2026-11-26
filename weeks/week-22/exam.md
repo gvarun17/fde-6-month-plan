@@ -1,4 +1,4 @@
-# Week 22 exam — Production readiness: monitoring, auth, reliability and incidents
+# Week 22 exam — Cloud AI on AWS II: AgentCore, agent memory and multi-cloud AI
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,92 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 22`
 
 ## Multiple-choice questions
 
-### Q1. Which alert is most useful?
+### Q1. Which AgentCore part runs your agent code in isolated sessions?
 
-- A) Any log line
-- B) CPU above 10%
-- C) Disk at 1%
-- D) Error rate above the SLO threshold, with a runbook link
+- A) Memory
+- B) Gateway
+- C) Identity
+- D) Runtime
 
-### Q2. What does OIDC add to OAuth 2.0?
+### Q2. What does AgentCore Gateway do?
 
-- A) Authentication: an ID token that says who the user is
-- B) Encryption at rest
-- C) Rate limits
-- D) Payments
+- A) Turns APIs/Lambdas into agent tools (MCP) and connects MCP servers
+- B) Stores vectors
+- C) Bills customers
+- D) Trains models
 
-### Q3. Which claims must an API check in a JWT?
+### Q3. A hidden cost risk in AgentCore sample stacks is:
 
-- A) Only `sub`
-- B) Signature, issuer, audience and expiry
-- C) Nothing if HTTPS is used
-- D) Only the header
+- A) S3 storage
+- B) A NAT gateway billing every hour even when idle
+- C) CloudWatch dashboards
+- D) IAM roles
 
-### Q4. What is an idempotency key?
+### Q4. Why can't AgentCore Runtime use the Ollama on your laptop?
 
-- A) A database index
-- B) A client-sent unique key so repeated requests have one effect
-- C) A JWT claim
-- D) An API key
+- A) It can
+- B) Cloud services cannot reach your local machine; use a hosted model
+- C) Ollama has no API
+- D) Ollama is illegal
 
-### Q5. What does a circuit breaker do?
+### Q5. Long-term agent memory should be:
 
-- A) Restarts servers
-- B) Stops calling a failing dependency for a while and uses a fallback
-- C) Encrypts traffic
-- D) Retries forever
+- A) Public
+- B) Namespaced per user, masked, with retention and deletion
+- C) Stored in the prompt forever
+- D) Shared by all users
 
-### Q6. p95 latency of 300 ms means:
+### Q6. What risk does delegated identity (acting with the user's rights) reduce?
 
-- A) Average is 300 ms
-- B) 95% of requests take 300 ms or less
-- C) 5% take 300 ms
-- D) Max is 300 ms
+- A) Latency
+- B) Confused-deputy actions
+- C) Token cost
+- D) Cold starts
 
-### Q7. What is an SLO?
+### Q7. Azure's closest equivalent to Bedrock Knowledge Bases retrieval is:
 
-- A) A test framework
-- B) A legal contract with penalties
-- C) A measurable reliability target
-- D) A log format
+- A) Azure Files
+- B) Azure DevOps
+- C) Azure AI Search
+- D) Azure Monitor
 
-### Q8. In an incident, what comes first?
+### Q8. Google's managed agent runtime on Vertex AI is called:
 
-- A) Mitigate impact (e.g. roll back)
-- B) Writing the postmortem
-- C) Blaming someone
-- D) Root-cause analysis
+- A) Agent Engine (Agent Builder)
+- B) BigQuery
+- C) Firestore
+- D) Cloud Run Jobs only
 
-### Q9. A blameless postmortem focuses on:
+### Q9. AgentCore Runtime pricing is mainly based on:
 
-- A) Only the timeline
-- B) Systems and process improvements with owners
-- C) Hiding the incident
-- D) Who made the mistake
+- A) Lines of code
+- B) Resources consumed (vCPU-hours, GB-hours) during sessions
+- C) Number of IAM users
+- D) A fixed monthly fee
 
-### Q10. Load-testing a customer's production system requires:
+### Q10. Before deploying in a customer's cloud, first ask about:
 
-- A) Night time only
-- B) A bigger laptop
-- C) Written approval and an agreed plan
-- D) Nothing
+- A) Nothing
+- B) Your favourite framework
+- C) Accounts, regions, network rules, approved models and data residency
+- D) Their logo colors
 
 ## Hands-on practical
 
-### SLO dashboard and runbook entries
+### Agent platform runbook
 
-Define 3 SLOs for the copilot (availability, latency to first token, eval accuracy). For each, write how you measure it, the alert rule, and a runbook entry.
+Write `docs/agentcore-runbook.md` for Brightline's cloud team and prove each step: deploy, invoke, read logs/traces, rotate a tool credential, change the model version, roll back, delete a user's memory, and tear everything down. Include the monthly cost estimate.
 
 **Steps:**
 
-1. Use your traces and CloudWatch where possible.
-2. Add the alert for one SLO in AWS.
-3. Link each alert to its runbook section.
+1. Run each procedure once and paste the command/output.
+2. Mark every step that costs money.
+3. Include the NAT-gateway warning.
+4. End with a teardown checklist and its output.
 
 **Check:**
 
 ```bash
-grep -c '^### SLO' docs/slos.md
+grep -c '^## ' docs/agentcore-runbook.md
 ```
 
-**Pass when:** 3 SLOs, each with measurement, alert and runbook link; at least one alert exists in AWS.
+**Pass when:** At least 8 procedures, each with real output, plus a teardown that leaves no AgentCore resources.

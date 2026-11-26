@@ -1,33 +1,27 @@
-# Week 20 · Day 4 (Thursday) — Amazon Bedrock with the Converse API (optional)
+# Week 20 · Day 4 (Thursday) — One agent, several servers
 
-**Goal:** Call a hosted model through the same `llm.py` client.
+**Goal:** Connect your LangGraph agent to 3 MCP servers.
 
-> 💲 **Cost warning:** Paid: Bedrock charges per token. This lab uses a small model and about 20 short calls — usually well under $0.10. Check the model price on the Bedrock pricing page first. Your account may need the Paid plan for Bedrock; credits still apply.
+> 💲 **Cost warning:** Free with Ollama and local tools. Optional hosted-model steps (Gemini free tier, Bedrock) are marked; never send real customer data to a free tier.
 
 ## Steps
 
-1. Console → Amazon Bedrock → Model catalog. Pick a small, low-cost text model available in your region (for example Amazon Nova Micro). If the console asks you to request access or accept terms, do it for that model only.
+1. Write `mcp_hub.py`: open `Client` sessions to `brightline-orders` (HTTP + token), `tickets` (HTTP + write token) and `github-readonly` (stdio).
 
-2. `pip install boto3`. Set `export LLM_PROVIDER=bedrock AWS_REGION=us-east-1 LLM_MODEL=<model id from the catalog>`.
+2. For each tool, build the model's tool schema from `tool.inputSchema` and name it `server.tool`. Keep a map from name to session.
 
-3. Run `python llm.py` from your ai-lab. Then run your week 13 extraction tests on Bedrock.
+3. In your LangGraph tool node, route each call to the right session with `call_tool`. Keep the approval interrupt for any tool from the `tickets` server.
 
-4. Compare quality, latency and tokens with your local model. Add a row to `model_choice.md`.
-
-5. (Reading only) Read about Bedrock Guardrails and Knowledge Bases. Write 3 lines on when you would use each instead of your own code.
+4. Ask: "Is there an open issue about the Same Day policy, and where is order 42?"
 
 ## Check that it works
 
 ```bash
-LLM_PROVIDER=bedrock python llm.py
+python hub_agent.py "Is there an open issue about the Same Day policy, and where is order 42?"
 ```
 
-**Expected result:** One sentence about FDEs and a usage dict with input/output token counts.
+**Expected result:** Tool calls to `github-readonly.list_issues` and `brightline-orders.get_order`, and an answer that names the issue and says order 42 was Delivered.
 
-## Clean-up
-
-- No resources stay running. Check Billing → Bills after 24 h to see the real cost.
-
-**Done when:** You called Bedrock through your provider switch and recorded the cost.
+**Done when:** One agent uses tools from 3 servers, and write tools still need approval.
 
 [← Back to week 20](../README.md)

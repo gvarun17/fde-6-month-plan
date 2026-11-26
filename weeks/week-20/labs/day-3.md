@@ -1,33 +1,31 @@
-# Week 20 · Day 3 (Wednesday) — API Gateway HTTP API
+# Week 20 · Day 3 (Wednesday) — Wrap a SaaS API as an MCP server
 
-**Goal:** Give the feedback function a public HTTPS endpoint with throttling.
+**Goal:** Turn GitHub's REST API into a safe, read-only MCP server.
 
-> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. HTTP API requests in this lab cost far less than one cent.
+> 💲 **Cost warning:** Free. Create a GitHub fine-grained personal access token with **read-only** access to one test repository. Never use a token with write or admin rights here.
 
 ## Steps
 
-1. Quick create: `aws apigatewayv2 create-api --name fde-feedback --protocol-type HTTP --target arn:aws:lambda:<region>:<acct>:function:feedback_handler`.
+1. Create a test repo `brightline-issues` and add 3 issues by hand (for example "Same Day policy gap", "Add PDF support", "Rotate API key").
 
-2. Allow API Gateway to invoke the function (`aws lambda add-permission` with principal `apigateway.amazonaws.com`).
+2. Create `github_mcp.py` with `MCPServer("github-readonly")` and two tools: `list_issues(state: str = "open")` and `get_issue(number: int)`, using `requests` with the token from `GITHUB_TOKEN` and a 10-second timeout.
 
-3. Find the endpoint URL (`ApiEndpoint` in the output) and call: `curl -s -X POST $URL -d '{"conversation_id":"conv-2","rating":1}'`.
+3. Return only the fields the agent needs (number, title, state, labels, first 500 characters of the body). Do not return the token or full API responses.
 
-4. Set throttling on the default stage (for example 5 requests/second, burst 10) in the console.
-
-5. Send invalid JSON and check that your function returns 400, not 500.
+4. Run it with the stdio transport and test it in the MCP Inspector (`mcp dev github_mcp.py`).
 
 ## Check that it works
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" -X POST $URL -d '{"conversation_id":"conv-2","rating":1}'
+mcp dev github_mcp.py   # call list_issues in the Inspector
 ```
 
-**Expected result:** `200` (or `201` if you return that), and `400` for invalid input.
+**Expected result:** The Inspector shows 2 tools; `list_issues` returns your 3 issues with trimmed fields.
 
 ## Clean-up
 
-- Delete the API at the end of the week: `aws apigatewayv2 delete-api --api-id <id>`.
+- Delete the GitHub token when you finish the course (Settings → Developer settings → Fine-grained tokens).
 
-**Done when:** The endpoint works over HTTPS, validates input and is throttled.
+**Done when:** The agent can read issues with a read-only token, and responses are trimmed.
 
 [← Back to week 20](../README.md)

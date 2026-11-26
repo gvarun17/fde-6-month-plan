@@ -1,29 +1,44 @@
-# Week 19 · Day 1 (Monday) — Create a safe AWS account
+# Week 19 · Day 1 (Monday) — pgvector in Docker
 
-**Goal:** Set up the account with MFA, budgets and a non-root admin.
+**Goal:** Move your chunk index into PostgreSQL.
 
-> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. Signing up needs a payment card for identity checks. Create the account this week, not earlier, so the 6-month Free plan covers weeks 19–26 and your job search.
+> 💲 **Cost warning:** Free with Ollama and local tools. Optional hosted-model steps (Gemini free tier, Bedrock) are marked; never send real customer data to a free tier.
 
 ## Steps
 
-1. Sign up at https://aws.amazon.com/free/ and choose the **Free plan**. Use a dedicated email address.
+1. Start PostgreSQL with pgvector:
+   ```bash
+   docker run -d --name pgv -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app -e POSTGRES_DB=kb \
+     -p 5433:5432 -v pgvdata:/var/lib/postgresql/data pgvector/pgvector:pg16
+   ```
 
-2. Turn on MFA for the root user (Security credentials → Assign MFA device). Use an authenticator app.
+2. `pip install "psycopg[binary]" pgvector`. Create the table:
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS vector;
+   CREATE TABLE chunks (
+     id text PRIMARY KEY, doc text, page int, section text, audience text DEFAULT 'public',
+     content text, content_hash text, embed_model text, embedding vector(768));
+   ```
+   (768 is the size of `nomic-embed-text` vectors; change it if your model differs.)
 
-3. Billing → Budgets → create a **zero-spend budget** and a **monthly cost budget of $10** with email alerts at 50%, 80% and 100%.
+3. Write `index_pg.py`: chunk the KB, embed with `llm.embed`, and upsert with `register_vector(conn)` and `INSERT ... ON CONFLICT (id) DO UPDATE`.
 
-4. Enable **IAM Identity Center** in your home region. Create a user for yourself, a permission set `AdministratorAccess`, and assign it to your account. Set up MFA for this user.
+4. Search: `SELECT doc, content, embedding <=> %s AS dist FROM chunks ORDER BY dist LIMIT 3`.
 
-5. Sign out of root. Sign in with the Identity Center portal URL from now on.
+5. Add an HNSW index: `CREATE INDEX ON chunks USING hnsw (embedding vector_cosine_ops);`.
 
 ## Check that it works
 
-```text
-(manual) Billing → Budgets shows 2 budgets; IAM → root user shows MFA: Assigned
+```bash
+docker exec pgv psql -U app -d kb -tAc "SELECT COUNT(*), COUNT(DISTINCT doc) FROM chunks;"
 ```
 
-**Expected result:** Two budgets with alerts and MFA on both root and your admin user.
+**Expected result:** About 18 chunks from 8 documents (for example `18|8`).
 
-**Done when:** You never need root again for this course.
+## Clean-up
+
+- Keep it for this week. Afterwards: `docker rm -f pgv && docker volume rm pgvdata`.
+
+**Done when:** Retrieval from pgvector passes your week 9 retrieval eval (hit rate@3 ≥ 0.9).
 
 [← Back to week 19](../README.md)

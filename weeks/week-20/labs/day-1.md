@@ -1,47 +1,29 @@
-# Week 20 · Day 1 (Monday) — Your first Lambda function
+# Week 20 · Day 1 (Monday) — Remote MCP server over Streamable HTTP
 
-**Goal:** Deploy a Python function with the CLI and read its logs.
+**Goal:** Run an MCP server as a web service and call it from a Python client.
 
-> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. Lambda's always-free allowance covers this lab.
+> 💲 **Cost warning:** Free with Ollama and local tools. Optional hosted-model steps (Gemini free tier, Bedrock) are marked; never send real customer data to a free tier.
 
 ## Steps
 
-1. Create `lambda_hello/app.py`:
-   ```python
-   import json
+1. `pip install "mcp[cli]"` and check `mcp version` (this course uses SDK v2, where the server class is `MCPServer`).
 
-   def handler(event, context):
-       name = (event or {}).get("name", "FDE")
-       print(json.dumps({"msg": "hello", "name": name}))
-       return {"statusCode": 200, "body": json.dumps({"hello": name})}
-   ```
+2. Copy `solutions/week-20-mcp/server.py`. It defines a tool `get_order`, a resource `policy://returns` and a prompt `support_reply`.
 
-2. Create an execution role `fde-lambda-basic` with the managed policy `AWSLambdaBasicExecutionRole` (console is fine).
+3. Start it: `python server.py` (it listens on `http://127.0.0.1:8765/mcp`).
 
-3. Deploy:
-   ```bash
-   cd lambda_hello && zip fn.zip app.py
-   aws lambda create-function --function-name fde-hello --runtime python3.12 \
-     --handler app.handler --zip-file fileb://fn.zip \
-     --role arn:aws:iam::<ACCOUNT_ID>:role/fde-lambda-basic
-   ```
+4. Run `python client.py`. It lists tools, calls `get_order(42)`, reads the resource and gets the prompt.
 
-4. Invoke: `aws lambda invoke --function-name fde-hello --payload '{"name":"Ana"}' --cli-binary-format raw-in-base64-out out.json && cat out.json`.
-
-5. Read logs: `aws logs tail /aws/lambda/fde-hello --since 10m`.
+5. Replace the fake `ORDERS` dict with a call to your Integration Service API (week 6) using `requests` and the API key from the environment.
 
 ## Check that it works
 
 ```bash
-aws lambda invoke --function-name fde-hello --payload '{"name":"Ana"}' --cli-binary-format raw-in-base64-out /dev/stdout
+python client.py
 ```
 
-**Expected result:** `{"statusCode": 200, "body": "{\"hello\": \"Ana\"}"}` followed by invocation metadata.
+**Expected result:** `tools: ['get_order']`, then order 42 with status Delivered, then the policy text and `prompt messages: 1`.
 
-## Clean-up
-
-- `aws lambda delete-function --function-name fde-hello` at the end of the week (or keep it for lab 3).
-
-**Done when:** The function runs and its log line is in CloudWatch.
+**Done when:** The server answers over HTTP and returns real data from your Integration Service.
 
 [← Back to week 20](../README.md)

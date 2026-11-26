@@ -1,31 +1,27 @@
-# Week 19 · Day 5 (Friday) — EC2: launch, connect, terminate
+# Week 19 · Day 5 (Friday) — Incremental re-indexing
 
-**Goal:** Run a small server, connect without SSH keys, and remove it.
+**Goal:** Re-index only what changed, safely.
 
-> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. A t3.micro (or t4g.micro) instance for one hour uses free allowance/credits. A forgotten instance keeps costing money.
+> 💲 **Cost warning:** Free with Ollama and local tools. Optional hosted-model steps (Gemini free tier, Bedrock) are marked; never send real customer data to a free tier.
 
 ## Steps
 
-1. Console → EC2 → Launch instance: name `fde-test`, Amazon Linux 2023, type `t3.micro`, no key pair, a security group with **no inbound rules**.
+1. Add `content_hash = sha256(text)` per document. On each run: skip unchanged docs; for changed docs delete old chunks then insert new ones in one transaction; delete chunks of removed docs.
 
-2. Under Advanced details, choose an IAM instance profile with the managed policy `AmazonSSMManagedInstanceCore` (create the role if needed).
+2. Store `embed_model` with each chunk. If the configured model differs from the stored one, refuse to run incremental mode and print "full re-index needed".
 
-3. After 2–3 minutes, connect with **Session Manager** (Connect → Session Manager). Run `curl -s http://169.254.169.254/latest/meta-data/instance-type` (may need IMDSv2 token) or simply `uname -a` and `df -h`.
+3. Change one sentence in `warranty.md`, run the indexer, and check that only that document was re-embedded (log line).
 
-4. Terminate the instance (Instance state → Terminate). Check that the EBS volume is deleted too.
+4. Schedule the indexer with cron (nightly) and log a summary.
 
 ## Check that it works
 
 ```bash
-aws ec2 describe-instances --filters Name=tag:Name,Values=fde-test --query 'Reservations[].Instances[].State.Name' --output text
+python index_pg.py && python index_pg.py
 ```
 
-**Expected result:** `terminated`
+**Expected result:** First run: N documents embedded. Second run: `0 changed, 8 skipped`.
 
-## Clean-up
-
-- Terminate the instance. Delete the security group you created. Check EC2 → Volumes is empty.
-
-**Done when:** You connected with Session Manager (no open port 22) and the instance is terminated.
+**Done when:** Unchanged documents are skipped and an embedding-model change is detected.
 
 [← Back to week 19](../README.md)

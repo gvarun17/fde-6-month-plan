@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: C
 
-**Which service runs code on events without servers to manage?** → Lambda
+**Which MCP primitive is read-only data addressed by a URI?** → Resource
 
-Lambda is serverless compute.
+Resources provide context; tools perform actions.
 
 ### Q2 — Answer: B
 
-**What is a Lambda cold start?** → The extra delay when a new execution environment starts
+**When do you use the Streamable HTTP transport?** → For a server that many clients reach over the network
 
-The first request to a new environment is slower.
+stdio is local; Streamable HTTP is remote.
 
 ### Q3 — Answer: A
 
-**Good DynamoDB key design for chat logs:** → pk = conversation_id, sk = timestamp
+**In MCP Python SDK v2, the main server class is:** → MCPServer
 
-Keys must match the main query pattern.
+FastMCP was renamed to MCPServer in v2.
 
 ### Q4 — Answer: A
 
-**Why avoid DynamoDB scans?** → They read the whole table: slow and costly
+**A remote MCP server must have:** → Authentication, TLS, logging and rate limits
 
-Query by key instead.
+It is an API exposed on a network.
 
 ### Q5 — Answer: A
 
-**What does API Gateway add in front of Lambda?** → An HTTPS endpoint, throttling and auth options
+**What is tool poisoning?** → Malicious instructions hidden in a tool's description or results
 
-It manages the HTTP layer.
+The model reads descriptions, so they can carry attacks.
 
 ### Q6 — Answer: A
 
-**Amazon Bedrock is:** → A managed service to use foundation models through one API
+**What is a confused deputy?** → A component with high privileges that performs actions for a less-privileged caller
 
-It also offers Knowledge Bases, Guardrails and Agents.
+Fix it with per-user, least-privilege credentials.
 
 ### Q7 — Answer: D
 
-**Which AWS service extracts text and tables from scanned documents?** → Textract
+**Why prefix tool names like `orders.get_order` in a hub?** → To avoid name clashes and route calls to the right server
 
-Textract does OCR plus forms and tables.
+Different servers can have tools with the same name.
 
 ### Q8 — Answer: D
 
-**Which AIF-C01 domain covers bias and explainability?** → Guidelines for responsible AI
+**What should a SaaS-wrapping MCP tool return?** → Only the fields the agent needs, trimmed
 
-Responsible AI covers fairness, transparency and explainability.
+Less data means fewer tokens and less leak risk.
 
-### Q9 — Answer: B
+### Q9 — Answer: A
 
-**RAG vs fine-tuning: which updates knowledge without retraining?** → RAG
-
-RAG retrieves current documents at query time.
-
-### Q10 — Answer: D
-
-**A Lambda role that only writes feedback should have:** → Only dynamodb:PutItem (and Query if needed) on that table
+**Which token should a read-only GitHub MCP server use?** → A fine-grained read-only token for one repo
 
 Least privilege.
 
+### Q10 — Answer: D
+
+**Loading every available MCP server for every task leads to:** → Worse tool choice, more tokens and more attack surface
+
+Load only what the task needs.
+
 ## Practical — how to grade it
 
-Pass when the endpoint works, the role allows only the needed DynamoDB actions on one table, invalid input gives 400, and clean-up is done or documented.
+Must-pass: 401 without a token, write tool refused with a read token, no secrets in logs or responses. Full marks with all 6 tests.

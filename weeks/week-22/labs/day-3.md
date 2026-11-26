@@ -1,27 +1,31 @@
-# Week 22 · Day 3 (Wednesday) — Reliability: idempotency key and circuit breaker
+# Week 22 · Day 3 (Wednesday) — AgentCore Gateway: Lambda and MCP tools
 
-**Goal:** Make ticket creation safe to retry and protect a failing dependency.
+**Goal:** Give the agent tools through one governed gateway.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Uses AWS (💲). Expected cost for the whole lab: under $1 if you follow the clean-up steps. Check the pricing page for each service first, and keep your budget alerts on. Gateway charges per tool call (tiny at lab volume). The Lambda runs inside the free allowance.
 
 ## Steps
 
-1. In `POST /tickets` (Orders API) accept a header `Idempotency-Key`. Store key → response for 24 h. A repeated key returns the stored response with the same ticket ID.
+1. Create a Lambda `get_order_tool` that calls your Integration Service (or returns data from a small DynamoDB table if your service is not public).
 
-2. Write a test that sends the same request 3 times with one key and asserts 1 ticket exists.
+2. Create a Gateway. Add the Lambda as a target with a tool schema. Configure inbound auth for the gateway (follow the Gateway guide; it uses an identity provider or IAM).
 
-3. In the copilot, wrap calls to the Orders API in a small circuit breaker: after 3 failures in 30 s, open for 60 s and return a fallback ("Order lookup is unavailable, a human agent will help").
+3. (Optional) Add your `brightline-orders` MCP server as a target if it is reachable over HTTPS.
 
-4. Stop the Orders API and check that the copilot answers quickly with the fallback instead of hanging.
+4. Point your agent's MCP client (`mcp_hub.py`) at the Gateway URL. List tools and call `get_order`.
 
 ## Check that it works
 
 ```bash
-pytest -q tests/test_idempotency.py tests/test_breaker.py
+python hub_agent.py --gateway "Where is order 42?"
 ```
 
-**Expected result:** Tests pass: one ticket for three identical requests; the breaker opens after 3 failures.
+**Expected result:** Tools listed from the Gateway, and a `get_order` call through the Gateway in the trace.
 
-**Done when:** Retries cannot create duplicates and a dead dependency does not freeze the copilot.
+## Clean-up
+
+- Delete the gateway targets, the gateway and the Lambda at the end of Capstone 5 if you do not keep them.
+
+**Done when:** The agent reaches tools only through the Gateway with authentication.
 
 [← Back to week 22](../README.md)

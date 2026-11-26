@@ -1,107 +1,100 @@
-# Week 19 — AWS foundations: accounts, IAM, CLI, S3 and EC2
+# Week 19 — Advanced RAG: pgvector, reranking, document parsing and permissions
 
-**Phase:** Phase 4 — Cloud and production delivery (weeks 19–23)  
+**Phase:** Phase 4 — Advanced AI, agents and cloud AI (weeks 18–23)  
 **Dates:** Mon 05 Apr 2027 to Sun 11 Apr 2027  
 **Time:** Mon–Fri 4 h/day (about 1.5 h study + 2.5 h lab). Sat 6 h (exam + practical + review). Sun 6 h (catch-up, capstone, rest).
 
 ## Why this week matters
 
-Customers run their systems in a cloud, and AWS is the most common one in US job posts. An FDE must
-work safely inside a customer's account: understand identities and permissions, find resources, store data, and
-never cause a surprise bill or a security hole. This week you set up your own AWS account the safe way and learn
-the core services. It also starts your preparation for the AWS AI Practitioner exam (week 20).
+Real customer knowledge is not 8 clean Markdown files. It is thousands of PDFs, wiki pages and tickets, with
+different access rights per team. Your RAG must scale, read messy documents, rank well, and never show a user a document
+they are not allowed to see. This week you move retrieval into PostgreSQL with pgvector, add reranking and query rewriting,
+parse PDFs, and enforce permissions in retrieval.
 
 ## Learning objectives
 
 At the end of this week, you can:
 
-- Create an AWS account with MFA, a budget alert and a non-root admin user.
-- Explain regions, availability zones, IAM users, roles and policies.
-- Use the AWS CLI with a named profile.
-- Create and secure an S3 bucket (block public access, versioning, encryption).
-- Write a least-privilege IAM policy and test it.
-- Launch, connect to and terminate an EC2 instance safely.
+- Store and search embeddings in PostgreSQL with pgvector, with metadata filters.
+- Parse PDFs into clean, structured chunks with source and page metadata.
+- Improve ranking with a cross-encoder reranker and query rewriting.
+- Enforce document-level permissions inside retrieval, not in the prompt.
+- Re-index only changed documents using content hashes.
 
 ## Study content
 
-### Regions and the shared responsibility model
+### pgvector
 
-AWS has **regions** (for example `us-east-1`) and each region has several **availability zones** (separate data centers).
-Choose a region near users and allowed by the customer's data rules. **Shared responsibility:** AWS secures the cloud
-(hardware, facilities); you secure what you put in it (identities, data, network rules, patches).
+**pgvector** adds a `vector(n)` column type and distance operators to PostgreSQL: `<->` (L2), `<=>` (cosine distance), `<#>` (inner product).
+You can store chunks, metadata and vectors in one table, join them with business data, and filter with normal SQL
+(`WHERE audience = ANY(%s)`). Indexes (HNSW or IVFFlat) make search fast for large tables. Many customers already run PostgreSQL,
+so pgvector avoids a new database.
 
-### Account safety first
+### Parsing documents
 
-The **root user** can do everything, including close the account. Turn on **MFA** for root and do not use root for daily work.
-Create an admin identity with **IAM Identity Center** (recommended) or an IAM user. Create **AWS Budgets** alerts before you build
-anything. On the **Free plan**, AWS does not charge you until you upgrade, but some services may need the Paid plan.
+PDFs store text by position, not by meaning. Parsing tools (for example `pypdf` for simple text, or layout-aware tools for tables)
+extract text page by page. Clean it: remove headers/footers, fix broken lines, keep headings. Store `source`, `page` and `section`
+with each chunk so citations point to a page. Scanned PDFs need OCR (for example Amazon Textract).
 
-### IAM: users, roles, policies
+### Reranking and query rewriting
 
-**IAM** controls who can do what. A **user** is a person or app with long-term credentials. A **role** gives temporary credentials
-to whoever assumes it (a Lambda function, a GitHub workflow, a person). A **policy** is JSON that allows or denies **actions** on
-**resources**. Default is deny. Follow **least privilege**: allow only the actions and resources a task needs.
+Vector search is fast but rough. A **reranker** (a cross-encoder model) reads the question and each candidate chunk together
+and scores relevance more precisely. Pattern: retrieve top 20 → rerank → keep top 3. **Query rewriting** turns a vague or long question
+into one or more focused search queries (multi-query), or expands abbreviations. Measure both with your eval set: they add latency.
 
-### S3
+### Permission-aware retrieval
 
-**S3** stores objects (files) in **buckets**. Bucket names are global. Keep **Block Public Access** on. Turn on **versioning** to recover
-deleted or overwritten files. Objects are encrypted at rest by default (SSE-S3). Access is controlled by IAM policies and bucket
-policies. Use S3 for documents, exports, backups and static files.
+Each chunk carries access metadata (for example `audience: public | support | finance`). Retrieval filters by the **user's roles,
+taken from the verified token**, before ranking. Never retrieve everything and ask the model to "ignore restricted parts": the model
+already saw the text. Test it: a public user must never get an internal chunk, even with a clever question.
 
-### EC2 and CloudShell
+### Incremental indexing
 
-**EC2** gives virtual servers (**instances**). You choose an **AMI** (image), an **instance type** (size), a **security group**
-(firewall rules) and a **key pair** or **Session Manager** for access. Stopped instances still cost money for storage; terminate them
-when done. **CloudShell** is a free browser terminal with the AWS CLI already logged in.
+Re-embedding everything on each change is slow and costly. Store a **content hash** per document. On each run, embed only new or changed
+documents, delete chunks of removed documents, and keep a log. Record the embedding model name; a model change means a full re-index.
 
 ## Diagrams
 
-### Safe account setup
+### Advanced retrieval pipeline
 
 ```mermaid
-flowchart TD
-  A["Create AWS account (Free plan)"] --> B["MFA on root"]
-  B --> C["Budget alerts: $1 and $10"]
-  C --> D["IAM Identity Center: admin user + MFA"]
-  D --> E["AWS CLI: aws configure sso --profile fde"]
-  E --> F["Daily work with the fde profile, never root"]
+flowchart LR
+  Q["question + user roles (from JWT)"] --> RW["query rewrite (1–3 queries)"]
+  RW --> V["pgvector search, top 20<br/>WHERE audience = ANY(roles)"]
+  RW --> B["BM25 search, top 20 (same filter)"]
+  V --> F["RRF fusion"]
+  B --> F
+  F --> RR["cross-encoder rerank"] --> K["top 3 chunks + page citations"]
 ```
 
-### IAM policy evaluation
+### Incremental indexing
 
 ```mermaid
 flowchart TD
-  R["Request: s3:GetObject on bucket/kb/returns.md"] --> D1{"Explicit Deny?"}
-  D1 -- yes --> X["DENY"]
-  D1 -- no --> A1{"Any Allow matches?"}
-  A1 -- yes --> Y["ALLOW"]
-  A1 -- no --> Z["DENY (default)"]
+  D["documents (md, pdf)"] --> H["sha256 of content"]
+  H --> C{"hash changed?"}
+  C -- no --> S["skip"]
+  C -- yes --> P["parse → chunk → embed"] --> U["upsert chunks (doc_id, page, audience, vector)"]
+  X["document removed"] --> DEL["delete its chunks"]
 ```
 
 ## Resources (free, official docs first)
 
-- [AWS Free Tier](https://aws.amazon.com/free/)
-- [AWS: Root user best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html)
-- [AWS Budgets: Creating a budget](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-create.html)
-- [IAM Identity Center: Getting started](https://docs.aws.amazon.com/singlesignon/latest/userguide/getting-started.html)
-- [AWS CLI v2: Install](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-- [IAM policy reference](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies.html)
-- [Amazon S3 User Guide](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
-- [AWS Skill Builder: AI Practitioner exam prep (free)](https://skillbuilder.aws/category/exam-prep/ai-practitioner-AIF-C01)
+- [pgvector (GitHub README)](https://github.com/pgvector/pgvector)
+- [pgvector-python](https://github.com/pgvector/pgvector-python)
+- [pypdf documentation](https://pypdf.readthedocs.io/)
+- [Sentence Transformers: Cross-encoders](https://sbert.net/docs/cross_encoder/usage/usage.html)
+- [Anthropic: Contextual retrieval](https://www.anthropic.com/news/contextual-retrieval)
+- [Amazon Textract (OCR for scanned documents)](https://docs.aws.amazon.com/textract/latest/dg/what-is.html)
 
 ## Plan for the week
 
 | Day | Lab | File |
 |---|---|---|
-| Monday | Create a safe AWS account | [labs/day-1.md](labs/day-1.md) |
-| Tuesday | AWS CLI with a named profile | [labs/day-2.md](labs/day-2.md) |
-| Wednesday | S3: a secure bucket for the knowledge base | [labs/day-3.md](labs/day-3.md) |
-| Thursday | Least-privilege IAM policy | [labs/day-4.md](labs/day-4.md) |
-| Friday | EC2: launch, connect, terminate | [labs/day-5.md](labs/day-5.md) |
+| Monday | pgvector in Docker | [labs/day-1.md](labs/day-1.md) |
+| Tuesday | Parse a PDF into cited chunks | [labs/day-2.md](labs/day-2.md) |
+| Wednesday | Reranking and query rewriting | [labs/day-3.md](labs/day-3.md) |
+| Thursday | Permission-aware retrieval | [labs/day-4.md](labs/day-4.md) |
+| Friday | Incremental re-indexing | [labs/day-5.md](labs/day-5.md) |
 | Saturday | Weekly exam + practical | [exam.md](exam.md) — run `python3 scripts/take_exam.py 19` |
 | Sunday | Catch-up, notes, capstone work | [../../tracker/progress.md](../../tracker/progress.md) |
-
-## Notes
-
-- AIF-C01 exam is on Sunday of week 20. Start the free AWS Skill Builder exam-prep plan this week (about 1 hour per day inside your study time).
-- Your credits expire and the Free plan ends after 6 months. Upgrade to the Paid plan only if you need a service that the Free plan blocks, and keep the budgets on.

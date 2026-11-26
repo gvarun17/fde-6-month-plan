@@ -1,103 +1,101 @@
-# Week 20 — Serverless and AI on AWS (+ AWS AI Practitioner exam)
+# Week 20 — MCP in depth: remote servers, enterprise integrations and agent security
 
-**Phase:** Phase 4 — Cloud and production delivery (weeks 19–23)  
+**Phase:** Phase 4 — Advanced AI, agents and cloud AI (weeks 18–23)  
 **Dates:** Mon 12 Apr 2027 to Sun 18 Apr 2027  
 **Time:** Mon–Fri 4 h/day (about 1.5 h study + 2.5 h lab). Sat 6 h (exam + practical + review). Sun 6 h (catch-up, capstone, rest).
 
 ## Why this week matters
 
-Many FDE deployments use managed services so that the customer does not run servers: Lambda for code,
-API Gateway for HTTP, DynamoDB for data, and Amazon Bedrock for models. You also take your first certification this
-week: AWS Certified AI Practitioner (AIF-C01), which proves you understand AI/ML and generative AI concepts on AWS.
+Customers want their agents to reach many systems: ticketing, CRM, code hosting, data warehouses. MCP is becoming the
+standard way to plug these in, and FDEs often build the MCP servers for a customer's internal APIs. This week you build remote
+MCP servers over HTTP, connect one agent to several servers, wrap a real SaaS API, and learn the security risks that come with
+tools you did not write.
 
 ## Learning objectives
 
 At the end of this week, you can:
 
-- Deploy a Python Lambda function and read its logs.
-- Store and read data in DynamoDB with keys designed for the access pattern.
-- Expose a Lambda through an API Gateway HTTP API.
-- Call a foundation model on Amazon Bedrock with the Converse API (optional, paid).
-- Explain the AIF-C01 domains and pass a practice exam.
+- Explain MCP primitives (tools, resources, prompts) and transports (stdio vs Streamable HTTP).
+- Build and call a remote MCP server over Streamable HTTP with the MCP Python SDK v2.
+- Protect a remote MCP server with bearer tokens and least-privilege scopes.
+- Connect one agent to several MCP servers and convert their tools for the model.
+- Recognize MCP-specific risks: tool poisoning, over-broad tokens, confused deputy, and data exfiltration.
 
 ## Study content
 
-### Lambda
+### MCP primitives
 
-**AWS Lambda** runs your function when an event arrives (an HTTP call, a file in S3, a schedule). You pay per request and per
-millisecond of run time; idle costs nothing. A function has a **handler** (`def handler(event, context)`), a **runtime** (Python 3.12+),
-memory, a timeout (max 15 minutes) and an **execution role**. Logs go to **CloudWatch Logs**. A **cold start** is the first slower call.
+**Tools** are functions the model can call (they can change things). **Resources** are read-only data addressed by a URI
+(`policy://returns`), which the app can load into context. **Prompts** are reusable prompt templates with arguments. A good server exposes
+few, well-described tools, and uses resources for reference data.
 
-### DynamoDB
+### Transports
 
-**DynamoDB** is a managed NoSQL key-value database. Every item has a **partition key** (and an optional **sort key**). Design the keys
-for your queries: for chat logs, `pk = conversation_id`, `sk = timestamp`. **On-demand** capacity charges per request. Reads by key are
-fast; scans of the whole table are slow and costly.
+**stdio:** the client starts the server as a local process and talks through standard input/output. Simple, local, one user.
+**Streamable HTTP:** the server runs as a web service at a URL (for example `/mcp`); many clients connect over the network.
+Remote servers need authentication, TLS, rate limits and logging, like any API.
 
-### API Gateway
+### Authentication for remote servers
 
-**API Gateway** gives your Lambda a public HTTPS URL. **HTTP APIs** are simpler and cheaper than REST APIs. It can add throttling,
-CORS and authorizers (JWT). A **Lambda function URL** is an even simpler option for one function.
+A remote MCP server must know who calls it. Simple setups use a bearer token checked by middleware or a reverse proxy. The MCP
+specification defines OAuth 2.1-based authorization so users can grant an agent limited access. Use **scopes** (read vs write),
+short-lived tokens, and per-user identity, so the agent acts with the user's rights, not with an admin key.
 
-### Amazon Bedrock
+### Many servers, one agent
 
-**Amazon Bedrock** gives access to foundation models from several providers (for example Amazon Nova, Anthropic Claude, Meta Llama)
-through one API. The **Converse API** uses the same message format for all models. Bedrock also offers **Knowledge Bases** (managed RAG),
-**Guardrails** (content filters, PII redaction) and **Agents**. Pricing is per token; check the model's price and the regions where it is available.
+An agent can connect to several MCP servers (for example `brightline-orders`, `github`, `tickets`). The client lists the tools of each
+server, prefixes names to avoid clashes (`orders.get_order`), converts each tool's `inputSchema` to the model's tool format, and routes
+each call to the right server. Fewer tools per step give better tool choice: load only the servers a task needs.
 
-### AIF-C01 exam map
+### MCP security risks
 
-The AWS Certified AI Practitioner exam has 5 domains: (1) fundamentals of AI and ML, (2) fundamentals of generative AI,
-(3) applications of foundation models (RAG, prompt engineering, fine-tuning, evaluation), (4) guidelines for responsible AI,
-(5) security, compliance and governance for AI solutions. You already practised much of (2), (3) and (5) in Phase 3.
-Study the AWS service names: SageMaker, Bedrock, Comprehend, Textract, Rekognition, Transcribe, Lex, Kendra, Q.
+**Tool poisoning:** a malicious tool description or result contains instructions for the model. **Over-broad tokens:** a server holds an admin
+token and any user can trigger admin actions (a **confused deputy**). **Exfiltration:** a tool sends data to an outside URL. Defenses: install servers
+only from trusted sources, review tool descriptions, pin versions, least-privilege tokens per user, approval for write tools, egress limits, and logs of every call.
 
 ## Diagrams
 
-### Serverless feedback API
+### One agent, several MCP servers
 
 ```mermaid
 flowchart LR
-  C["curl / UI"] -->|HTTPS POST /feedback| G["API Gateway (HTTP API)"]
-  G --> L["Lambda: feedback_handler (Python)"]
-  L -->|PutItem| D[("DynamoDB: copilot_feedback<br/>pk=conversation_id, sk=ts")]
-  L --> W["CloudWatch Logs"]
+  A["Agent (LangGraph)"] --> C["MCP client manager"]
+  C -->|"Streamable HTTP + bearer"| S1["brightline-orders MCP<br/>tools: get_order, customer_orders"]
+  C -->|"Streamable HTTP + bearer"| S2["tickets MCP<br/>tools: create_ticket (approval)"]
+  C -->|"stdio"| S3["github MCP (read-only token)<br/>tools: list_issues"]
+  S1 --> API["Integration Service API"]
+  S2 --> T[("tickets")]
+  S3 --> GH["GitHub REST API"]
 ```
 
-### AIF-C01 domains
+### Confused-deputy risk
 
 ```mermaid
-pie title AIF-C01 domain weights (from the exam guide)
-  "Fundamentals of AI and ML" : 20
-  "Fundamentals of generative AI" : 24
-  "Applications of foundation models" : 28
-  "Responsible AI" : 14
-  "Security, compliance, governance" : 14
+flowchart TD
+  U["Public user"] --> AG["Agent"]
+  AG --> SV["MCP server holding an ADMIN token"]
+  SV --> SYS["Customer system: admin rights"]
+  X["Fix: pass the user's own scoped token, approval for writes, audit log"] -.-> SV
 ```
 
 ## Resources (free, official docs first)
 
-- [AWS Lambda Developer Guide: Python](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html)
-- [Amazon DynamoDB Developer Guide](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html)
-- [API Gateway HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api.html)
-- [Amazon Bedrock: Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html)
-- [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/)
-- [AIF-C01 exam guide](https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html)
-- [AWS Skill Builder: AIF-C01 exam prep plan (free)](https://skillbuilder.aws/category/exam-prep/ai-practitioner-AIF-C01)
+- [MCP specification: Architecture overview](https://modelcontextprotocol.io/docs/learn/architecture)
+- [MCP specification: Transports](https://modelcontextprotocol.io/specification/latest/basic/transports)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization)
+- [MCP Python SDK (v2 docs and migration guide)](https://py.sdk.modelcontextprotocol.io/)
+- [MCP: Security best practices](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices)
+- [GitHub REST API: Issues](https://docs.github.com/en/rest/issues/issues)
+- [Tested reference: remote server + client (SDK v2)](../../solutions/week-20-mcp/)
 
 ## Plan for the week
 
 | Day | Lab | File |
 |---|---|---|
-| Monday | Your first Lambda function | [labs/day-1.md](labs/day-1.md) |
-| Tuesday | DynamoDB for copilot feedback | [labs/day-2.md](labs/day-2.md) |
-| Wednesday | API Gateway HTTP API | [labs/day-3.md](labs/day-3.md) |
-| Thursday | Amazon Bedrock with the Converse API (optional) | [labs/day-4.md](labs/day-4.md) |
-| Friday | AIF-C01 practice and exam booking | [labs/day-5.md](labs/day-5.md) |
+| Monday | Remote MCP server over Streamable HTTP | [labs/day-1.md](labs/day-1.md) |
+| Tuesday | Protect the remote server | [labs/day-2.md](labs/day-2.md) |
+| Wednesday | Wrap a SaaS API as an MCP server | [labs/day-3.md](labs/day-3.md) |
+| Thursday | One agent, several servers | [labs/day-4.md](labs/day-4.md) |
+| Friday | Attack your MCP setup | [labs/day-5.md](labs/day-5.md) |
 | Saturday | Weekly exam + practical | [exam.md](exam.md) — run `python3 scripts/take_exam.py 20` |
 | Sunday | Catch-up, notes, capstone work | [../../tracker/progress.md](../../tracker/progress.md) |
-
-## Notes
-
-- **Certification:** take AIF-C01 on Sunday of this week. Log the result in `tracker/progress.md`.
-- If you fail, the retake wait is short (check the current AWS retake policy). Review your weak domains and rebook within 2 weeks.

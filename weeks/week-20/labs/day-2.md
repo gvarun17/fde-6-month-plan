@@ -1,37 +1,27 @@
-# Week 20 · Day 2 (Tuesday) — DynamoDB for copilot feedback
+# Week 20 · Day 2 (Tuesday) — Protect the remote server
 
-**Goal:** Create a table and write/read items from Lambda.
+**Goal:** Require a bearer token and separate read and write scopes.
 
-> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. DynamoDB on-demand with a few requests costs fractions of a cent.
+> 💲 **Cost warning:** Free with Ollama and local tools. Optional hosted-model steps (Gemini free tier, Bedrock) are marked; never send real customer data to a free tier.
 
 ## Steps
 
-1. Create the table:
-   ```bash
-   aws dynamodb create-table --table-name copilot_feedback \
-     --attribute-definitions AttributeName=pk,AttributeType=S AttributeName=sk,AttributeType=S \
-     --key-schema AttributeName=pk,KeyType=HASH AttributeName=sk,KeyType=RANGE \
-     --billing-mode PAY_PER_REQUEST
-   ```
+1. Put the MCP server behind a small check: run it inside a FastAPI/Starlette app (mount `mcp.streamable_http_app()`) with middleware that requires `Authorization: Bearer <token>` and returns 401 otherwise. (Check the SDK docs for the current helper names; the SDK also supports OAuth token verification.)
 
-2. Write a Lambda `feedback_handler` that reads JSON `{conversation_id, rating, comment}` from `event["body"]`, validates it, and calls `boto3.resource("dynamodb").Table("copilot_feedback").put_item(Item={"pk": cid, "sk": iso_timestamp, ...})`.
+2. Use two tokens from the environment: `READ_TOKEN` (can list and call read tools) and `WRITE_TOKEN` (can also call `create_ticket`). Reject a write tool call with a read token.
 
-3. Give its role a policy that allows only `dynamodb:PutItem` and `dynamodb:Query` on this table's ARN.
+3. Log every call: time, token name (never the token value), tool, arguments (masked) and result size.
 
-4. Invoke it 3 times. Query: `aws dynamodb query --table-name copilot_feedback --key-condition-expression 'pk = :c' --expression-attribute-values '{":c":{"S":"conv-1"}}'`.
+4. Test with curl (no token → 401) and with the Python client (pass headers).
 
 ## Check that it works
 
 ```bash
-aws dynamodb query --table-name copilot_feedback --key-condition-expression 'pk = :c' --expression-attribute-values '{":c":{"S":"conv-1"}}' --query Count
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8765/mcp -H 'Content-Type: application/json' -d '{}'
 ```
 
-**Expected result:** `3` (the three items you wrote for conv-1).
+**Expected result:** `401` without a token. With `READ_TOKEN`, read tools work and `create_ticket` is refused.
 
-## Clean-up
-
-- Keep the table for Capstone 4, or delete it: `aws dynamodb delete-table --table-name copilot_feedback`.
-
-**Done when:** Lambda writes items with a least-privilege role and you can query them by key.
+**Done when:** The server rejects unauthenticated calls and enforces read/write scopes.
 
 [← Back to week 20](../README.md)

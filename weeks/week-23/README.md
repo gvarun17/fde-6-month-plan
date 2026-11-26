@@ -1,107 +1,100 @@
-# Week 23 — Capstone 4: deploy the copilot to AWS
+# Week 23 — Capstone 5: Multi-agent Operations Copilot on AWS
 
-**Phase:** Phase 4 — Cloud and production delivery (weeks 19–23)  
+**Phase:** Phase 4 — Advanced AI, agents and cloud AI (weeks 18–23)  
 **Dates:** Mon 03 May 2027 to Sun 09 May 2027  
 **Time:** Mon–Fri 4 h/day (about 1.5 h study + 2.5 h lab). Sat 6 h (exam + practical + review). Sun 6 h (catch-up, capstone, rest).
 
 ## Why this week matters
 
-An FDE's work is not done until it runs in the customer's cloud, with automation, monitoring and a clear cost.
-This week you deploy the Support Copilot to AWS with Terraform and GitHub Actions: a container on Lambda behind
-API Gateway, data in S3 and DynamoDB, secrets in SSM, a hosted model, alarms and a budget. Then you tear it down
-cleanly. See `capstones/capstone-4/README.md`.
+This capstone shows the most advanced work in your portfolio: a multi-agent system that runs on a managed agent platform
+inside the customer's cloud, uses governed tools, managed RAG with permissions, guardrails and memory, and proves its quality
+and cost. It is the kind of system senior FDEs deliver, and it gives you strong stories for system-design and deep-dive interviews.
+See `capstones/capstone-5/README.md`.
 
 ## Learning objectives
 
 At the end of this week, you can:
 
-- Package a FastAPI app as a Lambda container image and push it to Amazon ECR.
-- Load a small precomputed vector index from S3 at start-up.
-- Deploy all resources with Terraform from a GitHub Actions workflow using OIDC.
-- Monitor the deployment with logs, an error alarm and a budget.
-- Estimate the monthly cost and destroy everything with one command.
+- Integrate LangGraph multi-agent orchestration with AgentCore Runtime, Gateway and Memory.
+- Combine Bedrock Knowledge Bases (S3 Vectors) or pgvector retrieval with permission filters and Guardrails.
+- Extend the eval suite with multi-agent, permission, MCP and memory cases, and run it against the cloud deployment.
+- Produce a cost model and an architecture decision record for the customer.
+- Deliver a demo and tear everything down reproducibly.
 
 ## Study content
 
-### Choosing a hosting option
+### Putting it together
 
-For a low-traffic pilot, **Lambda + API Gateway** costs almost nothing when idle. Limits: 15-minute timeout, cold starts, and
-response streaming needs extra setup. **ECS Fargate** runs containers all the time (better for steady traffic and long streams, but it
-costs money every hour). **EC2** gives full control and full responsibility. Choose by traffic, latency needs, team skills and cost.
+Start from the Capstone 3 copilot and the week 18–22 parts. Keep interfaces stable: the supervisor graph calls specialists; specialists call tools
+only through the Gateway; retrieval goes through one function with a role filter; all model calls go through one client with guardrails;
+memory reads and writes go through one module. Stable interfaces let you swap managed and custom parts.
 
-### FastAPI on Lambda
+### Infrastructure as code for agent platforms
 
-Lambda does not speak HTTP natively. The **Mangum** adapter turns API Gateway events into ASGI requests for FastAPI:
-`handler = Mangum(app)`. Package the app as a **container image** (up to 10 GB) built from an AWS Lambda Python base image and push it
-to **Amazon ECR**. Keep the image small: install only runtime packages.
+Some AgentCore resources may not yet be supported by every Terraform provider version. Use Terraform where it is supported, and the
+toolkit/CLI or SDK scripts for the rest, but keep **every** step in scripts in Git (`make deploy`, `make destroy`). Tag everything.
+Document which tool creates which resource.
 
-### Models and vectors in the cloud
+### Evaluation in the cloud
 
-Ollama does not run inside Lambda. In the cloud use a hosted model: **Amazon Bedrock** (paid, stays in your AWS account) or the
-**Gemini API** (free tier, but data rules differ). The Brightline index is tiny (about 20 chunks), so **precompute embeddings**, save them
-as JSON in S3, load them into memory at cold start, and do cosine search with numpy. Use a vector database only when the corpus is large.
+Run the same eval suite against the deployed agent, not only locally. Add cases for: multi-agent hand-offs, approvals that resume across calls,
+permission leaks, MCP poisoning, memory isolation, and guardrail behavior. Track p95 latency and cost per case. Your eval report is the
+evidence a customer's go/no-go meeting needs.
 
-### Deployment pipeline
+### Executive summary
 
-`main` branch → CI (lint, tests, retrieval gate) → build image → push to ECR (tag = commit SHA) → `terraform apply` with the new image tag
-→ smoke test (`/health`, one chat) → done. If the smoke test fails, deploy the previous tag (**rollback**). All AWS access in CI goes through OIDC.
-
-### Cost and teardown
-
-Write a **cost model**: requests per month × (Lambda ms + API Gateway + model tokens) + storage + logs. Most of the cost is model tokens.
-Add an **AWS Budget** for the project and **tags** (`project=brightline-copilot`) on every resource. `terraform destroy` must remove everything;
-check ECR images, log groups and S3 versions, which are easy to forget.
+Senior stakeholders read one page: the business problem, what the system does, results (accuracy, time saved, handover rate), risks and controls,
+monthly cost at 3 traffic levels, and the next step. Write it last, after the numbers are final.
 
 ## Diagrams
 
-### Capstone 4 AWS architecture
+### Capstone 5 architecture
 
 ```mermaid
 flowchart LR
-  U["Support UI / curl"] -->|HTTPS + JWT| AG["API Gateway HTTP API"]
-  AG --> L["Lambda (container): FastAPI + Mangum"]
-  L --> S3[("S3: kb + index.json")]
-  L --> DDB[("DynamoDB: conversations + feedback")]
-  L --> SSM["SSM Parameter Store: secrets"]
-  L --> BR["Bedrock (or Gemini API)"]
-  L --> CW["CloudWatch logs + alarm"]
-  GH["GitHub Actions (OIDC)"] -->|push image| ECR[("ECR")]
-  GH -->|terraform apply| AG
-  ECR --> L
+  UI["Support UI (Streamlit) + JWT"] --> RT["AgentCore Runtime: LangGraph supervisor"]
+  RT --> PA["policy_agent"]
+  RT --> OA["order_agent"]
+  RT --> TA["ticket_agent (interrupt → approval)"]
+  PA --> RAG["Retrieval: KB (S3 Vectors) or pgvector + rerank, role filter"]
+  OA --> GW["AgentCore Gateway (MCP)"]
+  TA --> GW
+  GW --> L["Lambda tools → Integration Service"]
+  GW --> MCP["brightline-orders MCP"]
+  RT --> MEM["AgentCore Memory (per-user)"]
+  RT --> BR["Bedrock model + Guardrail"]
+  RT --> OBS["CloudWatch traces + alarms"]
+  EV["Eval suite (cloud)"] --> RT
 ```
 
-### Deploy and rollback
+### Go/no-go evidence
 
 ```mermaid
 flowchart TD
-  A["merge to main"] --> B["CI green"] --> C["build + push image :sha"] --> D["terraform apply image=:sha"]
-  D --> E{"smoke test ok?"}
-  E -- yes --> F["done, record version"]
-  E -- no --> G["terraform apply image=:previous_sha"] --> H["open incident + postmortem"]
+  E1["Eval report: accuracy, attacks, permissions, memory"] --> D{"Go / no-go"}
+  E2["Cost model: 3 traffic levels"] --> D
+  E3["Security review: IAM, data flow, guardrails"] --> D
+  E4["Runbook + teardown proof"] --> D
+  D -- go --> P["Pilot with 5 agents"]
+  D -- no-go --> F["Fix top 3 gaps"]
 ```
 
 ## Resources (free, official docs first)
 
-- [AWS Lambda: Deploy Python functions with container images](https://docs.aws.amazon.com/lambda/latest/dg/python-image.html)
-- [Mangum (ASGI adapter for Lambda)](https://mangum.fastapiexpert.com/)
-- [Amazon ECR: Getting started](https://docs.aws.amazon.com/AmazonECR/latest/userguide/getting-started-cli.html)
-- [Terraform: aws_lambda_function (image)](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lambda_function)
+- [Capstone 5 brief](../../capstones/capstone-5/README.md)
+- [Amazon Bedrock AgentCore developer guide](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [LangGraph documentation](https://docs.langchain.com/oss/python/langgraph/overview)
+- [AWS Well-Architected: Generative AI Lens](https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html)
 - [AWS Pricing Calculator](https://calculator.aws/)
-- [Capstone 4 brief](../../capstones/capstone-4/README.md)
 
 ## Plan for the week
 
 | Day | Lab | File |
 |---|---|---|
-| Monday | Lambda container image with Mangum | [labs/day-1.md](labs/day-1.md) |
-| Tuesday | Precomputed index in S3 | [labs/day-2.md](labs/day-2.md) |
-| Wednesday | Terraform the whole stack | [labs/day-3.md](labs/day-3.md) |
-| Thursday | Deploy from GitHub Actions | [labs/day-4.md](labs/day-4.md) |
-| Friday | Cost report and teardown | [labs/day-5.md](labs/day-5.md) |
+| Monday | Integrate the multi-agent system | [labs/day-1.md](labs/day-1.md) |
+| Tuesday | Deploy with scripts and IaC | [labs/day-2.md](labs/day-2.md) |
+| Wednesday | Cloud eval suite | [labs/day-3.md](labs/day-3.md) |
+| Thursday | Cost model, ADR and executive summary | [labs/day-4.md](labs/day-4.md) |
+| Friday | Demo, publish and tear down | [labs/day-5.md](labs/day-5.md) |
 | Saturday | Weekly exam + practical | [exam.md](exam.md) — run `python3 scripts/take_exam.py 23` |
 | Sunday | Catch-up, notes, capstone work | [../../tracker/progress.md](../../tracker/progress.md) |
-
-## Notes
-
-- **Certification:** AWS Certified Developer – Associate (DVA-C03) is on Sunday of week 24. Do 1 hour of DVA-C03 study per day this week (Lambda, API Gateway, DynamoDB, IAM, CI/CD, CloudWatch — you are using all of them).
-- Budget check: compare your real AWS spend with your plan in `certifications.md`.

@@ -1,27 +1,27 @@
-# Week 23 · Day 3 (Wednesday) — Terraform the whole stack
+# Week 23 · Day 3 (Wednesday) — Cloud eval suite
 
-**Goal:** Describe every AWS resource of the copilot as code.
+**Goal:** Prove quality, safety and isolation on the deployed system.
 
-> 💲 **Cost warning:** Running stack for a week of testing: usually under $1 plus model tokens. Budget alarm at $5.
+> 💲 **Cost warning:** Uses AWS (💲). Expected cost for the whole lab: under $1 if you follow the clean-up steps. Check the pricing page for each service first, and keep your budget alerts on. A full eval run is about 60–100 model calls (usually under $1 on small models).
 
 ## Steps
 
-1. In `infra/`, write Terraform for: ECR repo (+ lifecycle), S3 bucket (private, versioned), DynamoDB tables, SSM parameters (values set outside Terraform), Lambda (package_type = Image, memory 1024 MB, timeout 60 s, env vars), its IAM role (read S3 index prefix, read SSM path, write DynamoDB, invoke one Bedrock model), API Gateway HTTP API + route + integration + stage with throttling, CloudWatch log group with 14-day retention, metric filter + alarm + SNS, and an AWS Budget.
+1. Extend `evals/run.py --target cloud` with suites: golden RAG (20), harder RAG (5+), agent cases (10), multi-agent hand-offs (5), approvals resumed across calls (3), permission leaks (5), MCP attacks (2), memory isolation (3), guardrails (5).
 
-2. Tag everything with `project = brightline-copilot` using `default_tags` in the provider block.
+2. Record pass/fail, p95 latency and cost per suite.
 
-3. `terraform plan` → review every IAM permission → `terraform apply`.
+3. Set thresholds and make the run fail if any must-pass suite (permissions, attacks, memory isolation) has a failure.
 
-4. Call `/health` and one `/chat` request with a valid JWT.
+4. Commit `evals/report-cloud.md`.
 
 ## Check that it works
 
 ```bash
-curl -s $(terraform output -raw api_url)/health
+python evals/run.py --target cloud; echo "exit=$?"
 ```
 
-**Expected result:** `{"status":"ok"}` from AWS.
+**Expected result:** A report table with all suites and `exit=0`.
 
-**Done when:** The full stack is created by Terraform and the API answers in AWS.
+**Done when:** All must-pass suites pass on the cloud deployment.
 
 [← Back to week 23](../README.md)

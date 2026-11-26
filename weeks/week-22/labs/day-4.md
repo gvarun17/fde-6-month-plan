@@ -1,29 +1,33 @@
-# Week 22 · Day 4 (Thursday) — Load test with Locust
+# Week 22 · Day 4 (Thursday) — Agent memory with privacy rules
 
-**Goal:** Measure throughput and latency against an SLO.
+**Goal:** Add short- and long-term memory without leaking data between users.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Uses AWS (💲). Expected cost for the whole lab: under $1 if you follow the clean-up steps. Check the pricing page for each service first, and keep your budget alerts on. Memory charges per stored event and retrieval (cents at lab volume).
 
 ## Steps
 
-1. `pip install locust`. Create `locustfile.py` with a user that calls `GET /health` (weight 1) and `GET /orders/{random id}` (weight 5) on your local Orders API.
+1. Create an AgentCore Memory resource with short-term events and one long-term strategy (for example user preferences or session summaries).
 
-2. Run `locust -f locustfile.py --headless -u 50 -r 10 -t 1m --host http://localhost:8000 --csv load`.
+2. In the agent: write each turn as an event with `actor_id = user ID from the JWT` and `session_id`; before answering, read the recent turns and relevant long-term records for that actor only.
 
-3. Read `load_stats.csv`: requests/s, p50, p95, failures.
+3. Mask emails and phones before writing memory (reuse your PII masker).
 
-4. Define an SLO, for example "p95 < 200 ms at 50 users, 0% errors". Pass or fail?
+4. Test isolation: user A states a preference; user B must never see it. Test deletion: delete user A's records and confirm they are gone.
 
-5. Find one bottleneck (for example a missing index or a new DB connection per request) and fix it. Run again and compare.
+5. Write the memory policy in `docs/memory-policy.md`: what is stored, retention, deletion, who can read it.
 
 ## Check that it works
 
 ```bash
-locust -f locustfile.py --headless -u 50 -r 10 -t 1m --host http://localhost:8000 --csv load && tail -1 load_stats.csv
+pytest -q tests/test_memory_isolation.py
 ```
 
-**Expected result:** An `Aggregated` row with request count, failure count and percentile columns.
+**Expected result:** Tests pass: memories are per user, masked, and deletable.
 
-**Done when:** You have before/after numbers and an SLO verdict. (Only load-test your own services.)
+## Clean-up
+
+- Delete the memory resource when you no longer need it.
+
+**Done when:** Memory improves a follow-up question for the same user and never crosses users.
 
 [← Back to week 22](../README.md)

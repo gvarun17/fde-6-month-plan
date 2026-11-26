@@ -1,38 +1,27 @@
-# Week 21 · Day 5 (Friday) — OIDC deploy role and SSM parameters
+# Week 21 · Day 5 (Friday) — Managed vs custom: a decision memo
 
-**Goal:** Let GitHub Actions deploy to AWS without stored keys, and store secrets in SSM.
+**Goal:** Compare Bedrock KB + Guardrails with your custom stack.
 
-> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. SSM standard parameters have no extra charge.
+> 💲 **Cost warning:** Uses AWS (💲). Expected cost for the whole lab: under $1 if you follow the clean-up steps. Check the pricing page for each service first, and keep your budget alerts on.
 
 ## Steps
 
-1. In IAM, add the identity provider `token.actions.githubusercontent.com` (audience `sts.amazonaws.com`).
+1. Run `kb_eval.jsonl` and `kb_eval_plus.jsonl` through: (A) your custom pgvector + rerank RAG, (B) the Knowledge Base `Retrieve` + your prompt, (C) `RetrieveAndGenerate`.
 
-2. Create role `gha-deploy` with a trust policy that allows only your repo's main branch:
-   ```json
-   "Condition": {"StringEquals": {"token.actions.githubusercontent.com:aud": "sts.amazonaws.com"},
-     "StringLike": {"token.actions.githubusercontent.com:sub": "repo:<you>/brightline-copilot:ref:refs/heads/main"}}
-   ```
-   Give it only the permissions your Terraform needs (start narrow, add when plan fails).
+2. Measure retrieval hit rate@3, answer accuracy, p95 latency and cost per 1,000 questions.
 
-3. Store secrets: `aws ssm put-parameter --name /brightline/api_key --type SecureString --value "$(openssl rand -hex 16)"`.
+3. List the control differences: permissions (can B and C filter by role? use metadata filters), chunking control, citations, data location.
 
-4. Add a workflow job that uses `aws-actions/configure-aws-credentials@v4` with `role-to-assume` and runs `aws sts get-caller-identity`.
-
-5. Confirm that a run from another branch cannot assume the role.
+4. Write `docs/managed-vs-custom.md`: a recommendation for Brightline with numbers and risks.
 
 ## Check that it works
 
 ```bash
-aws ssm get-parameter --name /brightline/api_key --with-decryption --query Parameter.Type --output text
+python eval_rag_variants.py && head -40 docs/managed-vs-custom.md
 ```
 
-**Expected result:** `SecureString`, and the workflow log shows the `gha-deploy` assumed-role ARN.
+**Expected result:** A table with 3 variants and a clear recommendation (a mixed design is a valid answer).
 
-## Clean-up
-
-- Keep the role and parameter for Capstone 4. Delete them after week 23 if you stop the project.
-
-**Done when:** CI assumes an AWS role through OIDC and no AWS keys exist in GitHub secrets.
+**Done when:** Your memo explains the trade-offs with your own numbers.
 
 [← Back to week 21](../README.md)

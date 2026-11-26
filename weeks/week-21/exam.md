@@ -1,4 +1,4 @@
-# Week 21 exam — Infrastructure as code and CI/CD
+# Week 21 exam — Cloud AI on AWS I: Bedrock models, Knowledge Bases and Guardrails
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 21`
 
 ## Multiple-choice questions
 
-### Q1. What does `terraform plan` do?
+### Q1. What is the Bedrock Converse API?
 
-- A) Shows the changes Terraform would make
-- B) Creates resources
-- C) Installs providers
-- D) Deletes state
+- A) One message format for many models, with tool use and system prompts
+- B) A chat UI
+- C) A billing tool
+- D) A vector store
 
-### Q2. Why should you not commit Terraform state files?
+### Q2. In Converse tool use, when the model wants a tool, the stop reason is:
 
-- A) They can contain secrets and must be shared safely (remote backend)
-- B) They are big
-- C) They are temporary
-- D) Git cannot store them
+- A) tool_use
+- B) end_turn
+- C) guardrail
+- D) max_tokens
 
-### Q3. What is CI?
+### Q3. What does a Bedrock Knowledge Base manage for you?
 
-- A) Customer integration
-- B) Automatic checks (lint, tests, build) on every change
-- C) Cloud infrastructure
-- D) Manual testing
+- A) Docker images
+- B) Ingestion, chunking, embedding, vector storage and retrieval
+- C) IAM users
+- D) Model training
 
-### Q4. Why use OIDC instead of AWS access keys in GitHub Actions?
+### Q4. Why choose S3 Vectors for a small pilot Knowledge Base?
 
-- A) It is required by Terraform
-- B) It is faster
-- C) Keys are not supported
-- D) Short-lived credentials, scoped to repo and branch; no stored secret
+- A) It needs no embeddings
+- B) It has a high hourly minimum
+- C) It is the only option
+- D) Low storage and query cost, no servers to manage
 
-### Q5. In an OIDC trust policy, the `sub` condition limits:
+### Q5. `RetrieveAndGenerate` returns:
 
-- A) The region
-- B) The bucket name
-- C) The instance type
-- D) Which repo/branch can assume the role
+- A) Only vectors
+- B) A guardrail
+- C) A Docker image
+- D) An answer with citations to the source documents
 
-### Q6. Where should an app's API key live in AWS?
+### Q6. Which Guardrails feature masks emails and phone numbers?
 
-- A) SSM Parameter Store SecureString or Secrets Manager
-- B) In the Docker image
-- C) In a public S3 object
-- D) In the README
+- A) Sensitive information filters
+- B) Denied topics
+- C) Word filters
+- D) Grounding check
 
-### Q7. What does `needs: test` in a workflow job mean?
+### Q7. A contextual grounding check flags:
 
-- A) Run only after the test job succeeds
-- B) Install pytest
-- C) Skip tests
-- D) Run in parallel
+- A) Answers not supported by the provided sources
+- B) Wrong regions
+- C) Long prompts
+- D) Slow answers
 
-### Q8. Why tag images with the commit SHA?
+### Q8. Can `ApplyGuardrail` check text from a non-Bedrock model?
 
-- A) To save space
-- B) Every image traces back to exact code
-- C) It looks nice
-- D) Registries require it
+- A) Only images
+- B) Yes, it evaluates any text you send
+- C) No
+- D) Only Titan output
 
-### Q9. What should run in CI for an LLM app when no model is available in CI?
+### Q9. A reason to keep custom retrieval instead of a Knowledge Base:
 
-- A) Nothing
-- B) Unit tests and deterministic checks such as retrieval metrics
-- C) Only the UI
-- D) Full LLM evals always
+- A) It is always cheaper
+- B) You need full control of chunking, ranking and permission logic
+- C) Knowledge Bases cannot cite
+- D) Custom code needs no tests
 
-### Q10. `terraform destroy` is used to:
+### Q10. Before choosing a Bedrock model, you must check:
 
-- A) Format code
-- B) Remove the resources managed by the configuration
-- C) Upgrade providers
-- D) Fix state
+- A) The model's age
+- B) Quality on your tasks, latency, price and regional availability
+- C) Nothing
+- D) Only the logo
 
 ## Hands-on practical
 
-### Pull-request quality bar
+### Guarded Bedrock RAG endpoint
 
-Open a pull request that breaks the retrieval gate on purpose (for example k=1 and a bad chunk size). Show that CI blocks the merge. Then fix it in the same PR and merge.
+Add `POST /chat/bedrock` to your copilot API: Knowledge Base retrieval (with a metadata filter for audience if you tagged documents), a Bedrock model via Converse, input and output guardrails, citations, and token/cost logging. Compare it with your custom endpoint on 20 golden questions.
 
 **Steps:**
 
-1. Make the breaking change on a branch.
-2. Push and open the PR.
-3. Screenshot the failed check.
-4. Fix, push, wait for green, merge.
+1. Use IAM role credentials, never access keys in code.
+2. Log guardrail interventions.
+3. Write a results table: accuracy, p95 latency, cost per 1,000.
+4. Clean up anything you do not keep.
 
 **Check:**
 
 ```bash
-gh pr view --json statusCheckRollup --jq '.statusCheckRollup[].conclusion'
+python eval_answers.py --endpoint /chat/bedrock
 ```
 
-**Pass when:** The PR history shows a failed `ci` run, then a successful run, then the merge.
+**Pass when:** The endpoint answers with citations, guardrails act on PII and legal questions, and the comparison table is committed.
