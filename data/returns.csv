@@ -1,0 +1,355 @@
+order_id,return_date,reason
+1,2025-11-27,Late delivery
+14,2024-08-06,Wrong item
+29,2025-07-28,Wrong item
+46,2024-01-20,Damaged
+67,2024-09-14,Damaged
+79,2025-08-11,Not needed
+85,2024-04-17,Not needed
+119,2025-09-18,Wrong item
+145,2025-11-02,Not needed
+159,2025-04-08,Late delivery
+166,2024-04-02,Not needed
+174,2024-11-15,Late delivery
+178,2024-10-09,Damaged
+182,2025-01-06,Late delivery
+196,2024-04-20,Damaged
+230,2024-04-24,Not needed
+260,2025-12-06,Wrong item
+265,2024-12-22,Damaged
+267,2025-12-05,Not needed
+299,2025-08-09,Late delivery
+304,2024-07-08,Damaged
+309,2024-12-17,Damaged
+319,2024-04-27,Late delivery
+323,2026-01-06,Damaged
+336,2024-09-13,Wrong item
+344,2025-02-16,Wrong item
+356,2025-06-11,Damaged
+370,2025-01-27,Damaged
+379,2025-12-28,Damaged
+383,2025-12-28,Wrong item
+414,2024-02-14,Wrong item
+416,2025-11-30,Late delivery
+471,2025-07-24,Not needed
+474,2025-11-18,Damaged
+516,2025-10-18,Not needed
+520,2024-01-26,Wrong item
+536,2025-05-27,Not needed
+537,2025-02-25,Not needed
+598,2024-12-29,Not needed
+619,2024-10-11,Damaged
+664,2025-04-03,Late delivery
+667,2025-10-20,Late delivery
+669,2024-08-07,Damaged
+672,2024-12-05,Wrong item
+682,2024-11-23,Damaged
+702,2025-07-20,Damaged
+706,2025-09-19,Late delivery
+730,2024-11-17,Wrong item
+733,2025-02-03,Damaged
+777,2025-01-09,Damaged
+778,2024-09-02,Late delivery
+785,2024-02-04,Wrong item
+788,2024-12-09,Wrong item
+817,2024-06-19,Late delivery
+820,2025-02-13,Late delivery
+823,2025-09-16,Damaged
+881,2025-11-24,Damaged
+884,2025-05-26,Wrong item
+906,2024-05-10,Damaged
+910,2024-07-11,Not needed
+911,2025-10-27,Not needed
+914,2025-12-18,Not needed
+916,2025-07-02,Wrong item
+951,2024-06-01,Not needed
+952,2025-12-05,Damaged
+967,2024-03-16,Damaged
+981,2024-11-20,Wrong item
+985,2024-07-19,Late delivery
+996,2025-11-21,Wrong item
+998,2025-02-05,Late delivery
+1013,2025-07-03,Not needed
+1020,2025-11-12,Not needed
+1021,2024-02-22,Wrong item
+1024,2024-08-24,Not needed
+1040,2025-07-20,Wrong item
+1042,2024-08-26,Wrong item
+1045,2024-03-13,Not needed
+1066,2025-09-21,Late delivery
+1086,2025-03-04,Not needed
+1101,2025-12-21,Wrong item
+1118,2024-11-30,Late delivery
+1157,2024-09-29,Wrong item
+1170,2024-10-24,Wrong item
+1177,2025-10-09,Damaged
+1192,2025-12-20,Late delivery
+1199,2024-05-01,Wrong item
+1211,2024-05-03,Late delivery
+1221,2025-12-02,Late delivery
+1236,2024-04-20,Damaged
+1257,2025-03-04,Wrong item
+1264,2025-06-09,Damaged
+1266,2024-10-09,Wrong item
+1276,2025-03-01,Late delivery
+1292,2025-08-02,Late delivery
+1305,2025-11-05,Late delivery
+1308,2025-11-06,Late delivery
+1343,2025-11-28,Late delivery
+1349,2024-07-12,Damaged
+1364,2024-12-15,Wrong item
+1366,2025-06-29,Late delivery
+1400,2025-02-21,Late delivery
+1401,2025-05-19,Damaged
+1427,2025-11-11,Wrong item
+1433,2025-09-11,Not needed
+1452,2024-08-01,Not needed
+1453,2025-10-29,Not needed
+1466,2026-01-04,Damaged
+1492,2024-02-01,Damaged
+1498,2026-01-13,Not needed
+1514,2025-10-22,Not needed
+1522,2024-04-15,Not needed
+1533,2025-08-06,Damaged
+1535,2025-08-12,Wrong item
+1542,2024-06-26,Late delivery
+1550,2025-08-06,Damaged
+1571,2025-12-25,Damaged
+1585,2025-09-13,Wrong item
+1589,2025-01-09,Damaged
+1618,2025-10-25,Wrong item
+1643,2025-01-18,Late delivery
+1652,2025-10-11,Damaged
+1655,2024-10-30,Wrong item
+1676,2025-12-25,Late delivery
+1677,2024-09-05,Wrong item
+1693,2025-05-07,Damaged
+1737,2025-07-06,Late delivery
+1750,2025-03-07,Wrong item
+1761,2025-12-03,Damaged
+1787,2024-04-09,Damaged
+1806,2025-10-30,Late delivery
+1811,2025-09-04,Late delivery
+1839,2025-06-19,Not needed
+1848,2025-04-02,Wrong item
+1852,2025-04-02,Not needed
+1867,2024-05-28,Damaged
+1938,2026-01-10,Not needed
+1939,2024-12-18,Not needed
+1966,2024-02-22,Damaged
+1977,2025-06-30,Late delivery
+1988,2025-12-28,Not needed
+2009,2024-02-05,Damaged
+2012,2024-11-28,Damaged
+2015,2024-09-01,Late delivery
+2021,2026-01-13,Late delivery
+2029,2025-12-17,Wrong item
+2058,2025-02-05,Late delivery
+2059,2025-10-29,Not needed
+2085,2025-01-04,Late delivery
+2103,2025-09-11,Damaged
+2114,2025-09-27,Wrong item
+2119,2024-05-07,Damaged
+2128,2025-08-05,Not needed
+2183,2024-03-09,Wrong item
+2211,2025-05-09,Late delivery
+2213,2025-12-21,Late delivery
+2226,2026-01-19,Wrong item
+2252,2025-07-02,Not needed
+2262,2024-05-25,Not needed
+2272,2024-11-27,Not needed
+2275,2025-11-12,Late delivery
+2281,2025-12-25,Damaged
+2296,2024-02-02,Wrong item
+2337,2025-10-06,Damaged
+2353,2025-06-15,Damaged
+2383,2024-07-24,Not needed
+2393,2025-09-06,Late delivery
+2406,2025-03-27,Not needed
+2424,2024-05-01,Wrong item
+2433,2024-04-25,Not needed
+2436,2025-03-14,Not needed
+2461,2024-12-25,Damaged
+2463,2025-07-27,Damaged
+2469,2025-11-16,Late delivery
+2478,2026-01-07,Not needed
+2489,2025-12-06,Wrong item
+2552,2024-08-19,Wrong item
+2566,2024-09-08,Wrong item
+2572,2025-02-11,Not needed
+2573,2024-12-25,Wrong item
+2575,2025-03-07,Wrong item
+2581,2025-02-11,Wrong item
+2600,2025-11-15,Late delivery
+2605,2025-08-05,Damaged
+2622,2024-12-30,Late delivery
+2633,2025-10-02,Damaged
+2652,2025-08-31,Late delivery
+2655,2024-08-18,Wrong item
+2667,2024-02-13,Wrong item
+2691,2024-06-25,Damaged
+2702,2025-06-04,Wrong item
+2705,2025-12-24,Late delivery
+2730,2024-01-06,Damaged
+2761,2024-12-22,Not needed
+2764,2025-02-14,Late delivery
+2766,2024-12-12,Damaged
+2782,2025-11-25,Not needed
+2793,2024-10-15,Late delivery
+2794,2024-05-06,Late delivery
+2803,2024-04-13,Late delivery
+2806,2024-12-25,Not needed
+2812,2024-12-09,Damaged
+2854,2025-03-28,Not needed
+2863,2025-10-03,Damaged
+2865,2025-08-01,Not needed
+2872,2025-12-03,Wrong item
+2880,2025-05-10,Late delivery
+2891,2025-03-19,Damaged
+2896,2025-05-07,Wrong item
+2911,2025-09-08,Not needed
+2924,2025-12-30,Late delivery
+2954,2024-11-17,Wrong item
+2960,2025-10-14,Not needed
+2965,2024-03-17,Wrong item
+2966,2025-09-25,Wrong item
+2974,2025-10-17,Damaged
+2995,2024-06-20,Late delivery
+3004,2024-10-31,Late delivery
+3024,2025-12-18,Wrong item
+3077,2024-09-28,Damaged
+3090,2025-12-10,Not needed
+3095,2025-02-28,Late delivery
+3139,2025-03-27,Not needed
+3163,2025-01-29,Wrong item
+3196,2024-03-04,Wrong item
+3198,2025-12-24,Not needed
+3203,2024-12-11,Not needed
+3209,2025-03-22,Wrong item
+3235,2024-12-14,Damaged
+3236,2025-11-10,Wrong item
+3238,2024-09-24,Wrong item
+3247,2024-12-10,Damaged
+3286,2025-03-06,Damaged
+3309,2025-06-21,Wrong item
+3310,2025-04-02,Damaged
+3333,2024-10-22,Damaged
+3351,2025-12-08,Wrong item
+3366,2024-12-28,Damaged
+3371,2025-03-16,Damaged
+3376,2024-12-26,Late delivery
+3385,2025-01-01,Damaged
+3391,2025-12-27,Wrong item
+3409,2025-09-25,Not needed
+3410,2025-04-07,Not needed
+3411,2024-06-24,Wrong item
+3444,2025-12-29,Late delivery
+3447,2024-07-29,Damaged
+3465,2025-03-16,Late delivery
+3484,2025-10-31,Damaged
+3487,2024-07-06,Late delivery
+3488,2024-05-20,Late delivery
+3512,2025-01-21,Late delivery
+3523,2025-09-08,Not needed
+3543,2025-01-19,Late delivery
+3551,2025-07-16,Late delivery
+3589,2025-12-23,Wrong item
+3593,2025-12-23,Not needed
+3662,2025-02-11,Late delivery
+3664,2025-07-27,Late delivery
+3685,2025-10-23,Damaged
+3693,2025-03-29,Not needed
+3714,2025-09-13,Not needed
+3742,2026-01-03,Wrong item
+3744,2025-07-29,Not needed
+3761,2025-09-18,Wrong item
+3765,2026-01-07,Damaged
+3797,2024-04-01,Late delivery
+3799,2024-05-03,Wrong item
+3809,2024-03-19,Wrong item
+3815,2024-06-20,Wrong item
+3830,2025-02-26,Wrong item
+3841,2025-05-09,Not needed
+3850,2025-07-30,Late delivery
+3852,2024-12-17,Damaged
+3854,2025-08-05,Damaged
+3881,2025-08-21,Late delivery
+3896,2026-01-04,Wrong item
+3911,2025-12-20,Not needed
+3954,2025-01-08,Wrong item
+3968,2025-08-14,Damaged
+3999,2025-07-20,Wrong item
+4008,2026-01-05,Damaged
+4010,2024-08-24,Late delivery
+4014,2025-01-19,Wrong item
+4015,2024-04-25,Wrong item
+4023,2026-01-08,Not needed
+4032,2024-05-02,Damaged
+4033,2025-09-26,Not needed
+4044,2025-03-25,Damaged
+4045,2025-05-04,Damaged
+4056,2025-05-08,Late delivery
+4062,2025-06-01,Wrong item
+4083,2025-01-19,Not needed
+4091,2024-06-05,Wrong item
+4109,2025-07-14,Wrong item
+4113,2024-04-03,Not needed
+4122,2025-03-04,Wrong item
+4128,2024-08-11,Not needed
+4176,2025-10-15,Late delivery
+4179,2025-09-03,Wrong item
+4205,2025-07-14,Not needed
+4215,2025-11-07,Late delivery
+4225,2024-11-13,Wrong item
+4230,2024-03-26,Not needed
+4233,2025-09-03,Not needed
+4243,2024-06-01,Wrong item
+4249,2025-01-02,Late delivery
+4252,2025-07-05,Not needed
+4294,2025-09-07,Late delivery
+4295,2025-03-24,Late delivery
+4304,2024-08-20,Damaged
+4313,2025-04-18,Wrong item
+4325,2025-08-28,Not needed
+4340,2025-12-16,Damaged
+4361,2025-09-08,Late delivery
+4414,2024-07-11,Damaged
+4422,2024-03-20,Wrong item
+4456,2025-01-26,Late delivery
+4458,2024-10-25,Late delivery
+4475,2025-04-21,Wrong item
+4480,2025-03-15,Not needed
+4494,2025-03-01,Damaged
+4501,2024-01-28,Wrong item
+4504,2025-12-21,Damaged
+4523,2025-10-13,Damaged
+4526,2024-08-23,Late delivery
+4551,2025-11-21,Late delivery
+4554,2024-05-25,Late delivery
+4590,2024-12-06,Late delivery
+4636,2024-11-08,Wrong item
+4642,2025-06-23,Late delivery
+4661,2024-01-27,Wrong item
+4676,2025-04-28,Not needed
+4688,2024-06-29,Wrong item
+4713,2025-07-04,Late delivery
+4714,2024-11-16,Not needed
+4716,2024-03-18,Wrong item
+4729,2025-06-30,Damaged
+4776,2025-03-27,Late delivery
+4785,2024-07-01,Damaged
+4786,2025-03-07,Damaged
+4800,2024-10-16,Not needed
+4806,2025-06-30,Wrong item
+4809,2024-02-26,Late delivery
+4833,2024-06-20,Damaged
+4842,2025-12-16,Wrong item
+4855,2024-06-08,Damaged
+4886,2024-04-18,Wrong item
+4889,2025-08-01,Not needed
+4904,2024-09-04,Wrong item
+4930,2025-08-22,Wrong item
+4967,2024-04-08,Late delivery
+4974,2024-10-03,Wrong item
+4976,2025-06-17,Wrong item
+4991,2025-03-05,Damaged

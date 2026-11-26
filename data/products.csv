@@ -1,0 +1,61 @@
+product_id,product_name,category,sub_category,unit_price,unit_cost
+1,Chairs Model A1,Furniture,Chairs,315.42,183.83
+2,Chairs Model B2,Furniture,Chairs,317.56,221.47
+3,Chairs Model C3,Furniture,Chairs,142.39,91.36
+4,Chairs Model D4,Furniture,Chairs,291.67,163.14
+5,Chairs Model E5,Furniture,Chairs,361.73,222.08
+6,Chairs Model F6,Furniture,Chairs,255.77,143.78
+7,Tables Model A7,Furniture,Tables,896.01,641.09
+8,Tables Model B8,Furniture,Tables,640.18,355.26
+9,Tables Model C9,Furniture,Tables,667.31,436.55
+10,Tables Model D10,Furniture,Tables,435.19,298.9
+11,Tables Model E11,Furniture,Tables,505.8,297.55
+12,Tables Model F12,Furniture,Tables,671.39,475.06
+13,Bookcases Model A13,Furniture,Bookcases,206.47,147.71
+14,Bookcases Model B14,Furniture,Bookcases,358.24,221.21
+15,Bookcases Model C15,Furniture,Bookcases,334.37,195.37
+16,Bookcases Model D16,Furniture,Bookcases,428.87,247.13
+17,Bookcases Model E17,Furniture,Bookcases,381.88,221.27
+18,Bookcases Model F18,Furniture,Bookcases,127.89,73.74
+19,Paper Model A19,Office Supplies,Paper,11.95,7.17
+20,Paper Model B20,Office Supplies,Paper,14.2,9.67
+21,Paper Model C21,Office Supplies,Paper,12.06,8.75
+22,Paper Model D22,Office Supplies,Paper,15.34,8.59
+23,Paper Model E23,Office Supplies,Paper,22.37,13.47
+24,Paper Model F24,Office Supplies,Paper,37.66,23.83
+25,Binders Model A25,Office Supplies,Binders,3.07,2.2
+26,Binders Model B26,Office Supplies,Binders,27.49,20.86
+27,Binders Model C27,Office Supplies,Binders,21.06,12.37
+28,Binders Model D28,Office Supplies,Binders,5.43,3.68
+29,Binders Model E29,Office Supplies,Binders,22.54,12.97
+30,Binders Model F30,Office Supplies,Binders,9.91,6.02
+31,Storage Model A31,Office Supplies,Storage,197.96,123.53
+32,Storage Model B32,Office Supplies,Storage,103.57,59.55
+33,Storage Model C33,Office Supplies,Storage,51.45,28.8
+34,Storage Model D34,Office Supplies,Storage,72.3,54.25
+35,Storage Model E35,Office Supplies,Storage,76.29,56.05
+36,Storage Model F36,Office Supplies,Storage,37.1,27.44
+37,Art Model A37,Office Supplies,Art,6.57,5.01
+38,Art Model B38,Office Supplies,Art,41.15,24.39
+39,Art Model C39,Office Supplies,Art,24.02,15.84
+40,Art Model D40,Office Supplies,Art,38.82,29.88
+41,Art Model E41,Office Supplies,Art,9.21,6.94
+42,Art Model F42,Office Supplies,Art,14.24,9.26
+43,Phones Model A43,Technology,Phones,1062.31,656.46
+44,Phones Model B44,Technology,Phones,485.72,370.44
+45,Phones Model C45,Technology,Phones,899.9,640.92
+46,Phones Model D46,Technology,Phones,896.91,518.65
+47,Phones Model E47,Technology,Phones,796.17,449.57
+48,Phones Model F48,Technology,Phones,1042.47,614.9
+49,Accessories Model A49,Technology,Accessories,112.77,78.68
+50,Accessories Model B50,Technology,Accessories,203.53,146.46
+51,Accessories Model C51,Technology,Accessories,57.6,37.15
+52,Accessories Model D52,Technology,Accessories,99.27,55.31
+53,Accessories Model E53,Technology,Accessories,175.85,133.58
+54,Accessories Model F54,Technology,Accessories,243.76,142.03
+55,Monitors Model A55,Technology,Monitors,653.83,378.07
+56,Monitors Model B56,Technology,Monitors,358.54,201.32
+57,Monitors Model C57,Technology,Monitors,271.74,170.8
+58,Monitors Model D58,Technology,Monitors,528.65,380.35
+59,Monitors Model E59,Technology,Monitors,565.17,392.32
+60,Monitors Model F60,Technology,Monitors,447.71,355.69

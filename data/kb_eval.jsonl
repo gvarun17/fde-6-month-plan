@@ -1,0 +1,20 @@
+{"id": 1, "question": "How many days do I have to return a chair?", "doc": "returns-policy.md", "answer_contains": "14"}
+{"id": 2, "question": "What is the restocking fee for an opened monitor?", "doc": "returns-policy.md", "answer_contains": "15%"}
+{"id": 3, "question": "How long until I get my refund after the return arrives?", "doc": "returns-policy.md", "answer_contains": "5"}
+{"id": 4, "question": "Do I pay for the return label if the item was damaged?", "doc": "returns-policy.md", "answer_contains": "free"}
+{"id": 5, "question": "How much does a return label cost if I just don't need the item?", "doc": "returns-policy.md", "answer_contains": "8.95"}
+{"id": 6, "question": "Is Standard shipping free?", "doc": "shipping-policy.md", "answer_contains": "250"}
+{"id": 7, "question": "Can I get Same Day delivery in Boston?", "doc": "shipping-policy.md", "answer_contains": "no"}
+{"id": 8, "question": "What is the cut-off time for Same Day orders?", "doc": "shipping-policy.md", "answer_contains": "11"}
+{"id": 9, "question": "What credit do I get if my order is very late?", "doc": "shipping-policy.md", "answer_contains": "10"}
+{"id": 10, "question": "Do you ship to Canada?", "doc": "shipping-policy.md", "answer_contains": "United States"}
+{"id": 11, "question": "How long is the warranty on a phone?", "doc": "warranty.md", "answer_contains": "2"}
+{"id": 12, "question": "Is there a warranty on paper and binders?", "doc": "warranty.md", "answer_contains": "no"}
+{"id": 13, "question": "What do I need to file a warranty claim?", "doc": "warranty.md", "answer_contains": "photo"}
+{"id": 14, "question": "Who must approve a 30% discount?", "doc": "discounts-and-pricing.md", "answer_contains": "manager"}
+{"id": 15, "question": "Do you match competitor prices?", "doc": "discounts-and-pricing.md", "answer_contains": "14"}
+{"id": 16, "question": "Is support open on Sunday?", "doc": "support-hours-and-escalation.md", "answer_contains": "closed"}
+{"id": 17, "question": "How fast do you respond to a P1 issue?", "doc": "support-hours-and-escalation.md", "answer_contains": "1 hour"}
+{"id": 18, "question": "How long is a password reset link valid?", "doc": "account-security.md", "answer_contains": "30"}
+{"id": 19, "question": "How long do you keep chat transcripts?", "doc": "data-retention.md", "answer_contains": "90"}
+{"id": 20, "question": "Which orders from a corporate account need an Approver?", "doc": "b2b-onboarding.md", "answer_contains": "5,000"}

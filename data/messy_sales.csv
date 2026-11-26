@@ -1,0 +1,601 @@
+sale_id,sale_date,customer_name,region,sub_category,quantity,unit_price
+S0427,10/03/2025,aiko khan,,Paper,6,$22.37
+S0268,2024-08-16,LINDA WILSON,east,Phones,3,1062.31 USD
+S0505,2025-02-25,  Sarah Martinez ,WEST,Phones,4,1062.31
+S0227,05/16/2025,susan davis,Central,Accessories,5,$99.27
+S0198,13-Sep-2024,  Richard Hernandez ,south,Tables,,640.18 USD
+S0417,10/02/2025,joseph johnson,east,Phones,1,$899.9
+S0151,2025-01-03,  Linda Brown ,east,Storage,1,103.57
+S0378,03/11/2025,  William Lee ,central,Accessories,5,175.85
+S0372,30-Mar-2024,CARLOS MOORE,SOUTH,Storage,5,197.96
+S0479,2025-12-26,EMMA RODRIGUEZ,west,Art,2,9.21 USD
+S0187,02-Mar-2024,ROBERT WILSON,central,Accessories,3,$99.27
+S0573,13-Sep-2024,jessica smith,,Accessories,1,243.76 USD
+S0163,09/17/2025,  Jennifer Taylor ,,Paper,6,37.66
+S0267,08-Oct-2025,EMMA JONES,west,Art,3,$14.24
+S0109,31-Oct-2024,  Maria Lee ,WEST,Binders,5,21.06
+S0349,02/22/2025,  Robert Singh ,West,Chairs,5,$291.67
+S0428,2025-05-26,richard jones,south,Phones,2,1062.31
+S0421,29-Feb-2024,Liam Jones,West,Accessories,,203.53 USD
+S0283,2025-01-18,David Wilson,South,Chairs,5,255.77 USD
+S0497,05/26/2025,AHMED WILSON,,Phones,4,1042.47
+S0129,01/05/2024,SARAH GARCIA,South,Accessories,6,$112.77
+S0181,09-Oct-2025,  Thomas Jones ,west,Art,6,9.21 USD
+S0562,11-Nov-2024,SARAH HERNANDEZ,WEST,Binders,4,21.06 USD
+S0320,16-Sep-2025,AHMED THOMAS,South,Tables,4,$435.19
+S0417,10/02/2025,joseph johnson,east,Phones,1,$899.9
+S0482,03/03/2024,joseph smith,SOUTH,Phones,3,1042.47 USD
+S0379,11/16/2025,LINDA SMITH,east,Art,two,14.24 USD
+S0081,11/02/2025,  Susan Kim ,east,Accessories,4,99.27
+S0061,07/05/2024,  Priya Johnson ,EAST,Phones,2,896.91 USD
+S0457,2025-05-24,Priya Rodriguez,EAST,Storage,4,51.45
+S0318,11/07/2025,  Sarah Moore ,west,Storage,6,37.1 USD
+S0004,23-Jun-2024,KENJI MARTIN,East,Monitors,,528.65 USD
+S0237,2025-05-08,  Patricia Singh ,,Storage,5,$37.1
+S0424,2024-07-30,maria chen,East,Chairs,4,$315.42
+S0568,25-Jun-2024,Thomas Sato,CENTRAL,Storage,1,51.45 USD
+S0040,2025-12-09,Susan Lee,CENTRAL,Chairs,6,$361.73
+S0264,2025-04-17,  Susan Miller ,,Accessories,two,99.27
+S0134,01/11/2024,  Barbara Moore ,WEST,Storage,,$103.57
+S0120,2024-11-29,Jessica Smith,,Phones,5,899.9 USD
+S0089,10/07/2025,EMMA TAYLOR,,Phones,5,899.9
+S0044,2024-11-29,MARIA LEE,,Paper,3,14.2 USD
+S0238,2024-10-12,David Jones,,Storage,4,$103.57
+S0276,2025-09-25,Sarah Jackson,Central,Chairs,3,361.73
+S0092,03/23/2025,linda martin,SOUTH,Storage,1,197.96
+S0201,02-Dec-2025,KENJI JONES,west,Binders,3,3.07 USD
+S0259,12/16/2024,BARBARA JOHNSON,Central,Storage,5,72.3
+S0159,20-Jan-2024,Patricia Williams,,Tables,1,$435.19
+S0136,2024-09-10,Thomas Okafor,,Monitors,3,271.74 USD
+S0029,12/08/2024,PRIYA GARCIA,West,Tables,5,667.31 USD
+S0314,2024-09-16,  Robert Nguyen ,,Bookcases,4,358.24 USD
+S0075,12/19/2025,emma jackson,west,Chairs,1,315.42 USD
+S0435,18-Jul-2025,Patricia Smith,,Storage,5,197.96
+S0077,05/10/2024,  Linda Brown ,CENTRAL,Accessories,,$243.76
+S0057,2024-06-13,  John Patel ,,Storage,two,$103.57
+S0093,01-Oct-2025,james rodriguez,South,Phones,5,485.72 USD
+S0468,2025-02-01,richard hernandez,west,Storage,2,197.96
+S0154,05/01/2025,  Wei Patel ,south,Art,5,38.82
+S0409,2025-09-28,joseph singh,South,Art,6,38.82
+S0205,2025-02-14,maria moore,SOUTH,Art,3,14.24 USD
+S0264,2025-04-17,  Susan Miller ,,Accessories,two,99.27
+S0487,12-Jun-2025,CARLOS CHEN,WEST,Paper,4,14.2 USD
+S0542,10/14/2024,Barbara Hernandez,SOUTH,Chairs,3,291.67
+S0241,01/08/2024,  Ngozi Thomas ,,Bookcases,6,$358.24
+S0579,11/28/2024,Ngozi Kim,West,Phones,1,896.91 USD
+S0511,2024-02-27,Priya Johnson,EAST,Bookcases,4,358.24
+S0113,04/23/2025,  Aiko Moore ,South,Chairs,1,$361.73
+S0313,09/09/2024,Linda Thomas,CENTRAL,Binders,5,22.54
+S0156,11/29/2024,elizabeth nguyen,,Tables,,671.39
+S0292,2025-04-20,Priya Patel,,Art,6,6.57
+S0213,2024-07-14,  Thomas Martin ,,Accessories,1,$57.6
+S0361,2024-05-21,jessica patel,CENTRAL,Binders,two,5.43 USD
+S0445,2025-01-10,wei chen,EAST,Accessories,3,$203.53
+S0306,11-Sep-2025,PRIYA KIM,Central,Accessories,4,203.53 USD
+S0529,07-Feb-2025,kenji chen,EAST,Tables,5,896.01 USD
+S0335,01/11/2025,maria jones,WEST,Storage,two,76.29 USD
+S0390,2024-01-30,JENNIFER SINGH,,Accessories,3,175.85
+S0028,04/30/2024,  Robert Patel ,west,Storage,1,72.3 USD
+S0016,06-Apr-2024,linda garcia,WEST,Bookcases,5,358.24 USD
+S0401,27-Nov-2024,WEI LEE,EAST,Monitors,2,$447.71
+S0410,2025-03-22,  Michael Martin ,,Monitors,,528.65
+S0010,05/29/2024,  Wei Martinez ,SOUTH,Chairs,5,$255.77
+S0526,12/18/2025,JESSICA JONES,SOUTH,Tables,2,896.01 USD
+S0014,17-Sep-2024,richard thomas,CENTRAL,Accessories,2,203.53 USD
+S0155,03-Jul-2025,liam hernandez,south,Tables,3,$671.39
+S0503,03/02/2025,CARLOS DAVIS,central,Bookcases,3,334.37 USD
+S0046,12/25/2024,  Fatima Lopez ,,Paper,4,22.37
+S0294,2024-10-31,  Mary Williams ,east,Monitors,5,528.65 USD
+S0176,2025-11-23,kenji nguyen,West,Accessories,1,243.76
+S0145,10/10/2024,JESSICA NGUYEN,WEST,Phones,2,$485.72
+S0047,05-Jun-2025,wei hernandez,EAST,Monitors,1,447.71 USD
+S0567,04-Jul-2025,linda martin,south,Phones,5,899.9
+S0329,01-Apr-2025,FATIMA JOHNSON,Central,Phones,2,899.9 USD
+S0576,10/11/2025,  Olu Wilson ,CENTRAL,Bookcases,two,206.47 USD
+S0197,13-Mar-2024,priya sato,,Art,3,38.82 USD
+S0430,2025-07-30,KENJI WILLIAMS,WEST,Phones,5,485.72
+S0284,01/29/2025,  Patricia Martin ,East,Accessories,2,$175.85
+S0414,09/26/2025,  Thomas Taylor ,West,Monitors,2,565.17
+S0065,2024-08-17,ROBERT SINGH,,Storage,4,103.57
+S0235,18-Aug-2024,linda johnson,EAST,Monitors,,271.74
+S0555,10-Mar-2025,  Robert Wilson ,WEST,Phones,6,796.17 USD
+S0298,06/20/2025,  Elizabeth Williams ,central,Phones,4,485.72
+S0052,11/21/2025,  Fatima Taylor ,West,Art,1,14.24
+S0244,02/20/2025,Thomas Sato,East,Monitors,3,271.74 USD
+S0045,2025-02-21,sarah jackson,CENTRAL,Binders,4,$21.06
+S0368,2025-01-02,Susan Smith,East,Storage,2,103.57
+S0272,2024-05-10,  Elizabeth Martinez ,CENTRAL,Storage,4,$103.57
+S0068,10/27/2025,Robert Nguyen,West,Storage,4,197.96 USD
+S0247,02/05/2024,  Emma Sato ,,Art,1,6.57 USD
+S0024,07-Mar-2025,Fatima Johnson,central,Chairs,,255.77 USD
+S0451,05/10/2024,Susan Garcia,SOUTH,Chairs,1,317.56 USD
+S0220,10/13/2024,susan williams,,Bookcases,1,334.37
+S0406,2024-03-05,emma jackson,West,Tables,5,640.18
+S0037,2024-08-13,  Olu Anderson ,CENTRAL,Bookcases,1,358.24
+S0073,2024-04-02,david davis,,Binders,two,27.49 USD
+S0270,29-Jan-2024,Mary Johnson,SOUTH,Storage,5,197.96 USD
+S0414,09/26/2025,  Thomas Taylor ,West,Monitors,2,565.17
+S0477,04/18/2025,Thomas Davis,central,Bookcases,1,127.89 USD
+S0516,07/06/2024,joseph lopez,CENTRAL,Bookcases,5,334.37 USD
+S0536,04-Mar-2025,  Linda Wilson ,WEST,Binders,2,3.07
+S0042,2024-05-19,john chen,West,Bookcases,6,127.89
+S0038,2025-10-22,  Robert Rodriguez ,,Accessories,4,$112.77
+S0343,2024-04-13,  Kenji Kim ,west,Monitors,,653.83
+S0540,30-Aug-2024,  Ahmed Hernandez ,,Phones,3,796.17 USD
+S0135,30-Aug-2024,liam nguyen,,Monitors,4,358.54
+S0316,30-Jun-2025,  David Kim ,,Tables,4,896.01
+S0520,05/24/2025,SUSAN WILLIAMS,West,Tables,5,435.19 USD
+S0086,2024-07-14,michael hernandez,West,Monitors,5,$653.83
+S0396,2024-04-24,liam anderson,east,Phones,1,899.9
+S0172,11/15/2024,Thomas Thomas,WEST,Paper,4,11.95 USD
+S0337,09/29/2024,  Fatima Miller ,south,Chairs,two,142.39 USD
+S0433,2024-11-12,linda khan,SOUTH,Paper,1,$22.37
+S0504,30-Jul-2025,  Michael Sato ,,Accessories,2,112.77
+S0192,03/02/2024,Robert Lopez,south,Tables,4,505.8
+S0559,04-Jan-2024,  Sarah Hernandez ,,Monitors,1,$528.65
+S0009,06/20/2025,james davis,South,Binders,2,27.49 USD
+S0532,04/20/2025,  Liam Moore ,west,Accessories,5,175.85
+S0354,2025-07-23,ELIZABETH PATEL,,Binders,6,5.43 USD
+S0099,05/19/2025,RICHARD HERNANDEZ,south,Binders,5,$21.06
+S0564,12-Jan-2025,joseph singh,,Tables,1,$896.01
+S0546,08/13/2025,  Emma Okafor ,EAST,Tables,6,505.8 USD
+S0255,11/01/2024,FATIMA WILLIAMS,SOUTH,Art,5,$6.57
+S0439,03/16/2024,LINDA OKAFOR,SOUTH,Accessories,two,175.85 USD
+S0041,06-Nov-2024,  Linda Khan ,Central,Art,1,6.57
+S0419,02-Jan-2025,richard nguyen,WEST,Art,3,$14.24
+S0286,08/08/2024,William Thomas,CENTRAL,Accessories,6,$112.77
+S0019,2024-01-22,  Liam Martin ,EAST,Chairs,5,142.39 USD
+S0135,30-Aug-2024,liam nguyen,,Monitors,4,358.54
+S0245,05-Jan-2025,  John Jackson ,South,Monitors,6,653.83
+S0280,09-Aug-2025,ROBERT MOORE,South,Monitors,6,271.74
+S0500,2025-10-15,Robert Johnson,West,Art,two,6.57
+S0182,09/18/2025,KENJI MARTIN,,Tables,,896.01 USD
+S0299,18-Mar-2025,  Robert Nguyen ,East,Storage,1,37.1 USD
+S0003,11/21/2024,  Sarah Garcia ,SOUTH,Art,5,$6.57
+S0242,26-Mar-2024,  Thomas Hernandez ,,Tables,1,$671.39
+S0118,30-Aug-2025,Robert Wilson,West,Storage,4,37.1 USD
+S0348,22-Apr-2024,  Priya Jackson ,west,Binders,2,$5.43
+S0116,09/13/2025,thomas hernandez,West,Paper,4,15.34 USD
+S0429,03/09/2024,priya taylor,East,Art,1,9.21 USD
+S0341,02/02/2024,JOSEPH DAVIS,west,Tables,6,667.31
+S0442,02/06/2025,Susan Chen,,Bookcases,2,334.37
+S0140,10/30/2024,jennifer sato,East,Bookcases,6,381.88 USD
+S0553,06/14/2025,ahmed singh,south,Phones,5,899.9 USD
+S0076,16-Dec-2024,Linda Anderson,,Phones,4,$899.9
+S0459,12/01/2024,  Jessica Smith ,East,Art,5,38.82 USD
+S0239,2025-04-20,Olu Moore,,Bookcases,6,$381.88
+S0070,18-May-2025,  John Taylor ,West,Paper,6,$22.37
+S0257,31-Dec-2024,  Michael Khan ,,Paper,5,15.34 USD
+S0324,10/10/2024,FATIMA MILLER,south,Phones,two,485.72
+S0389,2024-05-04,Susan Wilson,,Binders,3,3.07
+S0056,21-Apr-2025,jessica wilson,,Paper,1,15.34
+S0556,06/13/2024,  Elizabeth Sato ,West,Chairs,2,317.56 USD
+S0345,05-Jan-2025,John Singh,WEST,Tables,5,896.01
+S0271,29-Jun-2024,john jones,central,Art,1,6.57 USD
+S0146,09-Oct-2024,Barbara Anderson,south,Art,5,14.24 USD
+S0473,2024-12-11,  William Rodriguez ,west,Paper,5,$37.66
+S0438,06/24/2025,  Jennifer Jones ,south,Bookcases,1,$206.47
+S0351,02/22/2024,  Jessica Williams ,,Binders,2,5.43 USD
+S0384,02-Sep-2025,AIKO LOPEZ,,Monitors,4,447.71
+S0034,26-Mar-2025,linda brown,EAST,Accessories,4,99.27
+S0456,2024-08-02,LIAM MARTIN,East,Storage,2,76.29 USD
+S0544,01/02/2024,  Emma Taylor ,Central,Binders,two,3.07 USD
+S0330,2024-06-10,  Ngozi Okafor ,west,Binders,2,22.54 USD
+S0225,2025-05-07,THOMAS THOMAS,EAST,Paper,1,12.06
+S0353,05/09/2024,james chen,WEST,Paper,1,15.34 USD
+S0164,05/09/2024,priya jones,south,Phones,4,796.17
+S0502,28-Oct-2025,Patricia Wilson,east,Binders,1,3.07
+S0446,11-Aug-2024,WEI PATEL,EAST,Tables,4,$667.31
+S0575,03/18/2025,Aiko Khan,Central,Storage,3,$37.1
+S0383,2025-04-23,Aiko Moore,South,Accessories,,203.53 USD
+S0207,09/22/2024,John Jones,EAST,Paper,1,$12.06
+S0082,2024-05-31,THOMAS JONES,,Phones,3,$896.91
+S0033,09-Mar-2025,  Linda Brown ,East,Monitors,2,358.54 USD
+S0393,2024-09-09,JENNIFER CHEN,,Art,5,$9.21
+S0243,2025-09-09,joseph patel,SOUTH,Phones,2,796.17
+S0495,28-Jan-2024,  Mary Smith ,SOUTH,Binders,6,9.91 USD
+S0449,21-Dec-2024,THOMAS JONES,west,Binders,5,22.54
+S0400,16-Aug-2024,michael martin,,Paper,3,15.34 USD
+S0364,09-Oct-2025,OLU LOPEZ,CENTRAL,Monitors,6,358.54 USD
+S0396,2024-04-24,liam anderson,east,Phones,1,899.9
+S0426,05-Jan-2025,ELIZABETH GARCIA,,Bookcases,6,$358.24
+S0175,16-Aug-2024,  Aiko Lopez ,East,Storage,2,$103.57
+S0290,2025-10-14,elizabeth sato,East,Tables,6,$640.18
+S0530,18-Jun-2024,MICHAEL RODRIGUEZ,West,Phones,2,1042.47
+S0507,17-Feb-2024,emma martin,,Storage,4,76.29 USD
+S0050,05/15/2024,liam rodriguez,West,Binders,two,9.91 USD
+S0194,2025-09-15,carlos martin,,Bookcases,1,358.24 USD
+S0020,2024-08-31,richard moore,EAST,Phones,2,$796.17
+S0222,22-Oct-2025,  Linda Sato ,CENTRAL,Accessories,3,243.76 USD
+S0200,2024-09-23,  Barbara Martin ,central,Monitors,4,271.74
+S0094,19-May-2024,  Richard Sato ,,Paper,6,12.06
+S0071,08/14/2025,Jessica Brown,West,Monitors,1,447.71
+S0273,2025-05-03,  Wei Anderson ,EAST,Bookcases,4,127.89
+S0460,04/29/2025,Thomas Jackson,East,Bookcases,1,381.88
+S0570,2025-12-08,THOMAS PATEL,SOUTH,Accessories,2,$175.85
+S0063,2024-02-25,  Maria Chen ,WEST,Chairs,two,$361.73
+S0404,08/04/2024,  Carlos Williams ,east,Chairs,2,361.73 USD
+S0300,06-Aug-2024,SARAH MARTINEZ,West,Chairs,,$315.42
+S0215,18-Jul-2024,Ngozi Brown,WEST,Paper,two,$12.06
+S0229,23-Aug-2024,  Liam Patel ,WEST,Accessories,two,99.27
+S0572,31-Aug-2024,Linda Khan,Central,Chairs,1,$255.77
+S0074,07-Mar-2025,LINDA LOPEZ,SOUTH,Paper,two,12.06 USD
+S0521,2025-03-12,john kim,central,Tables,6,896.01
+S0517,2024-07-11,JOSEPH WILLIAMS,WEST,Phones,,899.9 USD
+S0060,10-Jul-2025,LINDA MARTIN,,Tables,2,640.18
+S0366,01/14/2025,susan williams,WEST,Accessories,3,57.6
+S0458,13-Apr-2024,  Carlos Jones ,Central,Art,,$14.24
+S0001,05/05/2025,elizabeth sato,EAST,Accessories,4,57.6 USD
+S0228,27-Jun-2024,  Elizabeth Nguyen ,SOUTH,Accessories,6,203.53 USD
+S0464,2025-08-01,WEI MARTINEZ,east,Monitors,5,565.17 USD
+S0476,2024-11-09,ahmed hernandez,West,Tables,2,$667.31
+S0466,2025-05-02,  William Thomas ,West,Phones,6,$796.17
+S0240,16-Jan-2024,  Aiko Singh ,,Paper,6,15.34
+S0223,2025-01-13,richard kim,West,Chairs,6,317.56 USD
+S0321,06/11/2024,Michael Martinez,,Art,6,24.02 USD
+S0206,19-Aug-2025,ngozi jones,east,Paper,4,22.37 USD
+S0537,31-Dec-2024,aiko singh,,Paper,3,$15.34
+S0167,2024-02-09,aiko wilson,South,Binders,4,$5.43
+S0405,03/11/2024,Elizabeth Martinez,central,Chairs,two,$315.42
+S0467,01-Jul-2024,ELIZABETH SINGH,South,Monitors,2,$358.54
+S0202,02/16/2025,  Priya Anderson ,,Art,6,14.24 USD
+S0374,2025-01-03,JOHN PATEL,South,Binders,4,$9.91
+S0126,11/30/2025,Richard Moore,,Bookcases,5,$334.37
+S0386,09/06/2024,  Sarah Miller ,,Tables,,671.39 USD
+S0565,2025-02-17,  Joseph Patel ,WEST,Binders,two,5.43 USD
+S0105,06-Nov-2025,DAVID MILLER,west,Accessories,1,99.27 USD
+S0255,11/01/2024,FATIMA WILLIAMS,SOUTH,Art,5,$6.57
+S0266,2025-04-12,Maria Williams,south,Accessories,3,112.77
+S0328,12/08/2025,  Priya Okafor ,,Paper,2,37.66
+S0291,12-Jan-2025,Jennifer Taylor,,Chairs,1,$291.67
+S0378,03/11/2025,  William Lee ,central,Accessories,5,175.85
+S0196,2024-04-01,John Johnson,SOUTH,Art,1,$41.15
+S0152,11/28/2025,ROBERT MARTIN,,Bookcases,4,127.89 USD
+S0111,07/16/2025,Priya Jones,West,Accessories,2,$175.85
+S0103,03/06/2024,barbara moore,West,Bookcases,4,$428.87
+S0432,18-Sep-2025,WEI OKAFOR,WEST,Binders,5,5.43
+S0049,20-Nov-2024,Sarah Taylor,South,Phones,6,899.9
+S0006,2024-10-10,thomas jackson,East,Monitors,4,653.83
+S0436,12/08/2024,olu sato,south,Monitors,4,565.17
+S0122,03/14/2024,joseph jackson,south,Paper,2,15.34
+S0492,28-Dec-2025,David Kim,EAST,Art,6,$41.15
+S0431,09/10/2024,PRIYA LEE,west,Bookcases,1,428.87 USD
+S0090,2024-04-07,Jessica Smith,south,Paper,1,14.2 USD
+S0193,04/13/2025,Jennifer Kim,west,Paper,5,11.95 USD
+S0131,2024-07-01,Liam Chen,west,Phones,1,$485.72
+S0441,2024-04-14,  Jessica Jones ,South,Tables,two,640.18 USD
+S0377,2024-01-01,Jessica Rodriguez,,Art,6,24.02
+S0191,16-Dec-2025,liam hernandez,West,Accessories,4,243.76 USD
+S0469,2024-04-15,JESSICA JOHNSON,South,Bookcases,,$334.37
+S0566,2025-01-02,Fatima Wilson,central,Art,2,6.57 USD
+S0381,14-Jan-2025,  Patricia Miller ,,Tables,3,640.18
+S0549,16-Aug-2025,OLU MARTIN,,Bookcases,3,$334.37
+S0447,27-Sep-2024,linda nguyen,EAST,Art,5,$24.02
+S0541,03/08/2025,olu miller,west,Tables,5,896.01 USD
+S0114,15-Oct-2025,BARBARA SINGH,,Tables,2,667.31
+S0454,2025-04-19,elizabeth garcia,west,Binders,2,22.54
+S0319,07/08/2025,JOHN MARTIN,west,Accessories,3,$99.27
+S0101,03/22/2025,elizabeth martinez,CENTRAL,Storage,2,$103.57
+S0100,2024-01-27,linda brown,central,Art,5,$41.15
+S0549,16-Aug-2025,OLU MARTIN,,Bookcases,3,$334.37
+S0031,07/17/2024,  John Davis ,SOUTH,Tables,two,$896.01
+S0545,2024-05-10,Jennifer Brown,SOUTH,Phones,two,$896.91
+S0416,2025-07-29,Carlos Chen,WEST,Storage,6,76.29
+S0178,2024-01-12,Olu Nguyen,WEST,Accessories,5,$112.77
+S0080,01-Dec-2024,SUSAN WILLIAMS,WEST,Bookcases,3,428.87
+S0108,07/26/2024,  John Lopez ,west,Binders,4,27.49
+S0141,2025-10-22,  Priya Brown ,SOUTH,Paper,2,$37.66
+S0026,2024-08-12,PATRICIA OKAFOR,,Phones,5,899.9 USD
+S0398,12-Jan-2025,joseph lopez,west,Accessories,5,57.6
+S0188,2024-08-12,  Ngozi Okafor ,WEST,Art,5,24.02 USD
+S0234,15-Apr-2024,Kenji Okafor,West,Accessories,6,243.76
+S0148,2024-09-12,  Liam Hernandez ,WEST,Binders,6,$5.43
+S0452,12/24/2024,aiko thomas,west,Phones,5,1042.47 USD
+S0402,14-Nov-2025,MARY SMITH,South,Art,3,6.57
+S0265,10/23/2025,kenji chen,west,Chairs,4,$317.56
+S0444,17-Dec-2024,James Martin,WEST,Phones,5,899.9
+S0221,24-Feb-2025,  William Martinez ,central,Accessories,4,243.76
+S0311,04/26/2024,  Carlos Hernandez ,,Tables,3,$896.01
+S0462,2024-02-03,Wei Martinez,South,Accessories,two,203.53
+S0189,2024-09-14,ngozi lopez,EAST,Tables,3,667.31
+S0425,11/16/2025,Emma Johnson,central,Phones,two,1062.31
+S0021,26-Oct-2024,thomas patel,South,Bookcases,1,428.87
+S0298,06/20/2025,  Elizabeth Williams ,central,Phones,4,485.72
+S0322,23-Dec-2024,Linda Martinez,west,Binders,6,22.54
+S0184,2025-08-12,WEI JONES,,Chairs,5,$291.67
+S0218,10/01/2025,Sarah Okafor,,Bookcases,5,334.37
+S0211,2024-10-17,Robert Thomas,,Phones,two,1062.31
+S0478,2024-06-12,  Maria Jones ,,Accessories,3,$243.76
+S0281,26-Jun-2025,John Jones,,Paper,two,22.37
+S0059,2024-01-15,  Ngozi Wilson ,Central,Phones,,899.9
+S0569,01/06/2025,FATIMA LOPEZ,,Art,4,$14.24
+S0535,31-Oct-2025,  Joseph Lopez ,west,Storage,3,$37.1
+S0008,2024-04-03,NGOZI PATEL,,Art,1,$14.24
+S0418,2025-05-27,patricia williams,south,Art,5,$38.82
+S0104,2025-10-09,NGOZI JACKSON,west,Binders,6,3.07
+S0496,2024-06-19,JOSEPH SATO,South,Art,1,38.82
+S0486,2025-12-15,aiko garcia,East,Bookcases,1,127.89 USD
+S0385,14-Jun-2024,  David Anderson ,WEST,Art,5,$41.15
+S0022,05-Aug-2024,WEI BROWN,West,Chairs,3,255.77
+S0162,2025-02-22,  Elizabeth Davis ,south,Binders,6,22.54
+S0539,22-May-2024,thomas jackson,East,Storage,,76.29 USD
+S0185,05/24/2025,emma sato,west,Chairs,2,291.67 USD
+S0210,2025-06-01,Ahmed Martin,south,Chairs,2,142.39 USD
+S0252,2024-09-11,  Wei Garcia ,Central,Accessories,3,57.6 USD
+S0308,2025-02-20,  Emma Lopez ,central,Accessories,two,57.6
+S0157,05-Sep-2025,EMMA MARTIN,East,Storage,6,$197.96
+S0119,2025-04-09,william smith,CENTRAL,Tables,4,671.39 USD
+S0309,02/22/2024,fatima taylor,west,Binders,5,3.07 USD
+S0096,14-Nov-2025,MICHAEL JONES,West,Storage,2,$76.29
+S0173,11/29/2025,Olu Lopez,CENTRAL,Accessories,5,$57.6
+S0297,07/05/2024,Jennifer Hernandez,west,Monitors,4,565.17
+S0347,15-Jul-2025,robert patel,,Bookcases,6,428.87 USD
+S0534,2024-08-31,Barbara Johnson,central,Chairs,,291.67 USD
+S0160,11/22/2025,  David Davis ,East,Chairs,,$142.39
+S0304,01-Oct-2024,james johnson,west,Paper,4,22.37 USD
+S0315,01/03/2025,Ahmed Rodriguez,CENTRAL,Accessories,4,112.77 USD
+S0165,2025-11-29,olu khan,SOUTH,Tables,,667.31
+S0062,03/01/2024,  Ngozi Wilson ,east,Chairs,5,$317.56
+S0493,11/29/2025,olu sato,east,Storage,,37.1 USD
+S0036,2024-02-17,olu sato,SOUTH,Phones,3,485.72 USD
+S0373,2025-03-18,Linda Chen,WEST,Accessories,6,203.53
+S0412,09/05/2024,Michael Miller,,Art,3,$41.15
+S0463,2024-04-13,ahmed singh,south,Bookcases,3,428.87
+S0338,02/21/2024,  Wei Jackson ,East,Chairs,1,$291.67
+S0138,2025-12-06,aiko khan,SOUTH,Chairs,,291.67
+S0499,2024-12-28,Michael Thomas,East,Chairs,4,291.67
+S0084,2025-01-22,kenji williams,WEST,Phones,6,$485.72
+S0143,05/27/2024,WEI HERNANDEZ,,Tables,6,505.8 USD
+S0387,06/20/2025,ngozi singh,West,Accessories,3,99.27
+S0489,03-Feb-2025,William Khan,EAST,Accessories,6,$175.85
+S0012,04/25/2025,  Elizabeth Patel ,,Tables,6,505.8
+S0471,12/14/2024,  Maria Hernandez ,West,Monitors,3,565.17 USD
+S0107,2024-04-29,WILLIAM JOHNSON,,Accessories,1,57.6
+S0112,03/04/2025,Emma Martin,CENTRAL,Tables,1,671.39
+S0079,04-Jan-2024,FATIMA MOORE,WEST,Phones,1,796.17
+S0557,08-Jun-2024,susan garcia,west,Tables,4,$435.19
+S0360,11/17/2024,WILLIAM KHAN,south,Tables,6,$896.01
+S0332,03-Apr-2024,  Sarah Moore ,EAST,Paper,6,11.95
+S0531,13-Oct-2025,priya chen,east,Chairs,4,$142.39
+S0058,20-Jul-2025,Emma Sato,west,Tables,6,$671.39
+S0219,20-Aug-2025,AHMED ANDERSON,WEST,Paper,4,37.66 USD
+S0230,01/15/2025,william khan,,Chairs,4,317.56 USD
+S0106,2024-09-06,Olu Chen,West,Art,two,14.24 USD
+S0490,07/08/2024,SARAH GARCIA,SOUTH,Tables,1,$667.31
+S0226,12/09/2024,jessica johnson,east,Accessories,5,$99.27
+S0420,04/21/2025,liam martin,,Phones,two,1042.47
+S0250,01/06/2025,NGOZI MOORE,WEST,Chairs,3,$361.73
+S0334,2025-10-20,THOMAS LOPEZ,,Bookcases,2,206.47 USD
+S0547,01-Nov-2024,jennifer martinez,EAST,Tables,6,671.39
+S0067,04/09/2024,WILLIAM KHAN,,Bookcases,2,$127.89
+S0533,19-Dec-2024,ngozi smith,,Paper,two,14.2
+S0340,19-Oct-2025,Michael Martinez,South,Paper,3,$14.2
+S0363,09/16/2024,FATIMA NGUYEN,,Tables,3,435.19 USD
+S0422,03/18/2024,  Richard Singh ,south,Tables,5,667.31
+S0561,28-May-2024,  Patricia Smith ,,Tables,,$667.31
+S0251,04-Jan-2024,  Thomas Lee ,south,Art,4,24.02
+S0443,2024-04-12,  Joseph Singh ,,Accessories,1,112.77
+S0484,30-Mar-2025,patricia smith,West,Binders,5,9.91 USD
+S0124,26-Apr-2025,Robert Nguyen,East,Binders,2,$9.91
+S0025,02-May-2025,KENJI WILLIAMS,west,Art,4,$41.15
+S0203,2024-01-05,LINDA GARCIA,WEST,Storage,6,51.45
+S0481,04/02/2025,  Liam Davis ,SOUTH,Art,6,14.24 USD
+S0331,2024-05-30,Robert Hernandez,,Phones,4,$896.91
+S0580,06/10/2024,LIAM NGUYEN,,Tables,2,505.8
+S0240,16-Jan-2024,  Aiko Singh ,,Paper,6,15.34
+S0035,21-Oct-2024,robert lopez,south,Tables,,671.39
+S0474,11-Oct-2025,kenji davis,west,Bookcases,5,334.37
+S0069,2024-11-05,robert nguyen,EAST,Monitors,1,$528.65
+S0440,05/11/2025,JOHN ANDERSON,WEST,Phones,5,1062.31 USD
+S0217,04-Jun-2024,BARBARA GARCIA,WEST,Binders,1,3.07
+S0513,28-Sep-2024,  Jessica Miller ,,Phones,4,796.17
+S0465,08/06/2025,EMMA LOPEZ,CENTRAL,Phones,6,899.9 USD
+S0327,13-Jun-2024,Olu Sato,East,Accessories,2,$99.27
+S0362,2024-07-13,john singh,East,Accessories,2,203.53 USD
+S0153,02-Feb-2025,wei chen,central,Chairs,1,142.39
+S0519,2025-06-28,William Rodriguez,west,Binders,3,22.54
+S0296,28-Dec-2025,CARLOS BROWN,East,Storage,4,103.57
+S0305,01/20/2024,  Emma Sato ,west,Accessories,two,203.53 USD
+S0336,10-Oct-2025,michael martin,South,Art,6,$6.57
+S0429,03/09/2024,priya taylor,East,Art,1,9.21 USD
+S0125,2025-10-28,  Maria Williams ,,Monitors,two,271.74 USD
+S0577,13-Aug-2025,AHMED LEE,West,Accessories,3,99.27 USD
+S0171,2025-02-23,Joseph Brown,,Art,5,9.21
+S0233,2025-10-19,joseph davis,,Binders,6,9.91 USD
+S0509,04/07/2024,  Mary Khan ,SOUTH,Tables,3,435.19
+S0023,27-Feb-2024,  Maria Nguyen ,east,Tables,3,640.18 USD
+S0379,11/16/2025,LINDA SMITH,east,Art,two,14.24 USD
+S0158,2024-05-18,liam martin,east,Phones,6,$1062.31
+S0399,01/23/2025,Thomas Miller,EAST,Paper,5,14.2
+S0015,12/21/2025,  Joseph Johnson ,east,Tables,two,435.19
+S0199,29-Sep-2024,linda martin,,Art,two,$38.82
+S0392,20-Oct-2025,Kenji Williams,WEST,Bookcases,1,$381.88
+S0117,06-May-2024,Robert Thomas,,Binders,3,$22.54
+S0394,20-Dec-2025,  Wei Brown ,,Art,4,$9.21
+S0212,05-Sep-2024,JOHN JONES,Central,Paper,2,11.95 USD
+S0483,2024-12-14,MARY THOMAS,East,Paper,4,37.66 USD
+S0066,06/22/2024,  David Miller ,,Monitors,2,$528.65
+S0303,2024-11-09,  Robert Martin ,SOUTH,Paper,1,$14.2
+S0132,12-Aug-2025,Jessica Moore,,Chairs,3,$317.56
+S0518,2024-10-06,BARBARA JOHNSON,,Chairs,,315.42
+S0403,2025-03-07,DAVID MILLER,West,Art,6,$41.15
+S0375,2025-01-14,john jackson,South,Phones,4,896.91
+S0179,09/02/2024,  Robert Thomas ,WEST,Accessories,1,112.77
+S0149,2025-02-03,AHMED LOPEZ,west,Storage,3,76.29 USD
+S0017,2025-10-05,WEI BROWN,East,Art,two,24.02
+S0232,2025-09-13,  Fatima Johnson ,,Bookcases,1,127.89
+S0344,2025-09-14,joseph nguyen,South,Storage,3,37.1
+S0083,2025-03-09,olu patel,East,Storage,4,103.57
+S0180,18-Dec-2025,LIAM RODRIGUEZ,,Art,,14.24 USD
+S0260,2025-07-21,thomas wilson,Central,Tables,4,$505.8
+S0397,12/20/2025,linda okafor,west,Monitors,1,565.17 USD
+S0007,2024-07-24,  Mary Lee ,EAST,Accessories,1,$203.53
+S0342,2025-07-14,CARLOS JOHNSON,,Bookcases,2,$358.24
+S0139,06/18/2025,AHMED HERNANDEZ,west,Phones,6,896.91 USD
+S0282,07/09/2024,  Liam Martin ,SOUTH,Bookcases,2,$127.89
+S0550,27-Sep-2024,BARBARA MOORE,west,Chairs,,315.42 USD
+S0064,03/24/2025,  Emma Sato ,,Bookcases,4,$334.37
+S0289,2025-11-30,Fatima Johnson,,Storage,,103.57 USD
+S0499,2024-12-28,Michael Thomas,East,Chairs,4,291.67
+S0294,2024-10-31,  Mary Williams ,east,Monitors,5,528.65 USD
+S0371,2024-06-04,ahmed williams,Central,Monitors,3,653.83 USD
+S0367,05/24/2024,Priya Wilson,SOUTH,Phones,4,796.17 USD
+S0525,06/18/2024,Richard Lee,central,Accessories,6,175.85
+S0448,14-Mar-2025,JOHN TAYLOR,,Art,4,24.02
+S0307,03/22/2025,richard nguyen,,Storage,2,$37.1
+S0450,12/08/2024,  Richard Singh ,South,Binders,1,$5.43
+S0169,04/03/2024,ROBERT WILSON,central,Binders,1,3.07
+S0295,27-Jan-2024,FATIMA RODRIGUEZ,WEST,Paper,,11.95 USD
+S0039,11/02/2024,  Kenji Okafor ,West,Monitors,4,447.71
+S0054,08-Dec-2025,Robert Nguyen,EAST,Bookcases,two,$127.89
+S0214,04/20/2024,linda brown,,Storage,4,$76.29
+S0121,08/06/2025,william smith,south,Art,,38.82 USD
+S0236,2024-07-14,  Joseph Johnson ,,Paper,1,15.34
+S0339,05/30/2024,Aiko Khan,CENTRAL,Tables,two,896.01 USD
+S0072,12/09/2025,  Liam Moore ,,Chairs,,317.56 USD
+S0161,12/01/2025,James Davis,south,Monitors,,$271.74
+S0190,20-Jul-2025,maria hernandez,WEST,Accessories,1,175.85 USD
+S0053,03-May-2024,SUSAN CHEN,Central,Storage,5,103.57 USD
+S0095,2024-01-23,  William Brown ,East,Tables,,435.19
+S0543,22-May-2025,Robert Brown,Central,Monitors,two,528.65 USD
+S0087,07/27/2024,james patel,CENTRAL,Binders,5,21.06
+S0488,10-Dec-2025,thomas lee,,Storage,1,197.96
+S0055,05-Mar-2024,Olu Miller,west,Tables,4,671.39
+S0415,12/19/2024,Fatima Miller,south,Monitors,4,271.74
+S0278,01/06/2024,  Olu Anderson ,,Bookcases,6,$127.89
+S0287,2024-01-05,Olu Kim,,Binders,1,$27.49
+S0091,2024-07-06,ELIZABETH GARCIA,,Paper,2,22.37 USD
+S0574,06/06/2024,ahmed lee,CENTRAL,Storage,2,51.45
+S0312,2024-02-25,joseph jackson,SOUTH,Accessories,6,203.53 USD
+S0571,10/10/2025,KENJI WILLIAMS,East,Phones,1,$796.17
+S0301,27-Jul-2024,  Linda Thomas ,South,Art,,$24.02
+S0166,07/29/2025,  William Martinez ,CENTRAL,Binders,3,$27.49
+S0413,01/01/2025,  Jessica Martinez ,West,Binders,6,$22.54
+S0013,30-May-2024,BARBARA WILSON,central,Tables,3,435.19
+S0249,2025-02-27,david chen,,Accessories,6,$99.27
+S0380,03/05/2024,ELIZABETH RODRIGUEZ,EAST,Monitors,3,$447.71
+S0032,09/29/2025,John Lee,West,Tables,5,505.8 USD
+S0177,09/13/2025,  Jennifer Martinez ,east,Storage,5,72.3 USD
+S0088,2024-01-21,carlos johnson,West,Storage,two,76.29 USD
+S0183,08/12/2024,CARLOS BROWN,WEST,Binders,2,$3.07
+S0147,2025-06-20,SARAH OKAFOR,WEST,Accessories,2,203.53
+S0112,03/04/2025,Emma Martin,CENTRAL,Tables,1,671.39
+S0078,01-Jul-2024,LIAM PATEL,,Storage,3,197.96 USD
+S0554,01/03/2025,maria williams,SOUTH,Chairs,6,315.42 USD
+S0274,08/18/2025,  Elizabeth Okafor ,,Chairs,4,291.67
+S0102,24-Aug-2025,Barbara Thomas,West,Paper,2,22.37 USD
+S0558,2024-11-27,patricia wilson,South,Chairs,2,$255.77
+S0523,08/15/2024,Mary Johnson,,Chairs,5,$255.77
+S0522,2024-06-02,  Linda Brown ,CENTRAL,Art,1,38.82 USD
+S0144,11/21/2024,priya davis,EAST,Binders,two,9.91 USD
+S0437,2025-10-06,Sarah Garcia,South,Storage,5,37.1 USD
+S0357,2024-08-23,  Jennifer Taylor ,west,Storage,two,76.29 USD
+S0501,2025-07-12,Barbara Garcia,West,Bookcases,two,428.87 USD
+S0275,2024-11-17,jessica sato,West,Storage,2,197.96 USD
+S0302,2025-07-15,EMMA LEE,West,Storage,6,197.96
+S0453,2024-12-04,  James Miller ,,Paper,6,11.95 USD
+S0376,2024-06-29,ELIZABETH KHAN,south,Paper,3,$22.37
+S0128,06-Apr-2025,richard anderson,WEST,Art,6,$6.57
+S0333,2024-01-19,JOSEPH HERNANDEZ,EAST,Bookcases,3,206.47
+S0326,11/27/2024,Michael Sato,SOUTH,Tables,two,667.31 USD
+S0359,04/19/2025,William Williams,central,Phones,1,899.9
+S0352,2024-11-30,  Linda Chen ,east,Paper,1,22.37
+S0382,2025-08-27,AHMED LEE,,Accessories,5,99.27
+S0455,2024-04-04,priya kim,CENTRAL,Binders,6,9.91
+S0253,06-Jun-2024,robert johnson,EAST,Binders,1,9.91
+S0538,04/09/2025,joseph patel,West,Art,,38.82
+S0285,07/15/2024,Thomas Anderson,,Bookcases,3,127.89
+S0470,04/01/2025,  Michael Miller ,South,Bookcases,6,358.24
+S0350,12/22/2025,AHMED CHEN,west,Tables,1,435.19 USD
+S0150,19-Sep-2025,  Priya Anderson ,,Tables,6,896.01 USD
+S0485,2025-08-07,Maria Jones,EAST,Chairs,5,361.73 USD
+S0269,07/08/2025,  Ngozi Jones ,,Monitors,1,653.83 USD
+S0174,11/27/2025,Robert Thomas,East,Phones,6,1042.47 USD
+S0563,12/13/2024,  Kenji Martin ,West,Paper,1,$11.95
+S0358,2025-01-31,richard okafor,SOUTH,Art,1,14.24 USD
+S0168,11/07/2024,Patricia Smith,Central,Monitors,2,565.17 USD
+S0323,10/11/2025,john jones,,Tables,1,667.31 USD
+S0317,22-May-2024,linda hernandez,West,Tables,3,667.31 USD
+S0258,2025-06-09,thomas hernandez,west,Bookcases,1,206.47 USD
+S0018,30-Dec-2025,James Moore,,Phones,5,899.9 USD
+S0498,13-Oct-2024,Wei Rodriguez,,Art,5,$38.82
+S0231,2024-05-23,ahmed martinez,West,Binders,2,3.07
+S0369,23-Mar-2024,sarah martinez,,Monitors,2,$528.65
+S0254,06/03/2024,Joseph Smith,EAST,Paper,1,11.95 USD
+S0186,27-Jun-2024,  Sarah Martinez ,east,Bookcases,6,428.87 USD
+S0512,2025-07-31,  Barbara Johnson ,CENTRAL,Monitors,,$565.17
+S0085,11/21/2024,LINDA TAYLOR,EAST,Paper,6,22.37
+S0365,06-Aug-2024,JOHN SINGH,EAST,Paper,1,22.37
+S0355,2025-10-04,emma martin,SOUTH,Chairs,4,$361.73
+S0560,2025-11-02,Richard Sato,Central,Storage,1,$51.45
+S0002,08-Feb-2024,Olu Martin,west,Bookcases,5,206.47 USD
+S0130,01/01/2025,joseph patel,south,Binders,3,21.06 USD
+S0115,08/11/2025,LIAM SMITH,South,Paper,,14.2 USD
+S0480,11/25/2025,JOSEPH PATEL,south,Binders,2,22.54
+S0551,2025-09-19,Thomas Anderson,EAST,Monitors,2,528.65 USD
+S0030,2024-07-12,Jennifer Patel,West,Art,two,24.02 USD
+S0578,04/05/2024,  Linda Miller ,West,Accessories,5,175.85 USD
+S0005,2025-05-10,  Sarah Okafor ,,Phones,5,899.9
+S0475,22-Mar-2024,  Priya Taylor ,,Phones,4,899.9 USD
+S0528,2024-12-05,Aiko Kim,,Bookcases,3,$206.47
+S0325,2025-09-03,patricia sato,,Phones,1,796.17
+S0216,09-Aug-2025,Wei Garcia,East,Binders,1,$27.49
+S0277,09/06/2025,richard hernandez,WEST,Binders,3,$9.91
+S0370,12/23/2025,Thomas Sato,CENTRAL,Chairs,3,$291.67
+S0192,03/02/2024,Robert Lopez,south,Tables,4,505.8
+S0356,19-May-2025,aiko johnson,SOUTH,Art,5,$14.24
+S0263,12-May-2025,Kenji Khan,SOUTH,Tables,1,$896.01
+S0123,24-Jun-2024,  Thomas Brown ,South,Bookcases,3,$358.24
+S0279,11/04/2025,Emma Sato,CENTRAL,Storage,4,$37.1
+S0510,2024-02-21,emma martin,SOUTH,Storage,4,72.3
+S0472,2025-10-27,Wei Lopez,South,Binders,,3.07
+S0552,12/11/2024,linda thomas,SOUTH,Monitors,6,$447.71
+S0133,06/13/2024,olu anderson,south,Phones,1,$1062.31
+S0508,05-Jan-2025,KENJI MARTIN,CENTRAL,Art,3,$14.24
+S0464,2025-08-01,WEI MARTINEZ,east,Monitors,5,565.17 USD
+S0411,14-Dec-2024,James Brown,west,Binders,5,22.54
+S0332,03-Apr-2024,  Sarah Moore ,EAST,Paper,6,11.95
+S0261,2025-09-08,SUSAN GARCIA,SOUTH,Tables,2,671.39
+S0142,05/19/2025,robert anderson,,Storage,5,37.1
+S0527,2025-04-11,JOHN TAYLOR,EAST,Monitors,6,$271.74
+S0288,2025-09-02,PRIYA MARTINEZ,South,Monitors,2,$528.65
+S0209,28-May-2025,  Maria Wilson ,,Binders,two,27.49
+S0346,27-Oct-2025,elizabeth martinez,central,Chairs,3,$361.73
+S0204,11-Dec-2025,thomas brown,,Accessories,6,99.27
+S0262,2024-01-11,  Fatima Hernandez ,West,Art,1,14.24 USD
+S0461,05/10/2024,susan williams,West,Bookcases,4,381.88
+S0195,2024-11-03,James Nguyen,WEST,Bookcases,,381.88
+S0043,05/01/2025,  Jennifer Brown ,SOUTH,Accessories,3,175.85
+S0137,04/28/2024,linda lopez,,Accessories,1,$175.85
+S0224,05-Aug-2025,Olu Taylor,central,Monitors,5,$653.83
+S0048,07/20/2025,Olu Khan,SOUTH,Bookcases,two,381.88
+S0248,2025-09-12,FATIMA SINGH,West,Paper,5,11.95
+S0524,2025-09-21,barbara garcia,,Chairs,,291.67 USD
+S0548,2025-07-12,priya rodriguez,,Art,3,41.15 USD
+S0423,12/11/2025,Richard Kim,West,Bookcases,2,127.89 USD
+S0011,05-Mar-2024,  Priya Patel ,EAST,Bookcases,2,428.87 USD
+S0506,03/02/2025,Linda Jones,,Storage,3,103.57
+S0263,12-May-2025,Kenji Khan,SOUTH,Tables,1,$896.01
+S0098,05/24/2025,JAMES JOHNSON,WEST,Monitors,2,358.54
+S0051,2025-08-16,  Olu Taylor ,west,Paper,,15.34
+S0246,2024-02-15,Robert Okafor,,Chairs,3,317.56
+S0515,2025-04-10,William Thomas,CENTRAL,Paper,1,$12.06
+S0434,12/15/2024,barbara moore,,Phones,,896.91 USD
+S0040,2025-12-09,Susan Lee,CENTRAL,Chairs,6,$361.73
+S0395,08/06/2025,ELIZABETH SINGH,SOUTH,Bookcases,5,334.37 USD
+S0388,2024-05-08,NGOZI BROWN,west,Paper,1,37.66
+S0408,08/28/2024,AIKO KIM,,Monitors,,565.17
+S0391,2024-08-28,OLU CHEN,,Storage,5,$76.29
+S0256,11/17/2025,  Priya Chen ,WEST,Tables,two,640.18
+S0514,19-May-2025,  Wei Martinez ,south,Monitors,2,$528.65
+S0110,09/19/2025,  Michael Chen ,South,Tables,two,$896.01
+S0027,24-Jan-2025,  Fatima Chen ,East,Chairs,4,142.39 USD
+S0491,15-Mar-2025,  Joseph Williams ,West,Storage,1,$197.96
+S0127,16-Oct-2025,Linda Nguyen,south,Binders,5,$21.06
+S0494,22-Jan-2025,richard moore,,Art,6,$6.57
+S0407,01-Mar-2024,  Thomas Martin ,East,Monitors,4,565.17 USD
+S0208,01/14/2025,SUSAN PATEL,West,Monitors,6,653.83 USD
+S0097,2025-11-26,Ahmed Martinez,east,Chairs,1,291.67
+S0170,10-Mar-2025,  Patricia Garcia ,south,Bookcases,3,428.87 USD
+S0293,19-Aug-2025,FATIMA TAYLOR,west,Art,5,$14.24
+S0310,2025-12-24,DAVID OKAFOR,west,Bookcases,1,$428.87
