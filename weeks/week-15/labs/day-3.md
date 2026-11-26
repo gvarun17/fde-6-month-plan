@@ -1,33 +1,42 @@
-# Week 15 · Day 3 (Wednesday) — Hybrid search with RRF
+# Week 15 · Day 3 (Wednesday) — CI with GitHub Actions
 
-**Goal:** Combine keyword and vector search.
+**Goal:** Run lint, tests and the eval smoke test on every push.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Implement:
-   ```python
-   def rrf(rank_lists, k=60):
-       scores = {}
-       for ranks in rank_lists:
-           for pos, chunk_id in enumerate(ranks, start=1):
-               scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (k + pos)
-       return sorted(scores, key=scores.get, reverse=True)
+1. In your `brightline-copilot` repo create `.github/workflows/ci.yml`:
+   ```yaml
+   name: ci
+   on: [push, pull_request]
+   jobs:
+     test:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: actions/setup-python@v5
+           with: {python-version: "3.12"}
+         - run: pip install -r requirements.txt ruff pytest
+         - run: ruff check .
+         - run: pytest -q tests/unit
+         - run: python evals/run.py --retrieval-only   # BM25 retrieval gate, no LLM needed
    ```
 
-2. `hybrid_search(q, k)`: take top 10 from BM25 and top 10 from vector, fuse, return top k chunks.
+2. Add `--retrieval-only` to your eval runner: it checks retrieval metrics only, so CI needs no model.
 
-3. Evaluate on both sets. Add the row to your table.
+3. Push. Open the Actions tab. Fix any failure.
+
+4. Protect `main`: Settings → Branches → require the `ci` check to pass before merge.
 
 ## Check that it works
 
 ```bash
-python eval_hybrid.py
+gh run list --limit 1   # or check the Actions tab
 ```
 
-**Expected result:** Hybrid hit rate@3 is equal to or better than the best single method on `kb_eval_plus.jsonl`.
+**Expected result:** The latest run shows `completed success`.
 
-**Done when:** The table has BM25, vector and hybrid rows.
+**Done when:** Every push runs lint, tests and the retrieval gate, and main is protected.
 
 [← Back to week 15](../README.md)

@@ -1,39 +1,27 @@
-# Week 08 · Day 2 (Tuesday) — LEFT JOIN and anti-join
+# Week 08 · Day 2 (Tuesday) — Chunk the knowledge base
 
-**Goal:** Find missing matches and compute rates.
+**Goal:** Create good chunks with metadata.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Customers without orders:
-   ```sql
-   SELECT c.customer_id, c.first_name, c.last_name
-   FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id
-   WHERE o.order_id IS NULL;
-   ```
+1. Read `solutions/week-15-rag-eval/retrieval.py`, function `chunk_markdown`.
 
-2. Return rate per ship mode (delivered orders only):
-   ```sql
-   SELECT o.ship_mode, COUNT(r.order_id) AS returns, COUNT(*) AS delivered,
-          ROUND(100.0 * COUNT(r.order_id) / COUNT(*), 2) AS return_pct
-   FROM orders o LEFT JOIN returns r ON r.order_id = o.order_id
-   WHERE o.status = 'Delivered'
-   GROUP BY o.ship_mode ORDER BY return_pct DESC;
-   ```
+2. Write your own `chunker.py`: split each `data/kb/*.md` (skip README.md) on bullets/table rows/paragraphs, max 60 words, and prefix each chunk with the document title.
 
-3. Why does `COUNT(r.order_id)` count only returns but `COUNT(*)` counts all rows? Write the answer in your notes.
+3. Each chunk is a dict: `id` (e.g. `returns-policy.md#2`), `doc`, `title`, `text`.
 
-4. Return reasons: `SELECT reason, COUNT(*) FROM returns GROUP BY reason ORDER BY 2 DESC;`
+4. Print the number of chunks and the 3 longest chunks. Check that no chunk cuts a sentence in half.
 
 ## Check that it works
 
 ```bash
-sqlite3 ~/fde/repo/data/shop.db "SELECT c.customer_id FROM customers c LEFT JOIN orders o ON o.customer_id=c.customer_id WHERE o.order_id IS NULL;"
+python chunker.py | head -3
 ```
 
-**Expected result:** `590`, `665`, `700`. Same Day has the highest return rate: 9.05%.
+**Expected result:** About 15–25 chunks (the reference chunker makes 18), each with a doc name and a title prefix.
 
-**Done when:** You found the 3 customers and the return rates per ship mode.
+**Done when:** All chunks have metadata and readable text.
 
 [← Back to week 08](../README.md)

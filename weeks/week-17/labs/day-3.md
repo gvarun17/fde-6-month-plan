@@ -1,27 +1,27 @@
-# Week 17 · Day 3 (Wednesday) — PII masking
+# Week 17 · Day 3 (Wednesday) — Terraform the whole stack
 
-**Goal:** Apply Brightline's data rules to logs and answers.
+**Goal:** Describe every AWS resource of the copilot as code.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Running stack for a week of testing: usually under $1 plus model tokens. Budget alarm at $5.
 
 ## Steps
 
-1. Write `pii.py` with `mask_email("wei.brown1@example.com") -> "w***@example.com"` and `mask_text(text)` that masks every email and US phone number with regex.
+1. In `infra/`, write Terraform for: ECR repo (+ lifecycle), S3 bucket (private, versioned), DynamoDB tables, SSM parameters (values set outside Terraform), Lambda (package_type = Image, memory 1024 MB, timeout 60 s, env vars), its IAM role (read S3 index prefix, read SSM path, write DynamoDB, invoke one Bedrock model), API Gateway HTTP API + route + integration + stage with throttling, CloudWatch log group with 14-day retention, metric filter + alarm + SNS, and an AWS Budget.
 
-2. Unit-test it with 6 cases (including text with two emails).
+2. Tag everything with `project = brightline-copilot` using `default_tags` in the provider block.
 
-3. Apply `mask_text` to everything written to `traces.jsonl` and `agent_log.jsonl`.
+3. `terraform plan` → review every IAM permission → `terraform apply`.
 
-4. Rule check in the agent: `customer_orders` may only return data for the customer ID of the signed-in user (pass it in, do not let the model choose it).
+4. Call `/health` and one `/chat` request with a valid JWT.
 
 ## Check that it works
 
 ```bash
-pytest -q tests/test_pii.py && grep -c '@example.com' traces.jsonl
+curl -s $(terraform output -raw api_url)/health
 ```
 
-**Expected result:** Tests pass. The grep count shows only masked forms such as `w***@example.com` (no full addresses).
+**Expected result:** `{"status":"ok"}` from AWS.
 
-**Done when:** No full email address appears in any log file.
+**Done when:** The full stack is created by Terraform and the API answers in AWS.
 
 [← Back to week 17](../README.md)

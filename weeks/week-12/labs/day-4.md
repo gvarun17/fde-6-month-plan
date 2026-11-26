@@ -1,27 +1,25 @@
-# Week 12 · Day 4 (Thursday) — Runbook and architecture docs
+# Week 12 · Day 4 (Thursday) — Design document
 
-**Goal:** Write the documents a customer team needs to run your service.
+**Goal:** Explain the copilot to the customer's technical team.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Create `docs/architecture.md` with the Mermaid diagram, the data flow and the security model (API key, HMAC, secrets in env).
+1. Write `docs/design.md`: context, goals, non-goals, architecture (diagram), data flow and data handling per provider, security (injection layers, PII, auth), alternatives (fine-tuning vs RAG, one agent vs workflow), risks, rollout, success metrics.
 
-2. Create `docs/runbook.md` with sections: Start/stop, Health checks, Logs, Re-run a failed load, Rotate API key, Rotate webhook secret, Known issues (the Same Day policy gap), Contacts.
+2. Add a cost table: cost per 1,000 chats for Ollama on a server, Gemini, and Bedrock (show your token assumptions).
 
-3. Ask a friend (or pretend you are new) to follow the runbook from a fresh clone. Fix every unclear step.
-
-4. Update README: problem, solution, quickstart, endpoints, screenshots, limits, next steps.
+3. Ask yourself 5 hard questions a CISO would ask and answer them in an FAQ section.
 
 ## Check that it works
 
 ```bash
-grep -c '^## ' docs/runbook.md
+grep -c '^## ' docs/design.md
 ```
 
-**Expected result:** At least `8` sections.
+**Expected result:** At least `10` sections.
 
-**Done when:** The runbook has 8+ sections and a fresh-clone test succeeds by following it.
+**Done when:** The design doc covers all sections and has a cost table and an FAQ.
 
 [← Back to week 12](../README.md)

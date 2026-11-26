@@ -1,107 +1,99 @@
-# Week 08 — SQL II: joins, CTEs, window functions and indexes
+# Week 08 — Embeddings, vector search and RAG
 
-**Phase:** Phase 2 — Data and backend integration (weeks 7–12)  
+**Phase:** Phase 2 — LLM and agent engineering (weeks 7–12)  
 **Dates:** Mon 18 Jan 2027 to Sun 24 Jan 2027  
 **Time:** Mon–Fri 4 h/day (about 1.5 h study + 2.5 h lab). Sat 6 h (exam + practical + review). Sun 6 h (catch-up, capstone, rest).
 
 ## Why this week matters
 
-Real questions need data from many tables: "revenue per region", "customers who never ordered",
-"return rate per ship mode". Joins, CTEs and window functions answer them. FDEs also find data problems
-by comparing data with the customer's written rules. This week you write analytical SQL and learn how
-indexes and transactions keep a database fast and correct.
+Customers want AI that answers from *their* documents, not from the internet. Retrieval-augmented
+generation (RAG) does this: find the right passages, give them to the model, and make it cite them.
+RAG is the most common first project in FDE deployments. This week you build a RAG pipeline over the
+Brightline knowledge base.
 
 ## Learning objectives
 
 At the end of this week, you can:
 
-- Join tables with INNER JOIN and LEFT JOIN, and find missing matches (anti-join).
-- Structure long queries with CTEs (WITH ... AS).
-- Use window functions: ROW_NUMBER, RANK, LAG and running totals.
-- Explain indexes and read a query plan with EXPLAIN QUERY PLAN.
-- Use transactions (BEGIN, COMMIT, ROLLBACK) and constraints to protect data.
+- Explain embeddings and cosine similarity.
+- Split documents into chunks with metadata.
+- Store and query vectors in Chroma.
+- Build a RAG answer function that cites its sources.
+- Make the model refuse when the documents do not contain the answer.
 
 ## Study content
 
-### Joins
+### Embeddings
 
-A **join** combines rows from two tables on a condition. **INNER JOIN** keeps only rows that match in both tables.
-**LEFT JOIN** keeps all rows from the left table and fills missing right-side values with NULL.
-**Anti-join:** `LEFT JOIN ... WHERE right.id IS NULL` finds rows with no match, for example customers without orders.
-Watch for **row multiplication**: joining orders to order_items gives one row per item, not per order.
+An **embedding** is a list of numbers (a vector) that represents the meaning of a text. Texts with similar meaning have vectors
+that point in a similar direction. **Cosine similarity** measures this: 1 = same direction, 0 = unrelated. An **embedding model**
+(for example `nomic-embed-text`) creates the vectors. Use the same embedding model for documents and questions.
 
-### CTEs
+### Chunking
 
-A **CTE** (common table expression) names a sub-query: `WITH monthly AS (SELECT ...) SELECT * FROM monthly`.
-CTEs make long queries readable, step by step. You can chain many CTEs, separated by commas.
-Use them to build an answer the same way you explain it to a customer.
+Documents are too long to embed and send as one piece. **Chunking** splits them into passages (for example 50–300 words).
+Too small: a chunk loses context. Too large: retrieval is less exact and prompts cost more. Split on natural boundaries
+(headings, bullets, paragraphs) and keep **metadata**: source file, title, section. Metadata is how you cite sources.
 
-### Window functions
+### Vector databases
 
-A **window function** calculates over a group of rows but keeps every row. Syntax: `func() OVER (PARTITION BY ... ORDER BY ...)`.
-`ROW_NUMBER()` numbers rows. `RANK()` gives equal values the same rank. `LAG(x)` reads the previous row's value
-(good for month-over-month change). `SUM(x) OVER (ORDER BY month)` is a running total.
+A **vector database** stores embeddings and finds the nearest ones to a query vector fast. **Chroma** runs locally in Python.
+Others: **pgvector** (PostgreSQL extension), OpenSearch, Pinecone. All support "top-k" search and metadata filters
+(for example `where={"doc": "warranty.md"}`).
 
-### Indexes and query plans
+### The RAG pipeline
 
-An **index** is a sorted copy of one or more columns that points to the rows. It makes lookups fast, like an index in a book.
-It costs disk space and slows writes a little. Create indexes on columns that you filter or join often:
-`CREATE INDEX idx_orders_customer ON orders(customer_id);`. `EXPLAIN QUERY PLAN` shows whether SQLite uses
-an index (`SEARCH ... USING INDEX`) or reads the whole table (`SCAN`).
+**Indexing** (once): load → chunk → embed → store. **Answering** (each question): embed the question → retrieve top-k chunks →
+build a prompt with the chunks and rules → generate → return the answer **with citations**. The system prompt must say:
+answer only from the context, cite the source, and say "I don't know" when the context does not answer.
 
-### Transactions and constraints
+### When RAG fails
 
-A **transaction** groups changes so they all succeed or all fail (**atomicity**). `BEGIN; ... COMMIT;` saves.
-`ROLLBACK;` undoes. **Constraints** protect data: `NOT NULL`, `UNIQUE`, `CHECK (quantity > 0)`, `FOREIGN KEY`.
-In SQLite, foreign-key checks are on only after `PRAGMA foreign_keys = ON;`.
+RAG fails in two places. **Retrieval failure:** the right chunk is not in the top-k (bad chunking, wrong words, k too small).
+**Generation failure:** the chunk is there but the model ignores it or adds facts. You fix each one differently, so you must
+measure each one separately (next week).
 
 ## Diagrams
 
-### INNER vs LEFT JOIN
+### RAG: indexing and answering
 
 ```mermaid
-flowchart LR
-  subgraph INNER["INNER JOIN"]
-    A1["customers with orders only"]
+flowchart TB
+  subgraph Indexing["Indexing (once)"]
+    D["kb/*.md"] --> C["chunk + metadata"] --> E1["embed (nomic-embed-text)"] --> V[("Chroma")]
   end
-  subgraph LEFT["LEFT JOIN"]
-    B1["all customers"] --> B2["order columns NULL when no order"]
-  end
-  subgraph ANTI["LEFT JOIN + WHERE o.order_id IS NULL"]
-    C1["customers with NO orders (3)"]
+  subgraph Answering["Answering (each question)"]
+    Q["question"] --> E2["embed"] --> R["top-k search"] --> V
+    V --> K["k chunks + sources"] --> P["prompt: rules + chunks + question"] --> L["LLM"] --> A["answer + citations"]
   end
 ```
 
-### Window function: rank inside each category
+### Cosine similarity idea
 
 ```mermaid
-flowchart TD
-  P["product revenue rows"] --> PB["PARTITION BY category"]
-  PB --> F["Furniture rows → ORDER BY revenue DESC → rank 1, 2, 3..."]
-  PB --> O["Office Supplies rows → rank 1, 2, 3..."]
-  PB --> T["Technology rows → rank 1, 2, 3..."]
-  F --> R["WHERE rk = 1 → top product per category"]
-  O --> R
-  T --> R
+flowchart LR
+  Q["'return a chair'"] -->|0.82| A["returns-policy chunk: furniture 14 days"]
+  Q -->|0.41| B["shipping-policy chunk"]
+  Q -->|0.12| C["account-security chunk"]
 ```
 
 ## Resources (free, official docs first)
 
-- [SQLite: SELECT (joins)](https://www.sqlite.org/lang_select.html)
-- [SQLite: Window functions](https://www.sqlite.org/windowfunctions.html)
-- [PostgreSQL tutorial: Window functions](https://www.postgresql.org/docs/current/tutorial-window.html)
-- [SQLite: EXPLAIN QUERY PLAN](https://www.sqlite.org/eqp.html)
-- [Use The Index, Luke! (free book on indexes)](https://use-the-index-luke.com/)
-- [Select Star SQL (interactive)](https://selectstarsql.com/)
+- [Ollama: Embeddings](https://docs.ollama.com/capabilities/embeddings)
+- [Chroma documentation](https://docs.trychroma.com/)
+- [pgvector (PostgreSQL extension)](https://github.com/pgvector/pgvector)
+- [Anthropic: Contextual retrieval (chunking ideas)](https://www.anthropic.com/news/contextual-retrieval)
+- [Lewis et al. 2020: RAG paper](https://arxiv.org/abs/2005.11401)
+- [Course chunker (reference)](../../solutions/week-15-rag-eval/retrieval.py)
 
 ## Plan for the week
 
 | Day | Lab | File |
 |---|---|---|
-| Monday | INNER JOIN: revenue by category and region | [labs/day-1.md](labs/day-1.md) |
-| Tuesday | LEFT JOIN and anti-join | [labs/day-2.md](labs/day-2.md) |
-| Wednesday | CTEs for readable analysis | [labs/day-3.md](labs/day-3.md) |
-| Thursday | Window functions | [labs/day-4.md](labs/day-4.md) |
-| Friday | Indexes, query plans and transactions | [labs/day-5.md](labs/day-5.md) |
+| Monday | Embeddings and cosine similarity by hand | [labs/day-1.md](labs/day-1.md) |
+| Tuesday | Chunk the knowledge base | [labs/day-2.md](labs/day-2.md) |
+| Wednesday | Index in Chroma and search | [labs/day-3.md](labs/day-3.md) |
+| Thursday | RAG answers with citations | [labs/day-4.md](labs/day-4.md) |
+| Friday | Refuse when the answer is not in the documents | [labs/day-5.md](labs/day-5.md) |
 | Saturday | Weekly exam + practical | [exam.md](exam.md) — run `python3 scripts/take_exam.py 8` |
 | Sunday | Catch-up, notes, capstone work | [../../tracker/progress.md](../../tracker/progress.md) |

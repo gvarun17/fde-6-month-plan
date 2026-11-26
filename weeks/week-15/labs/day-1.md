@@ -1,27 +1,49 @@
-# Week 15 · Day 1 (Monday) — Retrieval metrics: BM25 baseline
+# Week 15 · Day 1 (Monday) — Terraform basics: an S3 bucket
 
-**Goal:** Measure keyword retrieval on the golden set.
+**Goal:** Install Terraform and manage one resource through its full life cycle.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps.
 
 ## Steps
 
-1. `pip install rank-bm25`. Copy `solutions/week-15-rag-eval/retrieval.py` into `ai-lab/` and run it.
+1. Install Terraform (see resources). Check `terraform -version`.
 
-2. Read `evaluate()`. Explain hit rate@3 and MRR in your notes with one example.
+2. Create `infra/main.tf`:
+   ```hcl
+   terraform {
+     required_providers { aws = { source = "hashicorp/aws", version = "~> 6.0" } }
+   }
+   provider "aws" { region = var.region }
+   variable "region" { default = "us-east-1" }
 
-3. Run with k = 1, 2, 3, 5. Record the results.
+   resource "random_id" "s" { byte_length = 4 }
+   resource "aws_s3_bucket" "kb" { bucket = "brightline-tf-${random_id.s.hex}" }
+   resource "aws_s3_bucket_versioning" "kb" {
+     bucket = aws_s3_bucket.kb.id
+     versioning_configuration { status = "Enabled" }
+   }
+   output "bucket" { value = aws_s3_bucket.kb.bucket }
+   ```
+   (If `~> 6.0` is not available yet, use the version shown in the provider docs.)
 
-4. Write 5 harder questions yourself (paraphrases, no shared keywords, e.g. "I want my money back for a desk I didn't like"). Add them to a copy `kb_eval_plus.jsonl`.
+3. `terraform init`, `terraform fmt`, `terraform validate`, `terraform plan`, `terraform apply`.
+
+4. Change something (add a tag). Run `plan` and read the diff. Apply.
+
+5. Add `.terraform/`, `*.tfstate*` to `.gitignore`.
 
 ## Check that it works
 
 ```bash
-python retrieval.py
+terraform output -raw bucket && aws s3api get-bucket-versioning --bucket $(terraform output -raw bucket)
 ```
 
-**Expected result:** `chunks: 18` and `BM25: {'questions': 20, 'hit_rate@3': 1.0, 'mrr': 1.0}` with the reference chunker. Your harder questions lower the score.
+**Expected result:** The bucket name, then `"Status": "Enabled"`.
 
-**Done when:** You have a baseline table for k = 1, 2, 3, 5 on both question sets.
+## Clean-up
+
+- `terraform destroy` at the end of the lab (or keep for lab 2 and destroy then).
+
+**Done when:** You created, changed and destroyed a resource only with Terraform.
 
 [← Back to week 15](../README.md)

@@ -1,44 +1,27 @@
-# Week 08 · Day 5 (Friday) — Indexes, query plans and transactions
+# Week 08 · Day 5 (Friday) — Refuse when the answer is not in the documents
 
-**Goal:** Make lookups fast and changes safe.
+**Goal:** Stop the model from guessing.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Copy the database first: `cp data/shop.db /tmp/shop_test.db` and use the copy in this lab.
+1. Ask 3 out-of-scope questions: "Do you sell printers in Germany?", "What is the CEO's phone number?", "Which stock should I buy?".
 
-2. Query plan before an index:
-   ```sql
-   EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 572;
-   ```
-   You see `SCAN orders`.
+2. If the model guesses, strengthen the rule and add one few-shot example of a refusal.
 
-3. Create an index and check again: `CREATE INDEX idx_orders_customer ON orders(customer_id);` → `SEARCH orders USING INDEX idx_orders_customer`.
+3. Add a code-level guard: if the best chunk distance is worse than a threshold (find it by testing), return the refusal without calling the LLM.
 
-4. Transaction test:
-   ```sql
-   BEGIN;
-   UPDATE orders SET status = 'Cancelled';
-   SELECT COUNT(*) FROM orders WHERE status = 'Cancelled';  -- 5000!
-   ROLLBACK;
-   SELECT COUNT(*) FROM orders WHERE status = 'Cancelled';  -- 200 again
-   ```
-
-5. Constraint test: `CREATE TABLE t (qty INTEGER CHECK (qty > 0)); INSERT INTO t VALUES (0);` fails.
+4. Log each question, sources, distances and answer to `rag_log.jsonl`.
 
 ## Check that it works
 
 ```bash
-sqlite3 /tmp/shop_test.db "EXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id=572; SELECT COUNT(*) FROM orders WHERE status='Cancelled';"
+python rag.py "What is the CEO's phone number?"
 ```
 
-**Expected result:** A line with `USING INDEX idx_orders_customer` and then `200`.
+**Expected result:** "I don't know based on Brightline's policies." (or a very close refusal) and no invented number.
 
-## Clean-up
-
-- Delete the test copy: `rm /tmp/shop_test.db`.
-
-**Done when:** You saw SCAN change to SEARCH, and ROLLBACK restored the data.
+**Done when:** All 3 out-of-scope questions are refused and the log file has one line per question.
 
 [← Back to week 08](../README.md)

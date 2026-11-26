@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: C
 
-**What is a hallucination?** → Fluent output that is false or not supported
+**Which identity should you use for daily AWS work?** → An Identity Center (or IAM) admin with MFA
 
-Models predict likely text, not verified facts.
+Root is for a few account tasks only.
 
-### Q2 — Answer: C
+### Q2 — Answer: B
 
-**About how many English words is 1,000 tokens?** → About 750
+**What is a region?** → A geographic area with several availability zones
 
-A common rule: 1 token ≈ 0.75 words.
+Each region has multiple isolated AZs.
 
-### Q3 — Answer: A
+### Q3 — Answer: C
 
-**Which temperature is best for data extraction?** → 0–0.3
+**In IAM, if no policy allows an action, the result is:** → Deny
 
-Low temperature gives more stable output.
+Default deny.
 
 ### Q4 — Answer: C
 
-**Where do you put the assistant's role and rules?** → The system message
+**What gives temporary credentials to a Lambda function?** → An IAM role
 
-System messages set behavior.
+Services assume roles.
 
 ### Q5 — Answer: D
 
-**Why validate LLM JSON with Pydantic?** → Models can return invalid or wrong-shaped JSON
+**Under the shared responsibility model, who configures your S3 bucket permissions?** → You
 
-Validation catches bad output before it reaches your systems.
+Customers secure what they put in the cloud.
 
 ### Q6 — Answer: A
 
-**What is the context window?** → The max tokens of prompt plus output in one request
+**Why enable S3 versioning?** → To recover overwritten or deleted objects
 
-Long documents may not fit.
+Versioning keeps old versions.
 
 ### Q7 — Answer: D
 
-**Few-shot prompting means:** → Giving a few examples of input and ideal output in the prompt
+**A stopped EC2 instance:** → Can still cost money for its EBS storage
 
-Examples show the format and style you want.
+Terminate it when finished.
 
 ### Q8 — Answer: A
 
-**Before sending customer data to a hosted model, you must:** → Check the provider's data-use terms and the customer's rules
+**What is the benefit of Session Manager?** → Shell access without opening port 22 or managing SSH keys
 
-Data handling is part of the FDE's job.
+Access is controlled by IAM and logged.
 
 ### Q9 — Answer: C
 
-**Why does the course use an OpenAI-compatible client for Ollama and Gemini?** → One code path can call several providers
+**What should you create before building anything in a new account?** → Budget alerts
 
-Changing provider becomes a config change.
+Budgets warn you early about cost.
 
 ### Q10 — Answer: D
 
-**A cheap model passes your tests; an expensive one is slightly better. Best default?** → The smallest model that passes the tests, then revisit
+**Least privilege means:** → Grant only the permissions needed for the task
 
-Choose with evidence; cost and latency matter.
+It limits damage from mistakes and attacks.
 
 ## Practical — how to grade it
 
-Pass when tickets.jsonl has 10 lines (invalid ones marked), both P1 emails are P1, and the summary shows token totals. Small models may misclassify intent; priority for P1 must be right.
+Pass when every item has evidence. `AccountMFAEnabled` = 1 and `AccountAccessKeysPresent` = 0 are required.

@@ -1,27 +1,38 @@
-# Week 15 · Day 4 (Thursday) — Answer evaluation: rules + LLM judge
+# Week 15 · Day 4 (Thursday) — Build and push an image to GHCR
 
-**Goal:** Score the full RAG answers, not only retrieval.
+**Goal:** Publish your copilot API image from CI.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Write `eval_answers.py`: for each golden question run `rag.answer()`. Rule check 1: answer contains `answer_contains` (case-insensitive). Rule check 2: the expected doc is cited.
+1. Add a job `image` that runs after `test` on the `main` branch:
+   ```yaml
+     image:
+       needs: test
+       if: github.ref == 'refs/heads/main'
+       runs-on: ubuntu-latest
+       permissions: {contents: read, packages: write}
+       steps:
+         - uses: actions/checkout@v4
+         - uses: docker/login-action@v3
+           with: {registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}"}
+         - uses: docker/build-push-action@v6
+           with: {push: true, tags: "ghcr.io/${{ github.repository }}:${{ github.sha }}"}
+   ```
 
-2. Write a judge prompt: give question, context, answer; ask for JSON `{"correct": 1-5, "faithful": 1-5, "reason": "..."}`. Validate with Pydantic.
+2. Merge to main. Find the package on your GitHub profile → Packages.
 
-3. Run on all 20. Read 5 judge results by hand. Do you agree?
-
-4. Save `answer_eval.csv` with one row per question.
+3. Pull it locally: `docker pull ghcr.io/<you>/brightline-copilot:<sha>` and run it.
 
 ## Check that it works
 
 ```bash
-python eval_answers.py && head -5 answer_eval.csv
+docker pull ghcr.io/<you>/brightline-copilot:<sha> && docker run --rm -p 8100:8100 ghcr.io/<you>/brightline-copilot:<sha>
 ```
 
-**Expected result:** 20 rows. Rule-check accuracy and the average judge scores are printed.
+**Expected result:** The image pulls and the API starts (health endpoint answers).
 
-**Done when:** You have answer metrics and a note on how much you trust the judge.
+**Done when:** Every merge to main publishes an image tagged with the commit SHA.
 
 [← Back to week 15](../README.md)

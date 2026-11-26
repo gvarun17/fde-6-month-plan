@@ -4,66 +4,66 @@ Do not read this file before you take the exam.
 
 ## Answers
 
-### Q1 — Answer: A
+### Q1 — Answer: C
 
-**What does ELT mean?** → Extract, Load, Transform (transform inside the target)
+**What is indirect prompt injection?** → Malicious instructions hidden in content the system reads, such as a document
 
-ELT loads raw data first and transforms in the warehouse.
+The attacker never talks to the model directly.
 
 ### Q2 — Answer: B
 
-**A pipeline is retried after a crash and creates duplicate rows. Which property is missing?** → Idempotency
+**Which defense does NOT depend on the model obeying?** → A read-only database connection
 
-Idempotent loads give the same result when repeated.
+Code-level limits work even when the model is fooled.
 
 ### Q3 — Answer: B
 
-**Which SQL makes a load idempotent in PostgreSQL?** → INSERT ... ON CONFLICT DO UPDATE
+**What should a trace span record?** → Step name, timing, tokens, ok/error and masked inputs/outputs
 
-Upserts insert or update by key.
+Spans explain latency, cost and failures.
 
 ### Q4 — Answer: C
 
-**What is a watermark in an incremental load?** → The last loaded point (e.g. max timestamp) to know what is new
+**Brightline log rule for emails:** → Mask them, e.g. j***@example.com
 
-The next run loads rows after the watermark.
+See data-retention.md.
 
-### Q5 — Answer: B
+### Q5 — Answer: D
 
-**Why compare webhook signatures with `hmac.compare_digest`?** → It avoids timing attacks
+**Why cache answers by question + prompt version + model?** → So a prompt or model change does not return old answers
 
-Constant-time comparison does not leak information through timing.
+Keys must change when behavior changes.
 
 ### Q6 — Answer: C
 
-**A webhook handler should:** → Verify, accept fast (2xx) and process later
+**What is a fallback?** → An alternative path when the main model fails (smaller model or safe message)
 
-Slow handlers cause the sender to time out and retry.
+Graceful degradation keeps users informed.
 
 ### Q7 — Answer: D
 
-**Why prefer Parquet over CSV for pipelines?** → It stores types and compresses columns
+**Why stream responses?** → Users see the answer start quickly
 
-Parquet is typed, compressed and fast to read.
+Time-to-first-token matters for user experience.
 
 ### Q8 — Answer: D
 
-**You find 45 rows with no quantity. Best action?** → Keep them as missing, report them, and ask the customer
+**Rate limit exceeded. Correct response?** → 429 with Retry-After
 
-Never fix customer data silently.
+429 Too Many Requests.
 
 ### Q9 — Answer: B
 
-**What does `0 2 * * *` mean in cron?** → Every day at 02:00
+**Cost of one call =** → Input tokens × input price + output tokens × output price
 
-Fields: minute hour day-of-month month day-of-week.
+Most providers price input and output separately.
 
 ### Q10 — Answer: A
 
-**`pd.to_numeric(s, errors="coerce")` does what with bad values?** → Turns them into NaN
+**Should the model choose which customer's orders to read?** → No, pass the signed-in customer's ID from your code
 
-coerce turns unparsable values into NaN.
+Authorization belongs in code, not in the model.
 
 ## Practical — how to grade it
 
-Pass when: idempotent (5000 distinct rows after both runs), the incremental run loads 0, summaries print counts and duration, the warning is visible, and the 3 tests pass without a database.
+Pass when each checklist item links to code or test output, the cost estimate shows the arithmetic, and risks are listed (e.g. small local model accuracy, judge reliability, policy gaps).

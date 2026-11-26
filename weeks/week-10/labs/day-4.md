@@ -1,50 +1,27 @@
-# Week 10 · Day 4 (Thursday) — Docker Compose with PostgreSQL
+# Week 10 · Day 4 (Thursday) — Human approval for actions
 
-**Goal:** Start the database and a loader job with one command.
+**Goal:** Add a tool that changes data, behind an approval step.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. `pip install "psycopg[binary]"` and add it to `requirements.txt`.
+1. Add `create_ticket(order_id, priority, summary)`. Do **not** run it directly. When the model calls it, the agent returns a `pending_action` to the user: "Create P2 ticket for order 42: 'Damaged on arrival'? (y/n)".
 
-2. Create `loader/load.py` that connects with `psycopg.connect(os.environ["DATABASE_URL"])`, creates the 5 tables (same schema as `scripts/build_db.py`) and loads each CSV with `cur.copy("COPY orders FROM STDIN WITH (FORMAT csv, HEADER true)")`.
+2. Only on `y` call your Orders API `POST /tickets` (week 5) with the API key. Log the approver and time.
 
-3. Create `compose.yaml`:
-   ```yaml
-   services:
-     db:
-       image: postgres:16
-       environment: {POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: shop}
-       volumes: [pgdata:/var/lib/postgresql/data]
-       healthcheck:
-         test: ["CMD-SHELL", "pg_isready -U app -d shop"]
-         interval: 3s
-         retries: 20
-     loader:
-       build: .
-       command: python loader/load.py
-       environment: {DATABASE_URL: "postgresql://app:app@db:5432/shop"}
-       volumes: ["~/fde/repo/data:/data:ro"]
-       depends_on: {db: {condition: service_healthy}}
-   volumes:
-     pgdata:
-   ```
+3. Add handover rules from `support-hours-and-escalation.md`: if the user asks for a human, or the topic is legal, stop and return `handover: true` with a summary for the human agent.
 
-4. Add `COPY loader ./loader` to the Dockerfile. Run `docker compose up --build loader`.
+4. Test both paths.
 
 ## Check that it works
 
 ```bash
-docker compose exec db psql -U app -d shop -tAc "SELECT COUNT(*) FROM orders;"
+printf 'y\n' | python agent.py "Please open a ticket: order 42 arrived broken"
 ```
 
-**Expected result:** `5000`
+**Expected result:** A confirmation question, then `201` from the API and the ticket ID. "I want to talk to a person" returns `handover: true`.
 
-## Clean-up
-
-- Keep the stack for the next lab. Later: `docker compose down -v`.
-
-**Done when:** The loader job fills PostgreSQL with all 5 tables and the counts match the CSV files.
+**Done when:** No data-changing tool runs without approval, and handover works.
 
 [← Back to week 10](../README.md)

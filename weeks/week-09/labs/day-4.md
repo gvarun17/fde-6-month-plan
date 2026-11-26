@@ -1,30 +1,27 @@
-# Week 09 · Day 4 (Thursday) — API-key security
+# Week 09 · Day 4 (Thursday) — Answer evaluation: rules + LLM judge
 
-**Goal:** Protect all data endpoints with one dependency.
+**Goal:** Score the full RAG answers, not only retrieval.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Read the key from the environment: `API_KEY = os.environ.get("API_KEY", "dev-key-change-me")`.
+1. Write `eval_answers.py`: for each golden question run `rag.answer()`. Rule check 1: answer contains `answer_contains` (case-insensitive). Rule check 2: the expected doc is cited.
 
-2. Write `require_key(x_api_key: str | None = Header(default=None))` that raises `HTTPException(401)` when the key is wrong.
+2. Write a judge prompt: give question, context, answer; ask for JSON `{"correct": 1-5, "faithful": 1-5, "reason": "..."}`. Validate with Pydantic.
 
-3. Add `dependencies=[Depends(require_key)]` to the order, customer and ticket endpoints. Keep `/health` public.
+3. Run on all 20. Read 5 judge results by hand. Do you agree?
 
-4. Restart with a key: `API_KEY=s3cret fastapi dev app/main.py`. Call with and without the header.
-
-5. In `/docs`, see the header field. Write in your notes why API keys must use HTTPS in real deployments.
+4. Save `answer_eval.csv` with one row per question.
 
 ## Check that it works
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" localhost:8000/orders/42
-curl -s -o /dev/null -w "%{http_code}\n" -H 'X-API-Key: s3cret' localhost:8000/orders/42
+python eval_answers.py && head -5 answer_eval.csv
 ```
 
-**Expected result:** `401` then `200`.
+**Expected result:** 20 rows. Rule-check accuracy and the average judge scores are printed.
 
-**Done when:** All data endpoints need the key and `/health` does not.
+**Done when:** You have answer metrics and a note on how much you trust the judge.
 
 [← Back to week 09](../README.md)

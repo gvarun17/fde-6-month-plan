@@ -4,66 +4,66 @@ Do not read this file before you take the exam.
 
 ## Answers
 
-### Q1 — Answer: B
+### Q1 — Answer: A
 
-**What creates the `/docs` page in FastAPI?** → FastAPI generates it from the OpenAPI schema
+**What is hit rate@3?** → The share of questions where the right doc is in the top 3 results
 
-FastAPI builds an OpenAPI schema from your routes and models.
+It measures retrieval recall at k.
 
 ### Q2 — Answer: B
 
-**In `/orders/{order_id}`, `order_id` is a:** → Path parameter
+**If the right result is always at rank 2, MRR is:** → 0.5
 
-It is part of the URL path.
+MRR averages 1/rank: 1/2 = 0.5.
 
-### Q3 — Answer: C
+### Q3 — Answer: A
 
-**A client sends `priority: "P9"` but the model allows `^P[123]$`. FastAPI returns:** → 422
+**Why keep the golden set fixed while you tune?** → So results are comparable between experiments
 
-Validation errors return 422 Unprocessable Entity.
+Changing the test set hides the effect of your changes.
 
 ### Q4 — Answer: B
 
-**What is a FastAPI dependency?** → A function FastAPI runs before the endpoint, for shared logic
+**BM25 is strongest at:** → Exact words, IDs and numbers
 
-Dependencies handle DB sessions, auth and more.
+Keyword search matches exact terms.
 
 ### Q5 — Answer: C
 
-**Which status code fits a successful POST that creates a ticket?** → 201
+**What does RRF do?** → Merges ranked lists by summing 1/(k + rank)
 
-201 Created.
+Items high in several lists rise to the top.
 
-### Q6 — Answer: D
+### Q6 — Answer: C
 
-**Why use `response_model`?** → To filter and document the output
+**Retrieval metrics are low. What should you fix first?** → Chunking, search type or k
 
-It validates and limits what the API returns.
+The model cannot use text it never receives.
 
 ### Q7 — Answer: A
 
-**Where should the API key value come from?** → An environment variable or secret manager
+**A weakness of LLM-as-judge is:** → It can be biased or wrong, so you check samples by hand
 
-Keep secrets out of code.
+Treat the judge as a tool, not as the truth.
 
 ### Q8 — Answer: C
 
-**`TestClient` lets you:** → Call the app in memory in tests without a running server
+**Good experiment practice:** → Change one thing, run the full eval, record results
 
-It uses the ASGI app directly.
+One change at a time shows cause and effect.
 
-### Q9 — Answer: A
+### Q9 — Answer: D
 
-**`limit: int = Query(20, ge=1, le=100)` means:** → limit must be between 1 and 100, default 20
+**Faithfulness measures:** → Whether the answer is supported by the given context
 
-`ge` and `le` set bounds.
+Unfaithful answers add facts not in the sources.
 
 ### Q10 — Answer: A
 
-**An order does not exist. The best response is:** → 404 Not Found
+**Which belongs in a quality report for a customer?** → Target, method, results table, chosen setup, known gaps
 
-404 tells the client the resource is missing.
+Decision makers need numbers and limits.
 
 ## Practical — how to grade it
 
-Check: 13 orders, revenue 38510.89 (excluding Cancelled), correct 404, API key required, at least 2 new tests. The score value depends on the learner's documented rules.
+Pass when the thresholds are enforced by exit code and the summary prints both metrics. This is the base of the CI quality gate in week 15.

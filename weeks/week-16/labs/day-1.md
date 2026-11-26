@@ -1,33 +1,33 @@
-# Week 16 · Day 1 (Monday) — Your first tool call
+# Week 16 · Day 1 (Monday) — Structured logs, metric filter and alarm
 
-**Goal:** Let the model call one function and use its result.
+**Goal:** Get an email when your Lambda logs too many errors.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money. Tool calling works best with `qwen2.5:7b` or `llama3.1:8b` (`ollama pull qwen2.5:7b`, about 4.7 GB).
+> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. A few custom metrics and one alarm fit inside the CloudWatch free allowance.
 
 ## Steps
 
-1. Create `tools.py` with `get_order(order_id: int) -> dict` that reads `shop.db` in **read-only** mode: `sqlite3.connect(f"file:{DB}?mode=ro", uri=True)`.
+1. Make your feedback Lambda log JSON lines: `{"level": "ERROR", "event": "bad_input", ...}`.
 
-2. Describe the tool:
-   ```python
-   TOOLS = [{"type": "function", "function": {
-     "name": "get_order",
-     "description": "Get status, dates, ship mode and total of one Brightline order by its numeric ID.",
-     "parameters": {"type": "object", "properties": {"order_id": {"type": "integer"}}, "required": ["order_id"]}}}]
-   ```
+2. Create a metric filter on its log group with pattern `{ $.level = "ERROR" }` → metric `Brightline/ErrorCount`.
 
-3. Call `chat(messages, tools=TOOLS)`. Print `tool_calls`. Run the function with the arguments.
+3. Create an SNS topic, subscribe your email, confirm it.
 
-4. Send the result back as a message `{"role": "tool", "tool_call_id": ..., "content": json.dumps(result)}` (add the assistant message with the tool call first). Get the final answer. Use the raw OpenAI client here, because `llm.chat()` returns a simplified dict.
+4. Create an alarm: `ErrorCount` sum > 5 in 5 minutes → SNS topic.
+
+5. Send 10 invalid requests. Wait for the email. Then fix and see the alarm return to OK.
 
 ## Check that it works
 
 ```bash
-python first_tool.py "What is the status of order 42?"
+aws cloudwatch describe-alarms --alarm-names brightline-errors --query 'MetricAlarms[].StateValue' --output text
 ```
 
-**Expected result:** A tool call `get_order({'order_id': 42})`, then an answer that says order 42 was Delivered (shipped 2025-12-04, Standard).
+**Expected result:** `ALARM` after the bad requests, then `OK` after some minutes without errors. You receive an email.
 
-**Done when:** The model called the tool and answered from the tool result.
+## Clean-up
+
+- Delete the alarm, metric filter and SNS topic at the end of week 17 if you stop the project.
+
+**Done when:** An alarm fired from your own log data and you received the email.
 
 [← Back to week 16](../README.md)

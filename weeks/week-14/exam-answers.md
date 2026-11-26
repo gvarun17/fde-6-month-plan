@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: A
 
-**What is an embedding?** → A vector of numbers that represents meaning
+**Which service runs code on events without servers to manage?** → Lambda
 
-Similar meanings give nearby vectors.
+Lambda is serverless compute.
 
 ### Q2 — Answer: A
 
-**Cosine similarity of 1 means:** → Same direction (very similar)
+**What is a Lambda cold start?** → The extra delay when a new execution environment starts
 
-1 = same direction, 0 = orthogonal.
+The first request to a new environment is slower.
 
 ### Q3 — Answer: C
 
-**Why keep metadata with chunks?** → To cite sources and filter results
+**Good DynamoDB key design for chat logs:** → pk = conversation_id, sk = timestamp
 
-Metadata (doc, section) enables citations and filters.
+Keys must match the main query pattern.
 
 ### Q4 — Answer: A
 
-**Chunks that are too large cause:** → Less exact retrieval and higher prompt cost
+**Why avoid DynamoDB scans?** → They read the whole table: slow and costly
 
-Big chunks mix many topics.
+Query by key instead.
 
 ### Q5 — Answer: A
 
-**Can you embed documents with model A and queries with model B?** → No, use the same embedding model for both
+**What does API Gateway add in front of Lambda?** → An HTTPS endpoint, throttling and auth options
 
-Vectors from different models are not comparable.
+It manages the HTTP layer.
 
 ### Q6 — Answer: D
 
-**The right chunk is not in the top-k. This is a:** → Retrieval failure
+**Amazon Bedrock is:** → A managed service to use foundation models through one API
 
-The model never saw the needed text.
+It also offers Knowledge Bases, Guardrails and Agents.
 
 ### Q7 — Answer: B
 
-**What must the RAG system prompt include?** → Use only the context, cite sources, say I don't know when unsure
+**Which AWS service extracts text and tables from scanned documents?** → Textract
 
-These rules reduce hallucinations.
+Textract does OCR plus forms and tables.
 
 ### Q8 — Answer: C
 
-**What is pgvector?** → A PostgreSQL extension for vector search
+**Which AIF-C01 domain covers bias and explainability?** → Guidelines for responsible AI
 
-It adds vector types and similarity search to PostgreSQL.
+Responsible AI covers fairness, transparency and explainability.
 
-### Q9 — Answer: D
+### Q9 — Answer: B
 
-**Why refuse in code when the best match is weak?** → To save tokens and avoid guessing
+**RAG vs fine-tuning: which updates knowledge without retraining?** → RAG
 
-No relevant context means no grounded answer.
+RAG retrieves current documents at query time.
 
 ### Q10 — Answer: C
 
-**What does `upsert` in Chroma do on a re-run?** → Inserts new IDs and updates existing IDs
+**A Lambda role that only writes feedback should have:** → Only dynamodb:PutItem (and Query if needed) on that table
 
-Stable IDs make indexing idempotent.
+Least privilege.
 
 ## Practical — how to grade it
 
-Grade with the `answer_contains` values in data/kb_eval.jsonl (case-insensitive). Example: Sunday → 'closed' with [support-hours-and-escalation.md].
+Pass when the endpoint works, the role allows only the needed DynamoDB actions on one table, invalid input gives 400, and clean-up is done or documented.

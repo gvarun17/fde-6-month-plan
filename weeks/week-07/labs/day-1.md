@@ -1,34 +1,29 @@
-# Week 07 · Day 1 (Monday) — SELECT, WHERE, ORDER BY, LIMIT
+# Week 07 · Day 1 (Monday) — Run a local model with Ollama
 
-**Goal:** Read and filter rows from the Brightline database.
+**Goal:** Install Ollama, download a small model and chat with it.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Build the database if needed: `cd ~/fde/repo && python3 scripts/build_db.py`.
+1. Install Ollama from https://ollama.com/download (Windows, macOS or Linux). In WSL you can use the Linux install script, or the Windows app and call it from WSL.
 
-2. Open it: `cd ~/fde/repo && sqlite3 -header -column data/shop.db`. Type `.tables` and `.schema orders`.
+2. Download two models: `ollama pull llama3.2:3b` (about 2 GB) and `ollama pull nomic-embed-text` (embeddings, for next week). You need about 8 GB of RAM.
 
-3. Run:
-   ```sql
-   SELECT customer_id, first_name, city FROM customers WHERE state = 'TX' LIMIT 5;
-   SELECT COUNT(*) FROM customers WHERE state = 'TX';
-   SELECT product_name, unit_price FROM products ORDER BY unit_price ASC LIMIT 1;
-   SELECT * FROM orders WHERE order_date BETWEEN '2025-12-24' AND '2025-12-26';
-   SELECT product_name FROM products WHERE product_name LIKE 'Phones%';
-   ```
+3. Chat in the terminal: `ollama run llama3.2:3b`. Ask: "Explain an API in one sentence." Type `/bye` to exit.
 
-4. Save your queries in `~/fde/projects/sql/week07.sql`. Run a file with `sqlite3 data/shop.db < file.sql`.
+4. Ask it a Brightline question it cannot know: "What is Brightline's return window for chairs?" Note the made-up answer. This is a hallucination.
+
+5. List models: `ollama list`. Check the server: `curl -s localhost:11434/api/tags`.
 
 ## Check that it works
 
 ```bash
-sqlite3 ~/fde/repo/data/shop.db "SELECT COUNT(*) FROM customers WHERE state='TX'; SELECT product_name, unit_price FROM products ORDER BY unit_price LIMIT 1;"
+curl -s localhost:11434/api/tags | python3 -c "import sys,json; print(sorted(m['name'] for m in json.load(sys.stdin)['models']))"
 ```
 
-**Expected result:** `128` then `Binders Model A25|3.07`.
+**Expected result:** A list that includes `llama3.2:3b` and `nomic-embed-text:latest`.
 
-**Done when:** Both results match and your queries are saved in `week07.sql`.
+**Done when:** Both models are installed and you saw one hallucination.
 
 [← Back to week 07](../README.md)

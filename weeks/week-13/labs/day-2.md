@@ -1,29 +1,29 @@
-# Week 13 · Day 2 (Tuesday) — Call the model from Python
+# Week 13 · Day 2 (Tuesday) — AWS CLI with a named profile
 
-**Goal:** Use one client module for all providers and log usage.
+**Goal:** Use the CLI with short-lived credentials from Identity Center.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps.
 
 ## Steps
 
-1. Create `~/fde/projects/ai-lab` with a venv. `pip install openai pydantic`.
+1. Install AWS CLI v2 (see resources). Check `aws --version`.
 
-2. Copy `../../solutions/week-13-llm/llm.py` from the course repo to `ai-lab/llm.py`. Read every line.
+2. Run `aws configure sso --profile fde`. Enter the portal URL and region (for example `us-east-1`). A browser window opens to approve.
 
-3. Run `python llm.py`. It prints an answer and `usage` + `latency_s`.
+3. Test: `aws sts get-caller-identity --profile fde`.
 
-4. Change the temperature to 1.0 and run 3 times. Then 0.0 and run 3 times. Write what changed.
+4. Set the default for this shell: `export AWS_PROFILE=fde`. When the session expires, run `aws sso login`.
 
-5. (Optional, free tier) Create a Gemini API key in Google AI Studio. `export LLM_PROVIDER=gemini GEMINI_API_KEY=...` and run again. Never commit the key.
+5. List regions: `aws ec2 describe-regions --query 'Regions[].RegionName' --output text`.
 
 ## Check that it works
 
 ```bash
-cd ~/fde/projects/ai-lab && python llm.py
+aws sts get-caller-identity --profile fde --query Arn --output text
 ```
 
-**Expected result:** One sentence about FDEs, then a dict such as `{'usage': {'input': 30, 'output': 25}, 'latency_s': 1.8}` (numbers vary).
+**Expected result:** An ARN like `arn:aws:sts::123456789012:assumed-role/AWSReservedSSO_AdministratorAccess_.../you`.
 
-**Done when:** You can call the model from code and see token counts and latency.
+**Done when:** The CLI works with temporary credentials and no access keys are stored on disk.
 
 [← Back to week 13](../README.md)

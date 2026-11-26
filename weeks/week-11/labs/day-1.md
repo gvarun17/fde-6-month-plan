@@ -1,38 +1,45 @@
-# Week 11 · Day 1 (Monday) — pandas basics on customer data
+# Week 11 · Day 1 (Monday) — Structured tracing
 
-**Goal:** Explore, join and aggregate the Brightline data with pandas.
+**Goal:** Record a trace with spans for every copilot request.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Create `~/fde/projects/pipeline` with a venv. `pip install pandas pyarrow`.
-
-2. In a script or the REPL:
+1. Create `trace.py` with a context manager:
    ```python
-   import pandas as pd
-   D = "/home/YOUR_USER/fde/repo/data"
-   o = pd.read_csv(f"{D}/orders.csv", parse_dates=["order_date", "ship_date"])
-   c = pd.read_csv(f"{D}/customers.csv")
-   i = pd.read_csv(f"{D}/order_items.csv")
-   p = pd.read_csv(f"{D}/products.csv")
-   m = i.merge(p, on="product_id").merge(o, on="order_id").merge(c, on="customer_id")
-   m["revenue"] = m.unit_price * m.quantity * (1 - m.discount)
-   print(m.groupby("region")["revenue"].sum().round(2).sort_values(ascending=False))
+   import json, time, uuid, contextlib
+
+   class Trace:
+       def __init__(self, name):
+           self.id, self.name, self.spans = uuid.uuid4().hex[:12], name, []
+       @contextlib.contextmanager
+       def span(self, name, **attrs):
+           t0 = time.perf_counter(); rec = {"span": name, **attrs}
+           try:
+               yield rec
+               rec["ok"] = True
+           except Exception as e:
+               rec.update(ok=False, error=repr(e)); raise
+           finally:
+               rec["ms"] = round((time.perf_counter() - t0) * 1000, 1); self.spans.append(rec)
+       def save(self, path="traces.jsonl"):
+           with open(path, "a") as f:
+               f.write(json.dumps({"trace": self.id, "name": self.name, "spans": self.spans}) + "\n")
    ```
 
-3. Run `o.info()` and `p.describe()`. Note the types.
+2. Wrap retrieval, every LLM call (record tokens) and every tool call in spans in your agent.
 
-4. Monthly orders: `o.groupby(o.order_date.dt.to_period("M")).size().tail(3)`.
+3. Run 5 questions. Write `trace_report.py` that prints p50/p95 latency per span type and total tokens.
 
 ## Check that it works
 
 ```bash
-python3 explore.py
+python trace_report.py
 ```
 
-**Expected result:** West 3215827.30, South 2454071.02, Central 1936925.46, East 1933778.68 (same as your SQL in week 8).
+**Expected result:** A table such as `retrieve p50 40ms p95 70ms | llm p50 900ms ...` and total tokens for the 5 requests.
 
-**Done when:** pandas and SQL give the same numbers.
+**Done when:** Every request has a trace and you can find the slowest step.
 
 [← Back to week 11](../README.md)

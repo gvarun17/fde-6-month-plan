@@ -1,4 +1,4 @@
-# Week 14 exam — Embeddings, vector search and RAG
+# Week 14 exam — Serverless and AI on AWS (+ AWS AI Practitioner exam)
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 14`
 
 ## Multiple-choice questions
 
-### Q1. What is an embedding?
+### Q1. Which service runs code on events without servers to manage?
 
-- A) A vector of numbers that represents meaning
-- B) A database index
-- C) A compressed file
-- D) A prompt template
+- A) Lambda
+- B) S3
+- C) EC2
+- D) RDS
 
-### Q2. Cosine similarity of 1 means:
+### Q2. What is a Lambda cold start?
 
-- A) Same direction (very similar)
-- B) An error
-- C) Unrelated
-- D) Opposite meaning
+- A) The extra delay when a new execution environment starts
+- B) A billing alert
+- C) A timeout
+- D) A failed deploy
 
-### Q3. Why keep metadata with chunks?
+### Q3. Good DynamoDB key design for chat logs:
 
-- A) To speed up the LLM
-- B) To make vectors smaller
-- C) To cite sources and filter results
-- D) It is required by Python
+- A) pk = rating
+- B) pk = random number
+- C) pk = conversation_id, sk = timestamp
+- D) Only a scan
 
-### Q4. Chunks that are too large cause:
+### Q4. Why avoid DynamoDB scans?
 
-- A) Less exact retrieval and higher prompt cost
-- B) No effect
-- C) Smaller vectors
-- D) Better precision always
+- A) They read the whole table: slow and costly
+- B) They are not allowed
+- C) They delete data
+- D) They are free
 
-### Q5. Can you embed documents with model A and queries with model B?
+### Q5. What does API Gateway add in front of Lambda?
 
-- A) No, use the same embedding model for both
-- B) Only on Sundays
-- C) Yes, always
-- D) Only with Chroma
+- A) An HTTPS endpoint, throttling and auth options
+- B) GPU access
+- C) A database
+- D) Model training
 
-### Q6. The right chunk is not in the top-k. This is a:
+### Q6. Amazon Bedrock is:
 
-- A) Generation failure
-- B) Token failure
-- C) Network failure
-- D) Retrieval failure
+- A) A data warehouse
+- B) A VPN
+- C) A CI tool
+- D) A managed service to use foundation models through one API
 
-### Q7. What must the RAG system prompt include?
+### Q7. Which AWS service extracts text and tables from scanned documents?
 
-- A) The API key
-- B) Use only the context, cite sources, say I don't know when unsure
-- C) A joke
-- D) Only the question
+- A) Rekognition
+- B) Textract
+- C) Lex
+- D) Polly
 
-### Q8. What is pgvector?
+### Q8. Which AIF-C01 domain covers bias and explainability?
 
-- A) A Docker image only
-- B) A Python plotting library
-- C) A PostgreSQL extension for vector search
-- D) An LLM
+- A) Security only
+- B) Fundamentals of AI and ML
+- C) Guidelines for responsible AI
+- D) Applications of FMs only
 
-### Q9. Why refuse in code when the best match is weak?
+### Q9. RAG vs fine-tuning: which updates knowledge without retraining?
 
-- A) To make answers longer
-- B) To improve embeddings
-- C) It is required by Chroma
-- D) To save tokens and avoid guessing
+- A) Fine-tuning
+- B) RAG
+- C) Neither
+- D) Both need retraining
 
-### Q10. What does `upsert` in Chroma do on a re-run?
+### Q10. A Lambda role that only writes feedback should have:
 
-- A) Duplicates chunks
-- B) Fails
-- C) Inserts new IDs and updates existing IDs
-- D) Deletes the collection
+- A) dynamodb:*
+- B) No role
+- C) Only dynamodb:PutItem (and Query if needed) on that table
+- D) AdministratorAccess
 
 ## Hands-on practical
 
-### RAG CLI with sources
+### Serverless feedback endpoint, end to end
 
-Build `ask.py` that answers a question from the Brightline KB with citations, prints the sources with distances, and refuses out-of-scope questions. Test with 10 questions (8 from `kb_eval.jsonl`, 2 out of scope).
+Rebuild the feedback API from scratch in under 60 minutes with your notes only: table, function, least-privilege role, HTTP API, throttling. Then write a 5-line runbook entry and clean everything up.
 
 **Steps:**
 
-1. Reuse your index.
-2. Print answer, then a 'Sources' list.
-3. Log every run.
-4. Write results in `rag_results.md`.
+1. Time yourself.
+2. Test valid and invalid requests.
+3. Read the logs for one request.
+4. Delete the API, function and table (unless you keep them for Capstone 4).
 
 **Check:**
 
 ```bash
-python ask.py "Is support open on Sunday?"
+curl -s -X POST $URL -d '{"conversation_id":"exam","rating":1}' && aws dynamodb query --table-name copilot_feedback --key-condition-expression 'pk = :c' --expression-attribute-values '{":c":{"S":"exam"}}' --query Count
 ```
 
-**Pass when:** At least 7 of 8 in-scope answers are correct with a correct citation, and both out-of-scope questions are refused.
+**Pass when:** It works in under 60 minutes, invalid input returns 400, and you cleaned up (or noted what you kept).

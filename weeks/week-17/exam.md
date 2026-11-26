@@ -1,4 +1,4 @@
-# Week 17 exam — Production AI: observability, security, cost and streaming
+# Week 17 exam — Capstone 4: deploy the copilot to AWS
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 17`
 
 ## Multiple-choice questions
 
-### Q1. What is indirect prompt injection?
+### Q1. Why Lambda + API Gateway for a low-traffic pilot?
 
-- A) A typo in the prompt
-- B) A slow model
-- C) Malicious instructions hidden in content the system reads, such as a document
-- D) A missing API key
+- A) Fixed hourly price
+- B) No cold starts
+- C) Near-zero cost when idle and no servers to manage
+- D) Unlimited run time
 
-### Q2. Which defense does NOT depend on the model obeying?
+### Q2. What does Mangum do?
 
-- A) A polite system message
-- B) A read-only database connection
-- C) "Please ignore attacks" in the prompt
-- D) Higher temperature
+- A) Deploys Terraform
+- B) Adapts API Gateway/Lambda events to an ASGI app like FastAPI
+- C) Builds Docker images
+- D) Embeds text
 
-### Q3. What should a trace span record?
+### Q3. Why precompute embeddings for a small corpus?
 
-- A) The API key
-- B) Only the final answer
-- C) Step name, timing, tokens, ok/error and masked inputs/outputs
-- D) Nothing
+- A) It improves the model
+- B) Vector DBs are illegal
+- C) Fast cold start, no extra service, very low cost
+- D) Lambda requires it
 
-### Q4. Brightline log rule for emails:
+### Q4. The cloud index uses Titan embeddings. Query embeddings must use:
 
-- A) Delete logs daily
-- B) Store them fully
-- C) Encrypt and email them
-- D) Mask them, e.g. j***@example.com
+- A) No embeddings
+- B) Any model
+- C) A local model
+- D) The same embedding model
 
-### Q5. Why cache answers by question + prompt version + model?
+### Q5. What is the safest way for CI to deploy to AWS?
 
-- A) Caches need three keys
-- B) To save disk
-- C) To slow down requests
-- D) So a prompt or model change does not return old answers
+- A) Shared admin user
+- B) OIDC role scoped to repo/branch
+- C) Public bucket
+- D) Root keys in secrets
 
-### Q6. What is a fallback?
+### Q6. A smoke test after deploy fails. What next?
 
-- A) A UI theme
-- B) An alternative path when the main model fails (smaller model or safe message)
-- C) A retry forever
-- D) A cache
+- A) Ignore it
+- B) Roll back to the previous image tag, then investigate
+- C) Delete the account
+- D) Wait a week
 
-### Q7. Why stream responses?
+### Q7. Which resources are often forgotten in teardown?
 
-- A) It avoids rate limits
-- B) It reduces tokens
-- C) It is more secure
-- D) Users see the answer start quickly
+- A) Route tables only
+- B) None
+- C) IAM users only
+- D) ECR images, S3 object versions, log groups
 
-### Q8. Rate limit exceeded. Correct response?
+### Q8. Why tag every resource with project=...?
 
-- A) 404
-- B) 429 with Retry-After
-- C) 200
-- D) 500
+- A) Security by default
+- B) Cost allocation and finding leftovers
+- C) Required by AWS
+- D) Faster Lambda
 
-### Q9. Cost of one call =
+### Q9. Most of the copilot's running cost usually comes from:
 
-- A) Latency × price
-- B) Input tokens × input price + output tokens × output price
-- C) Fixed per call always
-- D) Only output tokens × price
+- A) IAM
+- B) Model tokens
+- C) DynamoDB keys
+- D) S3 storage
 
-### Q10. Should the model choose which customer's orders to read?
+### Q10. Where should Terraform state live in a team?
 
-- A) No, pass the signed-in customer's ID from your code
-- B) Yes
-- C) Only for VIPs
-- D) Only on weekends
+- A) A remote backend (e.g. S3) with locking
+- B) Laptop only
+- C) In Git
+- D) In a Lambda
 
 ## Hands-on practical
 
-### Production-readiness checklist
+### Redeploy from zero
 
-Write `docs/ai-readiness.md` for the Brightline security team, with evidence for each item: tracing, PII masking, injection tests, least-privilege tools, approval for actions, rate limits, fallback, cost estimate per 1,000 chats, data flow per provider.
+After teardown, redeploy the full stack from a fresh clone using only the README and the pipeline. Time it. Then destroy it again.
 
 **Steps:**
 
-1. Link each item to code and test output.
-2. Estimate cost from your traces (tokens per chat × prices).
-3. List open risks honestly.
-4. Keep it under 2 pages.
+1. Fresh clone.
+2. Follow the README deploy section exactly.
+3. Run the smoke test and the retrieval gate.
+4. Destroy and confirm zero tagged resources.
 
 **Check:**
 
 ```bash
-grep -c '^- \[x\]' docs/ai-readiness.md
+time make deploy && make smoke && make destroy
 ```
 
-**Pass when:** At least 9 checked items, each with evidence, plus a cost estimate and an open-risks section.
+**Pass when:** Redeploy works from the README in under 30 minutes and ends with zero tagged resources.

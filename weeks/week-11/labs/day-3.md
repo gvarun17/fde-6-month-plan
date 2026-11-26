@@ -1,31 +1,27 @@
-# Week 11 · Day 3 (Wednesday) — Data-quality checks
+# Week 11 · Day 3 (Wednesday) — PII masking
 
-**Goal:** Write reusable checks and a JSON quality report.
+**Goal:** Apply Brightline's data rules to logs and answers.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Create `quality.py` with functions that return `{"check": name, "passed": bool, "failed_rows": n}`:
-   - `unique_key(df, "order_id")`
-   - `allowed_values(df, "status", {"Delivered", "Shipped", "Cancelled"})`
-   - `date_order(df, "order_date", "ship_date")`
-   - `same_day_cities(orders_with_city)` (allowed: New York, Chicago, Dallas, Los Angeles, Seattle)
+1. Write `pii.py` with `mask_email("wei.brown1@example.com") -> "w***@example.com"` and `mask_text(text)` that masks every email and US phone number with regex.
 
-2. Run all checks on the orders data (merge customers for the city).
+2. Unit-test it with 6 cases (including text with two emails).
 
-3. Write `quality_report.json` with the results and a timestamp.
+3. Apply `mask_text` to everything written to `traces.jsonl` and `agent_log.jsonl`.
 
-4. Exit with code 1 when a **critical** check fails (key or status), but only warn on the business-rule check.
+4. Rule check in the agent: `customer_orders` may only return data for the customer ID of the signed-in user (pass it in, do not let the model choose it).
 
 ## Check that it works
 
 ```bash
-python3 quality.py; echo "exit=$?"; python3 -m json.tool quality_report.json | head -30
+pytest -q tests/test_pii.py && grep -c '@example.com' traces.jsonl
 ```
 
-**Expected result:** Key, status and date checks pass. `same_day_cities` fails with 171 rows. The exit code is 0 because that check is a warning.
+**Expected result:** Tests pass. The grep count shows only masked forms such as `w***@example.com` (no full addresses).
 
-**Done when:** The report lists all 4 checks with correct pass/fail values.
+**Done when:** No full email address appears in any log file.
 
 [← Back to week 11](../README.md)

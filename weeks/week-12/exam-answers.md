@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: D
 
-**Where should the database password live in a twelve-factor app?** → In environment variables (or a secret manager)
+**Why should copilot tools call the Orders API instead of the database directly?** → Reuse its auth, validation and contract; fewer direct DB credentials
 
-Config, including secrets, comes from the environment.
+One controlled interface is easier to secure and change.
 
 ### Q2 — Answer: C
 
-**What is `.env.example` for?** → A committed template of variable names with fake values
+**Streamlit is best for:** → Demos, pilots and internal tools
 
-It documents the needed settings without leaking secrets.
+It is fast to build but limited for big front ends.
 
-### Q3 — Answer: B
+### Q3 — Answer: D
 
-**What is the main difference between unit and integration tests?** → Integration tests check parts working together with real dependencies
+**What belongs in 'non-goals' in a design doc?** → Bugs
 
-Unit = one piece with fakes; integration = real parts together.
+Non-goals prevent scope creep.
 
 ### Q4 — Answer: B
 
-**Why run the pipeline as a one-off Compose service?** → It runs, finishes, and can be re-run on demand
+**Why show sources and steps in the UI?** → Users can verify answers and trust grows
 
-Batch jobs start, do work and exit.
+Transparency supports adoption.
 
 ### Q5 — Answer: B
 
-**A good runbook is written for:** → An on-call engineer who does not know the system
+**A quality gate should:** → Fail (non-zero exit) when thresholds are missed
 
-Clear steps for someone new, under pressure.
+Automation needs a pass/fail signal.
 
 ### Q6 — Answer: C
 
-**What should a customer demo start with?** → The customer's problem and the result
+**Which is a good pilot success metric?** → Answer accuracy on the golden set and handover rate
 
-Lead with value.
+Metrics should match customer outcomes.
 
 ### Q7 — Answer: B
 
-**Which file lists short commands like `make up` and `make test`?** → Makefile
+**RAG vs fine-tuning for policy answers that change monthly:** → RAG, because you update documents without retraining
 
-Make targets give one command per task.
+RAG keeps knowledge in documents that you can update.
 
 ### Q8 — Answer: B
 
-**What does pydantic-settings do when a required env var is missing?** → Raises a validation error at startup
+**What should happen when the copilot is not sure?** → Hand over to a human with a summary
 
-Fail fast is safer than running with bad config.
+This follows Brightline's escalation policy.
 
 ### Q9 — Answer: C
 
-**Why include the known Same Day policy gap in the runbook?** → So the operations team knows the warning is expected until the customer decides
+**Why include a cost table per provider?** → The customer must choose a provider with known cost
 
-Known issues reduce false alarms and keep decisions visible.
+Cost drives architecture choices.
 
 ### Q10 — Answer: B
 
-**Which is the best evidence of a working delivery?** → A fresh clone starts with one command and tests pass
+**A CISO asks where chat data goes. You answer with:** → The data-flow diagram, provider data terms, retention and masking rules
 
-Reproducibility proves the delivery.
+Security teams need specifics.
 
 ## Practical — how to grade it
 
-All must-have requirements in capstones/capstone-2/README.md must be Pass. Stretch goals are optional. Clean up with `make down` (and `docker compose down -v`).
+All must-haves in the Capstone 3 brief must pass, including: eval gate exit 0, attack cases 5/5, approval before ticket creation, handover works, no full emails in logs.

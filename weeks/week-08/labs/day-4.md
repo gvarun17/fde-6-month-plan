@@ -1,42 +1,35 @@
-# Week 08 · Day 4 (Thursday) — Window functions
+# Week 08 · Day 4 (Thursday) — RAG answers with citations
 
-**Goal:** Rank, compare with the previous row, and compute running totals.
+**Goal:** Generate grounded answers that cite sources.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Top product per category:
-   ```sql
-   WITH pr AS (
-     SELECT p.category, p.product_name,
-            SUM(p.unit_price * oi.quantity * (1 - oi.discount)) AS revenue
-     FROM order_items oi JOIN products p ON p.product_id = oi.product_id
-     GROUP BY p.category, p.product_name
-   )
-   SELECT category, product_name, ROUND(revenue, 2) AS revenue FROM (
-     SELECT *, RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS rk FROM pr
-   ) WHERE rk = 1;
+1. Create `rag.py` with `answer(question, k=3)`: retrieve chunks, then build the prompt:
+   ```text
+   SYSTEM: You are Brightline's support assistant. Use ONLY the context.
+   Cite sources like [returns-policy.md]. If the context does not contain the answer,
+   say "I don't know based on Brightline's policies." Max 3 sentences.
+   USER: <context>
+   [returns-policy.md] ...
+   [shipping-policy.md] ...
+   </context>
+   Question: ...
    ```
 
-2. Month-over-month order growth with LAG:
-   ```sql
-   WITH m AS (SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS n FROM orders GROUP BY month)
-   SELECT month, n, n - LAG(n) OVER (ORDER BY month) AS change FROM m;
-   ```
+2. Return a dict: `answer`, `sources` (list of docs), `chunks_used`.
 
-3. Running total of orders in 2025: `SUM(n) OVER (ORDER BY month)`.
-
-4. Average days between a customer's orders: use `LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id)`.
+3. Ask 5 questions from `data/kb_eval.jsonl`. Check that each answer has a citation.
 
 ## Check that it works
 
 ```bash
-sqlite3 ~/fde/repo/data/shop.db < window.sql   # your first query saved in a file
+python rag.py "Who must approve a 30% discount?"
 ```
 
-**Expected result:** Furniture: `Tables Model A7`, Office Supplies: `Storage Model A31`, Technology: `Phones Model F48` (582323.74). December 2025 shows a change of +21 vs November. The average gap between orders is about 108.6 days.
+**Expected result:** An answer that says a sales manager must approve, with the citation `[discounts-and-pricing.md]`.
 
-**Done when:** All three window queries run and match the expected values.
+**Done when:** All 5 answers contain at least one correct citation.
 
 [← Back to week 08](../README.md)

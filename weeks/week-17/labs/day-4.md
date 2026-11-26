@@ -1,29 +1,29 @@
-# Week 17 · Day 4 (Thursday) — Cache, timeouts and fallback
+# Week 17 · Day 4 (Thursday) — Deploy from GitHub Actions
 
-**Goal:** Make the copilot cheaper and more reliable.
+**Goal:** Ship every merge to main automatically with OIDC and a smoke test.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Add an answer cache: key = hash(normalized question + prompt version + model); value = answer; TTL 24 h (`dict` or SQLite).
+1. Add a `deploy` job after `image`: assume `gha-deploy` with OIDC, push the image to ECR with tag `${{ github.sha }}`, run `terraform apply -auto-approve -var image_tag=${{ github.sha }}` in `infra/`.
 
-2. Cache embeddings of chunks so that re-indexing unchanged files does not call the model.
+2. Store Terraform state in an S3 backend with locking (create the state bucket once by hand or with a small bootstrap config).
 
-3. Add a timeout to LLM calls (`OpenAI(..., timeout=20)`) and 1 retry.
+3. Add a smoke-test step: `curl -f $API/health` and one chat request that must contain a citation.
 
-4. Add a fallback: if the main model fails or times out, try a smaller model; if both fail, return "Sorry, I can't answer right now. A support agent will help you." and set `handover: true`.
+4. Add a manual `workflow_dispatch` job `rollback` that applies a given previous tag.
 
-5. Stop Ollama (`ollama stop` / quit the app) during a request to test the fallback message.
+5. Make a small change, merge, and watch it deploy.
 
 ## Check that it works
 
 ```bash
-python agent.py "Is support open on Sunday?"; python agent.py "Is support open on Sunday?"; python trace_report.py | tail -2
+gh run list --workflow ci --limit 1
 ```
 
-**Expected result:** The second call is a cache hit (a few ms, 0 tokens). With Ollama stopped, the safe fallback message appears instead of a traceback.
+**Expected result:** `completed success` with deploy and smoke-test steps green.
 
-**Done when:** Cache hits are visible in traces and failures give a safe message.
+**Done when:** A merge to main deploys automatically and a rollback job exists.
 
 [← Back to week 17](../README.md)

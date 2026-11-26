@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: C
 
-**What is indirect prompt injection?** → Malicious instructions hidden in content the system reads, such as a document
+**Why Lambda + API Gateway for a low-traffic pilot?** → Near-zero cost when idle and no servers to manage
 
-The attacker never talks to the model directly.
+Pay per request fits pilots.
 
 ### Q2 — Answer: B
 
-**Which defense does NOT depend on the model obeying?** → A read-only database connection
+**What does Mangum do?** → Adapts API Gateway/Lambda events to an ASGI app like FastAPI
 
-Code-level limits work even when the model is fooled.
+It is the bridge between Lambda and ASGI.
 
 ### Q3 — Answer: C
 
-**What should a trace span record?** → Step name, timing, tokens, ok/error and masked inputs/outputs
+**Why precompute embeddings for a small corpus?** → Fast cold start, no extra service, very low cost
 
-Spans explain latency, cost and failures.
+Small index fits in memory.
 
 ### Q4 — Answer: D
 
-**Brightline log rule for emails:** → Mask them, e.g. j***@example.com
+**The cloud index uses Titan embeddings. Query embeddings must use:** → The same embedding model
 
-See data-retention.md.
+Different models give incomparable vectors.
 
-### Q5 — Answer: D
+### Q5 — Answer: B
 
-**Why cache answers by question + prompt version + model?** → So a prompt or model change does not return old answers
+**What is the safest way for CI to deploy to AWS?** → OIDC role scoped to repo/branch
 
-Keys must change when behavior changes.
+Short-lived scoped credentials.
 
 ### Q6 — Answer: B
 
-**What is a fallback?** → An alternative path when the main model fails (smaller model or safe message)
+**A smoke test after deploy fails. What next?** → Roll back to the previous image tag, then investigate
 
-Graceful degradation keeps users informed.
+Restore service first.
 
 ### Q7 — Answer: D
 
-**Why stream responses?** → Users see the answer start quickly
+**Which resources are often forgotten in teardown?** → ECR images, S3 object versions, log groups
 
-Time-to-first-token matters for user experience.
+Check them by hand or with tags.
 
 ### Q8 — Answer: B
 
-**Rate limit exceeded. Correct response?** → 429 with Retry-After
+**Why tag every resource with project=...?** → Cost allocation and finding leftovers
 
-429 Too Many Requests.
+Tags power cost reports and cleanup.
 
 ### Q9 — Answer: B
 
-**Cost of one call =** → Input tokens × input price + output tokens × output price
+**Most of the copilot's running cost usually comes from:** → Model tokens
 
-Most providers price input and output separately.
+Tokens dominate LLM app costs.
 
 ### Q10 — Answer: A
 
-**Should the model choose which customer's orders to read?** → No, pass the signed-in customer's ID from your code
+**Where should Terraform state live in a team?** → A remote backend (e.g. S3) with locking
 
-Authorization belongs in code, not in the model.
+Shared, locked state avoids conflicts and leaks.
 
 ## Practical — how to grade it
 
-Pass when each checklist item links to code or test output, the cost estimate shows the arithmetic, and risks are listed (e.g. small local model accuracy, judge reliability, policy gaps).
+Pass when the README alone is enough, smoke and retrieval gates pass in AWS, and the tagging API shows no resources after destroy.

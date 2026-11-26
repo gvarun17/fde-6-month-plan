@@ -1,27 +1,27 @@
-# Week 12 · Day 2 (Tuesday) — One stack: pipeline, database, API
+# Week 12 · Day 2 (Tuesday) — Streamlit chat UI
 
-**Goal:** Run all parts with Compose and make the pipeline a one-off service.
+**Goal:** Build a demo UI that shows sources and steps.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. In `compose.yaml` define `db`, `pipeline` (runs `python -m pipeline run --full`, `restart: "no"`) and `api`.
+1. `pip install streamlit`. Create `ui/app.py` with `st.chat_input`, a chat history in `st.session_state`, and calls to your API.
 
-2. Use `env_file: .env` for the api and pipeline services.
+2. Show sources under each answer and the tool steps in `st.expander("How I answered")`.
 
-3. Add endpoints: `GET /quality/latest` (returns the last quality report) and `GET /customers/{id}/health`.
+3. Show the approval flow: a pending action shows two buttons (Approve / Cancel).
 
-4. `make up` then `make load`. Call all endpoints.
+4. Add thumbs up/down that write feedback to `feedback.jsonl`.
 
 ## Check that it works
 
 ```bash
-make up && make load && curl -s -H "X-API-Key: $(grep API_KEY .env | cut -d= -f2)" localhost:8000/quality/latest | head -c 300
+streamlit run ui/app.py
 ```
 
-**Expected result:** A JSON quality report with the same-day warning (171 rows).
+**Expected result:** A browser page with the chat. A question shows the answer, sources and steps; approvals use buttons.
 
-**Done when:** The stack starts with `make up`, loads with `make load`, and all endpoints answer.
+**Done when:** A non-technical person can use the UI without help.
 
 [← Back to week 12](../README.md)

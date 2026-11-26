@@ -1,27 +1,27 @@
-# Week 09 · Day 5 (Friday) — Test the API
+# Week 09 · Day 5 (Friday) — Run experiments and write a quality report
 
-**Goal:** Cover the happy and error paths with pytest and TestClient.
+**Goal:** Improve the system with evidence.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Create `tests/test_api.py` with tests for: health, 401 without key, order 42 (customer 496, total 85.2), 404, 422 for a bad ticket, and 13 orders for customer 572.
+1. Run 3 experiments, one change each: (a) chunk size 30 vs 60 vs 120 words, (b) k = 2 vs 4, (c) prompt with vs without few-shot refusal example.
 
-2. Run `DB_PATH=~/fde/repo/data/shop.db pytest -q`.
+2. For each, record retrieval metrics, answer accuracy, average latency and tokens.
 
-3. Add the project to Git with a README (how to run, endpoints, example curl).
+3. Pick the best configuration. Commit it with the results.
 
-4. Push to GitHub as `orders-api`.
+4. Write `docs/rag-quality-report.md` for the Brightline support lead: target, method, results table, chosen setup, known gaps, next steps.
 
 ## Check that it works
 
 ```bash
-pytest -q
+cat docs/rag-quality-report.md | head -40
 ```
 
-**Expected result:** `6 passed`.
+**Expected result:** A report with a results table of at least 4 configurations and a clear recommendation.
 
-**Done when:** Six tests pass and the repo is on GitHub.
+**Done when:** The report explains the choice with numbers and lists known gaps.
 
 [← Back to week 09](../README.md)

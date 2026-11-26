@@ -1,29 +1,37 @@
-# Week 13 · Day 3 (Wednesday) — Prompt engineering for a support answer
+# Week 13 · Day 3 (Wednesday) — S3: a secure bucket for the knowledge base
 
-**Goal:** Improve a prompt step by step and compare results.
+**Goal:** Store the Brightline KB in S3 with safe settings.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. Storing a few KB in S3 costs far less than one cent.
 
 ## Steps
 
-1. Write `prompts.py` with prompt v1: user message only: "Can I return a chair after 20 days?" Run it 3 times.
+1. Create a bucket (name must be globally unique):
+   ```bash
+   BUCKET=brightline-kb-$(date +%s)
+   aws s3api create-bucket --bucket $BUCKET --region us-east-1
+   aws s3api put-bucket-versioning --bucket $BUCKET --versioning-configuration Status=Enabled
+   aws s3api get-public-access-block --bucket $BUCKET
+   ```
 
-2. v2: add a system message: role, "answer only from the policy", and paste `data/kb/returns-policy.md` inside `<policy>` tags.
+2. Upload the KB: `aws s3 sync ~/fde/repo/data/kb s3://$BUCKET/kb/`.
 
-3. v3: add output rules: max 2 sentences, quote the rule, say "I don't know" if the policy does not answer.
+3. List: `aws s3 ls s3://$BUCKET/kb/`. Overwrite one file, then list versions: `aws s3api list-object-versions --bucket $BUCKET --prefix kb/warranty.md`.
 
-4. v4: add 2 few-shot examples (question → ideal answer).
-
-5. Save a table in `prompt_log.md`: version, answer, correct (yes/no). v3 and v4 must say the chair window is 14 days, so 20 days is too late.
+4. Save the bucket name in your notes. You use it in weeks 14–17.
 
 ## Check that it works
 
 ```bash
-python prompts.py v4
+aws s3 ls s3://$BUCKET/kb/ | wc -l
 ```
 
-**Expected result:** An answer that says furniture can be returned within 14 days, so a return after 20 days is not accepted.
+**Expected result:** `9` (8 policy files + README.md). Block Public Access shows all four settings `true`.
 
-**Done when:** `prompt_log.md` shows the improvement from v1 to v4.
+## Clean-up
+
+- Keep the bucket for later weeks. At the end of week 17: `aws s3 rm s3://$BUCKET --recursive` (also delete old versions in the console) and `aws s3api delete-bucket --bucket $BUCKET`.
+
+**Done when:** The bucket is private, versioned and holds the KB.
 
 [← Back to week 13](../README.md)

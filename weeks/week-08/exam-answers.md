@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: B
 
-**Which join keeps all customers, even those without orders?** → customers LEFT JOIN orders
+**What is an embedding?** → A vector of numbers that represents meaning
 
-LEFT JOIN keeps every row of the left table.
+Similar meanings give nearby vectors.
 
 ### Q2 — Answer: D
 
-**How do you find customers with no orders?** → LEFT JOIN orders ... WHERE o.order_id IS NULL
+**Cosine similarity of 1 means:** → Same direction (very similar)
 
-The anti-join pattern finds unmatched rows.
+1 = same direction, 0 = orthogonal.
 
 ### Q3 — Answer: B
 
-**What is a CTE?** → A named sub-query defined with WITH
+**Why keep metadata with chunks?** → To cite sources and filter results
 
-CTEs make multi-step queries readable.
+Metadata (doc, section) enables citations and filters.
 
 ### Q4 — Answer: B
 
-**`RANK()` vs `ROW_NUMBER()` when two rows tie:** → RANK gives the same rank to ties; ROW_NUMBER gives different numbers
+**Chunks that are too large cause:** → Less exact retrieval and higher prompt cost
 
-RANK: 1, 1, 3. ROW_NUMBER: 1, 2, 3.
+Big chunks mix many topics.
 
 ### Q5 — Answer: A
 
-**What does `LAG(n) OVER (ORDER BY month)` return?** → The previous month's n
+**Can you embed documents with model A and queries with model B?** → No, use the same embedding model for both
 
-LAG reads the previous row in the window order.
+Vectors from different models are not comparable.
 
 ### Q6 — Answer: B
 
-**What is a cost of an index?** → Extra disk space and slightly slower writes
+**The right chunk is not in the top-k. This is a:** → Retrieval failure
 
-Indexes speed reads but must be updated on every write.
+The model never saw the needed text.
 
 ### Q7 — Answer: A
 
-**`EXPLAIN QUERY PLAN` shows `SCAN orders`. What does this mean?** → SQLite reads the whole table
+**What must the RAG system prompt include?** → Use only the context, cite sources, say I don't know when unsure
 
-SCAN is a full table scan; SEARCH uses an index.
+These rules reduce hallucinations.
 
 ### Q8 — Answer: C
 
-**After `BEGIN; UPDATE ...; ROLLBACK;` the data is:** → Unchanged
+**What is pgvector?** → A PostgreSQL extension for vector search
 
-ROLLBACK undoes all changes in the transaction.
+It adds vector types and similarity search to PostgreSQL.
 
-### Q9 — Answer: C
+### Q9 — Answer: D
 
-**Joining orders to order_items and then `COUNT(*)` counts:** → Order lines
+**Why refuse in code when the best match is weak?** → To save tokens and avoid guessing
 
-The join creates one row per item. Use COUNT(DISTINCT o.order_id) for orders.
+No relevant context means no grounded answer.
 
 ### Q10 — Answer: A
 
-**Which pattern computes a running total?** → SUM(x) OVER (ORDER BY month)
+**What does `upsert` in Chroma do on a re-run?** → Inserts new IDs and updates existing IDs
 
-A window SUM with ORDER BY accumulates row by row.
+Stable IDs make indexing idempotent.
 
 ## Practical — how to grade it
 
-Expected: 171 violations out of 248 Same Day orders (69%). Top 3: Boston 24, Austin 21, San Francisco 20. A good finding says either the policy document is out of date or the checkout allows a mode it should not, and asks the customer which one is true. This is typical FDE work: data vs. written rules.
+Grade with the `answer_contains` values in data/kb_eval.jsonl (case-insensitive). Example: Sunday → 'closed' with [support-hours-and-escalation.md].

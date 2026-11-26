@@ -1,27 +1,29 @@
-# Week 16 · Day 4 (Thursday) — Human approval for actions
+# Week 16 · Day 4 (Thursday) — Load test with Locust
 
-**Goal:** Add a tool that changes data, behind an approval step.
+**Goal:** Measure throughput and latency against an SLO.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Add `create_ticket(order_id, priority, summary)`. Do **not** run it directly. When the model calls it, the agent returns a `pending_action` to the user: "Create P2 ticket for order 42: 'Damaged on arrival'? (y/n)".
+1. `pip install locust`. Create `locustfile.py` with a user that calls `GET /health` (weight 1) and `GET /orders/{random id}` (weight 5) on your local Orders API.
 
-2. Only on `y` call your Orders API `POST /tickets` (week 9) with the API key. Log the approver and time.
+2. Run `locust -f locustfile.py --headless -u 50 -r 10 -t 1m --host http://localhost:8000 --csv load`.
 
-3. Add handover rules from `support-hours-and-escalation.md`: if the user asks for a human, or the topic is legal, stop and return `handover: true` with a summary for the human agent.
+3. Read `load_stats.csv`: requests/s, p50, p95, failures.
 
-4. Test both paths.
+4. Define an SLO, for example "p95 < 200 ms at 50 users, 0% errors". Pass or fail?
+
+5. Find one bottleneck (for example a missing index or a new DB connection per request) and fix it. Run again and compare.
 
 ## Check that it works
 
 ```bash
-printf 'y\n' | python agent.py "Please open a ticket: order 42 arrived broken"
+locust -f locustfile.py --headless -u 50 -r 10 -t 1m --host http://localhost:8000 --csv load && tail -1 load_stats.csv
 ```
 
-**Expected result:** A confirmation question, then `201` from the API and the ticket ID. "I want to talk to a person" returns `handover: true`.
+**Expected result:** An `Aggregated` row with request count, failure count and percentile columns.
 
-**Done when:** No data-changing tool runs without approval, and handover works.
+**Done when:** You have before/after numbers and an SLO verdict. (Only load-test your own services.)
 
 [← Back to week 16](../README.md)

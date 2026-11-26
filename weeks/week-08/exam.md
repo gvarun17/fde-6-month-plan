@@ -1,4 +1,4 @@
-# Week 08 exam — SQL II: joins, CTEs, window functions and indexes
+# Week 08 exam — Embeddings, vector search and RAG
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 8`
 
 ## Multiple-choice questions
 
-### Q1. Which join keeps all customers, even those without orders?
+### Q1. What is an embedding?
 
-- A) orders LEFT JOIN customers
-- B) customers LEFT JOIN orders
-- C) CROSS JOIN
-- D) INNER JOIN
+- A) A database index
+- B) A vector of numbers that represents meaning
+- C) A prompt template
+- D) A compressed file
 
-### Q2. How do you find customers with no orders?
+### Q2. Cosine similarity of 1 means:
 
-- A) INNER JOIN ... WHERE order_id IS NULL
-- B) HAVING COUNT(*) = 0 after INNER JOIN
-- C) GROUP BY customer_id
-- D) LEFT JOIN orders ... WHERE o.order_id IS NULL
+- A) Opposite meaning
+- B) An error
+- C) Unrelated
+- D) Same direction (very similar)
 
-### Q3. What is a CTE?
+### Q3. Why keep metadata with chunks?
 
-- A) A transaction
-- B) A named sub-query defined with WITH
-- C) A constraint
-- D) A type of index
+- A) It is required by Python
+- B) To cite sources and filter results
+- C) To speed up the LLM
+- D) To make vectors smaller
 
-### Q4. `RANK()` vs `ROW_NUMBER()` when two rows tie:
+### Q4. Chunks that are too large cause:
 
-- A) Both give different numbers
-- B) RANK gives the same rank to ties; ROW_NUMBER gives different numbers
-- C) ROW_NUMBER gives ties the same number
-- D) Neither works with ties
+- A) Better precision always
+- B) Less exact retrieval and higher prompt cost
+- C) No effect
+- D) Smaller vectors
 
-### Q5. What does `LAG(n) OVER (ORDER BY month)` return?
+### Q5. Can you embed documents with model A and queries with model B?
 
-- A) The previous month's n
-- B) The total of n
-- C) The next month's n
-- D) The max of n
+- A) No, use the same embedding model for both
+- B) Only on Sundays
+- C) Yes, always
+- D) Only with Chroma
 
-### Q6. What is a cost of an index?
+### Q6. The right chunk is not in the top-k. This is a:
 
-- A) It deletes data
-- B) Extra disk space and slightly slower writes
-- C) Slower reads
-- D) It breaks joins
+- A) Network failure
+- B) Retrieval failure
+- C) Generation failure
+- D) Token failure
 
-### Q7. `EXPLAIN QUERY PLAN` shows `SCAN orders`. What does this mean?
+### Q7. What must the RAG system prompt include?
 
-- A) SQLite reads the whole table
-- B) An index is used
-- C) The table is empty
-- D) The query failed
+- A) Use only the context, cite sources, say I don't know when unsure
+- B) Only the question
+- C) The API key
+- D) A joke
 
-### Q8. After `BEGIN; UPDATE ...; ROLLBACK;` the data is:
+### Q8. What is pgvector?
 
-- A) Changed
-- B) Locked forever
-- C) Unchanged
-- D) Deleted
+- A) A Python plotting library
+- B) An LLM
+- C) A PostgreSQL extension for vector search
+- D) A Docker image only
 
-### Q9. Joining orders to order_items and then `COUNT(*)` counts:
+### Q9. Why refuse in code when the best match is weak?
 
-- A) Customers
-- B) Products
-- C) Order lines
-- D) Orders
+- A) It is required by Chroma
+- B) To improve embeddings
+- C) To make answers longer
+- D) To save tokens and avoid guessing
 
-### Q10. Which pattern computes a running total?
+### Q10. What does `upsert` in Chroma do on a re-run?
 
-- A) SUM(x) OVER (ORDER BY month)
-- B) COUNT(*) OVER ()
-- C) SUM(x) GROUP BY month
-- D) MAX(x)
+- A) Inserts new IDs and updates existing IDs
+- B) Deletes the collection
+- C) Duplicates chunks
+- D) Fails
 
 ## Hands-on practical
 
-### Policy audit: Same Day deliveries
+### RAG CLI with sources
 
-Brightline's shipping policy says Same Day is only available in New York, Chicago, Dallas, Los Angeles and Seattle. Write one SQL query that counts Same Day orders outside these cities, and a second query that lists the top 3 cities with violations. Write a 3-sentence finding for the customer.
+Build `ask.py` that answers a question from the Brightline KB with citations, prints the sources with distances, and refuses out-of-scope questions. Test with 10 questions (8 from `kb_eval.jsonl`, 2 out of scope).
 
 **Steps:**
 
-1. Join orders to customers.
-2. Filter `ship_mode = 'Same Day'` and `city NOT IN (...)`.
-3. Group by city for the second query.
-4. Write the finding: the number, the impact, and a suggested next step.
+1. Reuse your index.
+2. Print answer, then a 'Sources' list.
+3. Log every run.
+4. Write results in `rag_results.md`.
 
 **Check:**
 
 ```bash
-sqlite3 ~/fde/repo/data/shop.db < same_day_audit.sql
+python ask.py "Is support open on Sunday?"
 ```
 
-**Pass when:** 171 of 248 Same Day orders are outside the allowed cities. Top cities: Boston (24), Austin (21), San Francisco (20).
+**Pass when:** At least 7 of 8 in-scope answers are correct with a correct citation, and both out-of-scope questions are refused.

@@ -6,64 +6,64 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: C
 
-**Which clause filters rows before grouping?** → WHERE
+**What is a hallucination?** → Fluent output that is false or not supported
 
-WHERE runs before GROUP BY. HAVING filters groups after aggregation.
+Models predict likely text, not verified facts.
 
-### Q2 — Answer: A
+### Q2 — Answer: D
 
-**What does a primary key guarantee?** → Each row has a unique, non-null identifier
+**About how many English words is 1,000 tokens?** → About 750
 
-A primary key identifies each row uniquely.
+A common rule: 1 token ≈ 0.75 words.
 
-### Q3 — Answer: C
+### Q3 — Answer: D
 
-**`SELECT COUNT(*) FROM orders WHERE status = 'Cancelled';` returns:** → The number of cancelled orders
+**Which temperature is best for data extraction?** → 0–0.3
 
-COUNT(*) counts the rows that pass the WHERE filter.
+Low temperature gives more stable output.
 
-### Q4 — Answer: D
+### Q4 — Answer: B
 
-**Which query is safe from SQL injection in Python sqlite3?** → con.execute("... WHERE id = ?", (x,))
+**Where do you put the assistant's role and rules?** → The system message
 
-Parameters keep data separate from the SQL code.
+System messages set behavior.
 
 ### Q5 — Answer: B
 
-**What does `LIKE 'Ph%'` match?** → Text that starts with Ph
+**Why validate LLM JSON with Pydantic?** → Models can return invalid or wrong-shaped JSON
 
-`%` matches any number of characters.
+Validation catches bad output before it reaches your systems.
 
 ### Q6 — Answer: B
 
-**In which logical order does SQL run these clauses?** → FROM, WHERE, GROUP BY, HAVING, SELECT
+**What is the context window?** → The max tokens of prompt plus output in one request
 
-This is why you cannot use a SELECT alias inside WHERE in most databases.
+Long documents may not fit.
 
 ### Q7 — Answer: B
 
-**How do you get the month from `'2025-12-31'` in SQLite?** → strftime('%Y-%m', order_date)
+**Few-shot prompting means:** → Giving a few examples of input and ideal output in the prompt
 
-SQLite uses strftime. PostgreSQL uses `date_trunc` or `to_char`.
+Examples show the format and style you want.
 
 ### Q8 — Answer: B
 
-**What does HAVING COUNT(*) >= 10 do?** → Keeps groups with 10 or more rows
+**Before sending customer data to a hosted model, you must:** → Check the provider's data-use terms and the customer's rules
 
-HAVING filters aggregated groups.
+Data handling is part of the FDE's job.
 
-### Q9 — Answer: C
+### Q9 — Answer: A
 
-**A foreign key `orders.customer_id` means:** → Each order points to a customer
+**Why does the course use an OpenAI-compatible client for Ollama and Gemini?** → One code path can call several providers
 
-Many orders can point to one customer.
+Changing provider becomes a config change.
 
 ### Q10 — Answer: B
 
-**What does `ORDER BY revenue DESC LIMIT 1` return?** → The highest revenue row
+**A cheap model passes your tests; an expensive one is slightly better. Best default?** → The smallest model that passes the tests, then revisit
 
-DESC sorts high to low, LIMIT 1 takes the first.
+Choose with evidence; cost and latency matter.
 
 ## Practical — how to grade it
 
-Expected: Shipped = 311; Standard = 3058; products > $500 = 13; Corporate customers = 311; December 2025 orders = 334. One point per correct query, 5 points total; pass at 4.
+Pass when tickets.jsonl has 10 lines (invalid ones marked), both P1 emails are P1, and the summary shows token totals. Small models may misclassify intent; priority for P1 must be right.

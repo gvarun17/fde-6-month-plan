@@ -1,53 +1,27 @@
-# Week 11 · Day 5 (Friday) — Signed webhook and a scheduled job
+# Week 11 · Day 5 (Friday) — Streaming chat API with rate limit
 
-**Goal:** Receive order-status events safely and schedule the pipeline.
+**Goal:** Serve the copilot through FastAPI with streaming.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. In your orders API, add:
-   ```python
-   import hmac, hashlib, os
-   from fastapi import Request
+1. Create `api.py` with `POST /chat` (body: `{"question": str}`), API-key auth from week 5, and `GET /health`.
 
-   WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "whsec_dev").encode()
+2. Stream tokens: use the OpenAI client with `stream=True` and return `StreamingResponse(gen(), media_type="text/event-stream")` where `gen()` yields `f"data: {token}\n\n"`.
 
-   @app.post("/webhooks/order-status", status_code=202)
-   async def order_status(request: Request):
-       body = await request.body()
-       sig = request.headers.get("X-Signature", "")
-       expected = hmac.new(WEBHOOK_SECRET, body, hashlib.sha256).hexdigest()
-       if not hmac.compare_digest(sig, expected):
-           raise HTTPException(status_code=401, detail="bad signature")
-       event = await request.json()
-       EVENTS.append(event)          # later: queue + upsert
-       return {"accepted": True}
-   ```
+3. Add a simple in-memory rate limiter: 10 requests per minute per API key; return 429 with `Retry-After`.
 
-2. Send a signed event:
-   ```bash
-   BODY='{"order_id":42,"status":"Cancelled"}'
-   SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac whsec_dev | awk '{print $2}')
-   curl -s -X POST localhost:8000/webhooks/order-status -H "X-Signature: $SIG" -d "$BODY"
-   ```
-
-3. Send the same body with a wrong signature. You get 401.
-
-4. Schedule the loader every night: `crontab -e` and add `0 2 * * * cd ~/fde/projects/pipeline && .venv/bin/python load_orders.py >> load.log 2>&1`. Check with `crontab -l`.
+4. Test with `curl -N`.
 
 ## Check that it works
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8000/webhooks/order-status -H 'X-Signature: wrong' -d '{}'
+curl -N -s -X POST localhost:8000/chat -H 'X-API-Key: s3cret' -H 'Content-Type: application/json' -d '{"question":"How long is the phone warranty?"}' | head -5
 ```
 
-**Expected result:** `401` for a bad signature, and `202` with `{"accepted":true}` for the correctly signed request.
+**Expected result:** Several `data: ...` lines arrive one after another, and the answer says 2 years. The 11th request in a minute returns 429.
 
-## Clean-up
-
-- Remove the cron line after the test if you do not want it: `crontab -e`.
-
-**Done when:** Signed events are accepted, unsigned events are rejected, and the cron entry exists.
+**Done when:** Streaming works and the rate limit returns 429.
 
 [← Back to week 11](../README.md)

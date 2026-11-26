@@ -1,4 +1,4 @@
-# Week 09 exam — Build APIs with FastAPI
+# Week 09 exam — RAG quality and evaluation
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 9`
 
 ## Multiple-choice questions
 
-### Q1. What creates the `/docs` page in FastAPI?
+### Q1. What is hit rate@3?
 
-- A) You write HTML by hand
-- B) FastAPI generates it from the OpenAPI schema
-- C) Uvicorn
-- D) pytest
+- A) The share of questions where the right doc is in the top 3 results
+- B) The speed of 3 queries
+- C) 3 hits per second
+- D) The top-3 MRR
 
-### Q2. In `/orders/{order_id}`, `order_id` is a:
+### Q2. If the right result is always at rank 2, MRR is:
 
-- A) Query parameter
-- B) Path parameter
-- C) Body field
-- D) Header
+- A) 1.0
+- B) 0.5
+- C) 0.25
+- D) 2.0
 
-### Q3. A client sends `priority: "P9"` but the model allows `^P[123]$`. FastAPI returns:
+### Q3. Why keep the golden set fixed while you tune?
 
-- A) 404
-- B) 500
-- C) 422
-- D) 200
+- A) So results are comparable between experiments
+- B) Judges need it
+- C) It is faster
+- D) To save disk
 
-### Q4. What is a FastAPI dependency?
+### Q4. BM25 is strongest at:
 
-- A) A pip package
-- B) A function FastAPI runs before the endpoint, for shared logic
-- C) A test
-- D) A database table
+- A) Paraphrases
+- B) Exact words, IDs and numbers
+- C) Translations
+- D) Images
 
-### Q5. Which status code fits a successful POST that creates a ticket?
+### Q5. What does RRF do?
 
-- A) 200
-- B) 302
-- C) 201
-- D) 204
+- A) Re-trains embeddings
+- B) Rewrites queries
+- C) Merges ranked lists by summing 1/(k + rank)
+- D) Reduces tokens
 
-### Q6. Why use `response_model`?
+### Q6. Retrieval metrics are low. What should you fix first?
 
-- A) To log requests
-- B) To add auth
-- C) To speed up SQL
-- D) To filter and document the output
+- A) The UI
+- B) Temperature
+- C) Chunking, search type or k
+- D) The answer prompt
 
-### Q7. Where should the API key value come from?
+### Q7. A weakness of LLM-as-judge is:
 
-- A) An environment variable or secret manager
-- B) The README
-- C) Hard-coded in main.py
-- D) A query string in shared links
+- A) It can be biased or wrong, so you check samples by hand
+- B) It is always free
+- C) It is perfectly accurate
+- D) It needs no prompt
 
-### Q8. `TestClient` lets you:
+### Q8. Good experiment practice:
 
-- A) Generate docs
-- B) Run SQL
-- C) Call the app in memory in tests without a running server
-- D) Deploy to the cloud
+- A) Only test 1 question
+- B) Skip latency
+- C) Change one thing, run the full eval, record results
+- D) Change many things at once
 
-### Q9. `limit: int = Query(20, ge=1, le=100)` means:
+### Q9. Faithfulness measures:
 
-- A) limit must be between 1 and 100, default 20
-- B) limit is ignored
-- C) limit is a path parameter
-- D) limit is required
+- A) Speed
+- B) Token count
+- C) Politeness
+- D) Whether the answer is supported by the given context
 
-### Q10. An order does not exist. The best response is:
+### Q10. Which belongs in a quality report for a customer?
 
-- A) 404 Not Found
-- B) 200 with an empty body
-- C) 500 Internal Server Error
-- D) 401
+- A) Target, method, results table, chosen setup, known gaps
+- B) Only screenshots
+- C) The API key
+- D) Raw logs only
 
 ## Hands-on practical
 
-### Account health endpoint
+### Quality gate in CI style
 
-Add `GET /customers/{customer_id}/health` that returns: order count, revenue excluding Cancelled, return count and a health score (reuse your Capstone 1 rules). Protect it with the API key and add 2 tests.
+Write `make eval` (or `python -m evals`) that runs the retrieval and rule-based answer evaluation and **fails** (exit code 1) if hit rate@3 < 0.9 or answer rule accuracy < 0.8 on `kb_eval.jsonl`.
 
 **Steps:**
 
-1. Write the SQL with CTEs.
-2. Create a `HealthOut` Pydantic model.
-3. Return 404 for unknown customers.
-4. Add tests for 572 and for 999999.
+1. Reuse your harness.
+2. Print a one-line summary.
+3. Exit with 1 when below the thresholds.
+4. Show a failing run by breaking the prompt on purpose, then fix it.
 
 **Check:**
 
 ```bash
-pytest -q && curl -s -H 'X-API-Key: s3cret' localhost:8000/customers/572/health
+python -m evals; echo "exit=$?"
 ```
 
-**Pass when:** Customer 572 shows 13 orders and revenue 38510.89; unknown customers return 404; all tests pass.
+**Pass when:** A good configuration exits 0; a broken prompt exits 1.

@@ -1,33 +1,29 @@
-# Week 11 · Day 4 (Thursday) — Idempotent incremental load
+# Week 11 · Day 4 (Thursday) — Cache, timeouts and fallback
 
-**Goal:** Load orders into PostgreSQL with upserts and a watermark.
+**Goal:** Make the copilot cheaper and more reliable.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Start the Postgres from week 10 (`docker compose up -d db`).
+1. Add an answer cache: key = hash(normalized question + prompt version + model); value = answer; TTL 24 h (`dict` or SQLite).
 
-2. Create a table `orders_sync` with `order_id` as primary key and a table `sync_state(name text primary key, watermark date)`.
+2. Cache embeddings of chunks so that re-indexing unchanged files does not call the model.
 
-3. Write `load_orders.py`: read the watermark (default `1900-01-01`), select orders with `order_date > watermark` from the CSV, upsert them:
-   ```sql
-   INSERT INTO orders_sync (order_id, order_date, customer_id, ship_mode, status)
-   VALUES (%s, %s, %s, %s, %s)
-   ON CONFLICT (order_id) DO UPDATE SET status = EXCLUDED.status, ship_mode = EXCLUDED.ship_mode;
-   ```
-   Then save the new watermark = max order_date.
+3. Add a timeout to LLM calls (`OpenAI(..., timeout=20)`) and 1 retry.
 
-4. Run it twice. The second run loads 0 rows. Change one status in the CSV copy and run again with `--full`: the row is updated, not duplicated.
+4. Add a fallback: if the main model fails or times out, try a smaller model; if both fail, return "Sorry, I can't answer right now. A support agent will help you." and set `handover: true`.
+
+5. Stop Ollama (`ollama stop` / quit the app) during a request to test the fallback message.
 
 ## Check that it works
 
 ```bash
-docker compose exec db psql -U app -d shop -tAc "SELECT COUNT(*), COUNT(DISTINCT order_id) FROM orders_sync;"
+python agent.py "Is support open on Sunday?"; python agent.py "Is support open on Sunday?"; python trace_report.py | tail -2
 ```
 
-**Expected result:** `5000|5000` after any number of runs.
+**Expected result:** The second call is a cache hit (a few ms, 0 tokens). With Ollama stopped, the safe fallback message appears instead of a traceback.
 
-**Done when:** Repeated runs never create duplicates, and the second incremental run loads 0 rows.
+**Done when:** Cache hits are visible in traces and failures give a safe message.
 
 [← Back to week 11](../README.md)

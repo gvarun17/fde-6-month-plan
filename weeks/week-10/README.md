@@ -1,100 +1,111 @@
-# Week 10 — Docker and containers
+# Week 10 — Tool use, agents and MCP
 
-**Phase:** Phase 2 — Data and backend integration (weeks 7–12)  
+**Phase:** Phase 2 — LLM and agent engineering (weeks 7–12)  
 **Dates:** Mon 01 Feb 2027 to Sun 07 Feb 2027  
 **Time:** Mon–Fri 4 h/day (about 1.5 h study + 2.5 h lab). Sat 6 h (exam + practical + review). Sun 6 h (catch-up, capstone, rest).
 
 ## Why this week matters
 
-Customers run software on their own servers and clouds. A container packages your app with
-everything it needs, so it runs the same way on your laptop and in the customer's environment. Docker and
-Docker Compose are standard tools in FDE job posts. This week you containerize the Orders API and run it
-with PostgreSQL.
+Customers want AI that *does* things: look up an order, check a policy, open a ticket. This needs tool use:
+the model asks your code to run a function, and your code returns the result. Agents repeat this in a loop.
+The Model Context Protocol (MCP) is a standard way to expose tools to AI apps. This week you build a safe
+support agent over the Brightline data and expose its tools with MCP.
 
 ## Learning objectives
 
 At the end of this week, you can:
 
-- Explain images, containers, layers, registries, ports and volumes.
-- Run, inspect, log into and stop containers.
-- Write a Dockerfile and a `.dockerignore` for a Python API.
-- Run a multi-container app (API + PostgreSQL) with Docker Compose.
-- Load data into PostgreSQL and connect the API to it with an environment variable.
+- Explain tool (function) calling and the agent loop.
+- Define tools with JSON schemas and execute them safely.
+- Build an agent with a step limit, logging and read-only data access.
+- Add human-in-the-loop approval for actions that change data.
+- Build an MCP server that exposes your tools, and test it with the MCP Inspector.
 
 ## Study content
 
-### Images and containers
+### Tool calling
 
-An **image** is a read-only package: a small Linux file system, your code and its dependencies. A **container** is a
-running instance of an image. You can start many containers from one image. Images are built in **layers**;
-Docker caches layers, so put the lines that change least (installing packages) before the lines that change most
-(copying your code). A **registry** (Docker Hub, GitHub Container Registry, Amazon ECR) stores images.
+You describe **tools** to the model: name, description and a JSON schema of the arguments. The model answers with a
+**tool call** (`get_order(order_id=42)`) instead of text. Your code runs the function and sends the result back as a `tool`
+message. The model then answers the user or calls another tool. The model never runs code itself: **your code is in control**.
 
-### Ports, volumes and environment
+### The agent loop
 
-A container has its own network. `-p 8000:8000` maps a port on your computer to a port in the container.
-A container's files disappear when you remove it. A **volume** keeps data outside the container (use it for databases).
-Pass settings with **environment variables** (`-e DATABASE_URL=...`), not by editing the image.
+An **agent** is a loop: send messages + tools → if the model calls tools, run them, add the results, repeat → stop when the
+model gives a final answer or a **step limit** is reached. Add a **max steps** limit (for example 5), timeouts, and logs of
+every step. Simple, well-described tools beat many vague tools. Start with a workflow (fixed steps) when the task is predictable.
 
-### Dockerfile
+### Safe tools
 
-A **Dockerfile** lists the steps to build an image: `FROM python:3.12-slim`, `WORKDIR /app`,
-`COPY requirements.txt .`, `RUN pip install -r requirements.txt`, `COPY app ./app`,
-`CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]`.
-A `.dockerignore` keeps `.venv`, `.git` and data files out of the image. Run as a non-root user in production.
+Treat every tool argument as **untrusted input**: the model can be wrong or manipulated. Validate arguments with Pydantic.
+Give **least privilege**: open the database read-only, allow only SELECT, add LIMIT, and never pass raw secrets.
+Tools that **change** things (create ticket, issue refund) need **confirmation** from a human or a strict policy check.
 
-### Docker Compose
+### Human in the loop
 
-**Compose** describes several services in one `compose.yaml` file: the API, the database, a one-off job.
-`docker compose up -d` starts them all. Services find each other by name (`db:5432`). `depends_on` with a
-**healthcheck** waits until the database is ready. `docker compose logs -f api` shows logs. `docker compose down -v` removes everything, including volumes.
+For risky actions, the agent prepares the action and **asks for approval**: "I will create a P2 ticket for order 42. Confirm?"
+Only after a yes does your code run it. Log who approved. Brightline's policy also says: hand over to a human when the customer
+asks for a person, when the topic is legal, or when the assistant is unsure.
 
-### PostgreSQL basics
+### Model Context Protocol (MCP)
 
-**PostgreSQL** is the most common open-source server database. Connect with `psql` or a connection string:
-`postgresql://user:password@host:5432/dbname`. Load CSV with `\copy table FROM 'file.csv' CSV HEADER`.
-From Python, use **psycopg** (`pip install "psycopg[binary]"`); parameters use `%s` instead of `?`.
+**MCP** is an open protocol that connects AI applications (clients) to tools and data (servers). An MCP server exposes **tools**,
+**resources** (read-only data) and **prompts**. One server can work with many AI apps (Claude Desktop, IDEs, agents). The Python SDK
+has `MCPServer` (called `FastMCP` in SDK version 1): decorate a function with `@mcp.tool()` and it becomes a tool with a schema from the type hints.
 
 ## Diagrams
 
-### From Dockerfile to running container
+### Agent loop with tools
 
 ```mermaid
-flowchart LR
-  A["Dockerfile + code"] -->|docker build| B["Image (layers)"]
-  B -->|docker push| R["Registry"]
-  B -->|docker run -p 8000:8000| C["Container"]
-  R -->|docker pull| B2["Image on customer server"] --> C2["Container"]
+sequenceDiagram
+  participant U as User
+  participant A as Agent code
+  participant M as LLM
+  participant T as Tools (read-only DB, policy search)
+  U->>A: "Where is order 42 and can I still return it?"
+  A->>M: messages + tool schemas
+  M-->>A: tool_call get_order(42)
+  A->>T: get_order(42)
+  T-->>A: {status: Delivered, ship_date: 2025-12-04, ...}
+  A->>M: tool result
+  M-->>A: tool_call search_policy("return window")
+  A->>T: search_policy(...)
+  T-->>A: returns-policy chunks
+  A->>M: tool result
+  M-->>A: final answer with citations
+  A-->>U: answer (steps logged, max 5)
 ```
 
-### Compose: API + PostgreSQL
+### MCP architecture
 
 ```mermaid
 flowchart LR
-  U["You: curl localhost:8000"] --> API["api container<br/>uvicorn :8000"]
-  API -->|"DATABASE_URL=postgresql://app@db:5432/shop"| DB["db container<br/>postgres:16"]
-  DB --- V[("volume pgdata")]
-  L["loader job (one-off)"] -->|"CSV → tables"| DB
+  H1["Claude Desktop / IDE / your agent (MCP client)"] <-->|MCP over stdio or HTTP| S["brightline-mcp server"]
+  S --> T1["tool: get_order"]
+  S --> T2["tool: search_policy"]
+  S --> T3["tool: create_ticket (needs approval)"]
+  S --> R1["resource: policy files"]
+  T1 --> DB[("shop.db read-only")]
 ```
 
 ## Resources (free, official docs first)
 
-- [Docker: Get started](https://docs.docker.com/get-started/)
-- [Docker: Dockerfile reference](https://docs.docker.com/reference/dockerfile/)
-- [Docker Compose: Quickstart](https://docs.docker.com/compose/gettingstarted/)
-- [Docker Desktop with WSL 2](https://docs.docker.com/desktop/features/wsl/)
-- [PostgreSQL official image (Docker Hub)](https://hub.docker.com/_/postgres)
-- [psycopg 3 documentation](https://www.psycopg.org/psycopg3/docs/)
-- [FastAPI in containers](https://fastapi.tiangolo.com/deployment/docker/)
+- [Ollama: Tool calling](https://docs.ollama.com/capabilities/tool-calling)
+- [Anthropic: Tool use overview](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview)
+- [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [Model Context Protocol: Introduction](https://modelcontextprotocol.io/introduction)
+- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
+- [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector)
 
 ## Plan for the week
 
 | Day | Lab | File |
 |---|---|---|
-| Monday | Install Docker and run your first containers | [labs/day-1.md](labs/day-1.md) |
-| Tuesday | PostgreSQL in a container with a volume | [labs/day-2.md](labs/day-2.md) |
-| Wednesday | Dockerfile for the Orders API | [labs/day-3.md](labs/day-3.md) |
-| Thursday | Docker Compose with PostgreSQL | [labs/day-4.md](labs/day-4.md) |
-| Friday | API on PostgreSQL | [labs/day-5.md](labs/day-5.md) |
+| Monday | Your first tool call | [labs/day-1.md](labs/day-1.md) |
+| Tuesday | A small support agent | [labs/day-2.md](labs/day-2.md) |
+| Wednesday | Guarded SQL tool | [labs/day-3.md](labs/day-3.md) |
+| Thursday | Human approval for actions | [labs/day-4.md](labs/day-4.md) |
+| Friday | Expose your tools with MCP | [labs/day-5.md](labs/day-5.md) |
 | Saturday | Weekly exam + practical | [exam.md](exam.md) — run `python3 scripts/take_exam.py 10` |
 | Sunday | Catch-up, notes, capstone work | [../../tracker/progress.md](../../tracker/progress.md) |

@@ -1,99 +1,103 @@
-# Week 14 — Embeddings, vector search and RAG
+# Week 14 — Serverless and AI on AWS (+ AWS AI Practitioner exam)
 
-**Phase:** Phase 3 — LLM and agent engineering (weeks 13–18)  
+**Phase:** Phase 3 — Cloud and production delivery (weeks 13–17)  
 **Dates:** Mon 01 Mar 2027 to Sun 07 Mar 2027  
 **Time:** Mon–Fri 4 h/day (about 1.5 h study + 2.5 h lab). Sat 6 h (exam + practical + review). Sun 6 h (catch-up, capstone, rest).
 
 ## Why this week matters
 
-Customers want AI that answers from *their* documents, not from the internet. Retrieval-augmented
-generation (RAG) does this: find the right passages, give them to the model, and make it cite them.
-RAG is the most common first project in FDE deployments. This week you build a RAG pipeline over the
-Brightline knowledge base.
+Many FDE deployments use managed services so that the customer does not run servers: Lambda for code,
+API Gateway for HTTP, DynamoDB for data, and Amazon Bedrock for models. You also take your first certification this
+week: AWS Certified AI Practitioner (AIF-C01), which proves you understand AI/ML and generative AI concepts on AWS.
 
 ## Learning objectives
 
 At the end of this week, you can:
 
-- Explain embeddings and cosine similarity.
-- Split documents into chunks with metadata.
-- Store and query vectors in Chroma.
-- Build a RAG answer function that cites its sources.
-- Make the model refuse when the documents do not contain the answer.
+- Deploy a Python Lambda function and read its logs.
+- Store and read data in DynamoDB with keys designed for the access pattern.
+- Expose a Lambda through an API Gateway HTTP API.
+- Call a foundation model on Amazon Bedrock with the Converse API (optional, paid).
+- Explain the AIF-C01 domains and pass a practice exam.
 
 ## Study content
 
-### Embeddings
+### Lambda
 
-An **embedding** is a list of numbers (a vector) that represents the meaning of a text. Texts with similar meaning have vectors
-that point in a similar direction. **Cosine similarity** measures this: 1 = same direction, 0 = unrelated. An **embedding model**
-(for example `nomic-embed-text`) creates the vectors. Use the same embedding model for documents and questions.
+**AWS Lambda** runs your function when an event arrives (an HTTP call, a file in S3, a schedule). You pay per request and per
+millisecond of run time; idle costs nothing. A function has a **handler** (`def handler(event, context)`), a **runtime** (Python 3.12+),
+memory, a timeout (max 15 minutes) and an **execution role**. Logs go to **CloudWatch Logs**. A **cold start** is the first slower call.
 
-### Chunking
+### DynamoDB
 
-Documents are too long to embed and send as one piece. **Chunking** splits them into passages (for example 50–300 words).
-Too small: a chunk loses context. Too large: retrieval is less exact and prompts cost more. Split on natural boundaries
-(headings, bullets, paragraphs) and keep **metadata**: source file, title, section. Metadata is how you cite sources.
+**DynamoDB** is a managed NoSQL key-value database. Every item has a **partition key** (and an optional **sort key**). Design the keys
+for your queries: for chat logs, `pk = conversation_id`, `sk = timestamp`. **On-demand** capacity charges per request. Reads by key are
+fast; scans of the whole table are slow and costly.
 
-### Vector databases
+### API Gateway
 
-A **vector database** stores embeddings and finds the nearest ones to a query vector fast. **Chroma** runs locally in Python.
-Others: **pgvector** (PostgreSQL extension), OpenSearch, Pinecone. All support "top-k" search and metadata filters
-(for example `where={"doc": "warranty.md"}`).
+**API Gateway** gives your Lambda a public HTTPS URL. **HTTP APIs** are simpler and cheaper than REST APIs. It can add throttling,
+CORS and authorizers (JWT). A **Lambda function URL** is an even simpler option for one function.
 
-### The RAG pipeline
+### Amazon Bedrock
 
-**Indexing** (once): load → chunk → embed → store. **Answering** (each question): embed the question → retrieve top-k chunks →
-build a prompt with the chunks and rules → generate → return the answer **with citations**. The system prompt must say:
-answer only from the context, cite the source, and say "I don't know" when the context does not answer.
+**Amazon Bedrock** gives access to foundation models from several providers (for example Amazon Nova, Anthropic Claude, Meta Llama)
+through one API. The **Converse API** uses the same message format for all models. Bedrock also offers **Knowledge Bases** (managed RAG),
+**Guardrails** (content filters, PII redaction) and **Agents**. Pricing is per token; check the model's price and the regions where it is available.
 
-### When RAG fails
+### AIF-C01 exam map
 
-RAG fails in two places. **Retrieval failure:** the right chunk is not in the top-k (bad chunking, wrong words, k too small).
-**Generation failure:** the chunk is there but the model ignores it or adds facts. You fix each one differently, so you must
-measure each one separately (next week).
+The AWS Certified AI Practitioner exam has 5 domains: (1) fundamentals of AI and ML, (2) fundamentals of generative AI,
+(3) applications of foundation models (RAG, prompt engineering, fine-tuning, evaluation), (4) guidelines for responsible AI,
+(5) security, compliance and governance for AI solutions. You already practised much of (2), (3) and (5) in Phase 2.
+Study the AWS service names: SageMaker, Bedrock, Comprehend, Textract, Rekognition, Transcribe, Lex, Kendra, Q.
 
 ## Diagrams
 
-### RAG: indexing and answering
-
-```mermaid
-flowchart TB
-  subgraph Indexing["Indexing (once)"]
-    D["kb/*.md"] --> C["chunk + metadata"] --> E1["embed (nomic-embed-text)"] --> V[("Chroma")]
-  end
-  subgraph Answering["Answering (each question)"]
-    Q["question"] --> E2["embed"] --> R["top-k search"] --> V
-    V --> K["k chunks + sources"] --> P["prompt: rules + chunks + question"] --> L["LLM"] --> A["answer + citations"]
-  end
-```
-
-### Cosine similarity idea
+### Serverless feedback API
 
 ```mermaid
 flowchart LR
-  Q["'return a chair'"] -->|0.82| A["returns-policy chunk: furniture 14 days"]
-  Q -->|0.41| B["shipping-policy chunk"]
-  Q -->|0.12| C["account-security chunk"]
+  C["curl / UI"] -->|HTTPS POST /feedback| G["API Gateway (HTTP API)"]
+  G --> L["Lambda: feedback_handler (Python)"]
+  L -->|PutItem| D[("DynamoDB: copilot_feedback<br/>pk=conversation_id, sk=ts")]
+  L --> W["CloudWatch Logs"]
+```
+
+### AIF-C01 domains
+
+```mermaid
+pie title AIF-C01 domain weights (from the exam guide)
+  "Fundamentals of AI and ML" : 20
+  "Fundamentals of generative AI" : 24
+  "Applications of foundation models" : 28
+  "Responsible AI" : 14
+  "Security, compliance, governance" : 14
 ```
 
 ## Resources (free, official docs first)
 
-- [Ollama: Embeddings](https://docs.ollama.com/capabilities/embeddings)
-- [Chroma documentation](https://docs.trychroma.com/)
-- [pgvector (PostgreSQL extension)](https://github.com/pgvector/pgvector)
-- [Anthropic: Contextual retrieval (chunking ideas)](https://www.anthropic.com/news/contextual-retrieval)
-- [Lewis et al. 2020: RAG paper](https://arxiv.org/abs/2005.11401)
-- [Course chunker (reference)](../../solutions/week-15-rag-eval/retrieval.py)
+- [AWS Lambda Developer Guide: Python](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html)
+- [Amazon DynamoDB Developer Guide](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html)
+- [API Gateway HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api.html)
+- [Amazon Bedrock: Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html)
+- [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/)
+- [AIF-C01 exam guide](https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html)
+- [AWS Skill Builder: AIF-C01 exam prep plan (free)](https://skillbuilder.aws/category/exam-prep/ai-practitioner-AIF-C01)
 
 ## Plan for the week
 
 | Day | Lab | File |
 |---|---|---|
-| Monday | Embeddings and cosine similarity by hand | [labs/day-1.md](labs/day-1.md) |
-| Tuesday | Chunk the knowledge base | [labs/day-2.md](labs/day-2.md) |
-| Wednesday | Index in Chroma and search | [labs/day-3.md](labs/day-3.md) |
-| Thursday | RAG answers with citations | [labs/day-4.md](labs/day-4.md) |
-| Friday | Refuse when the answer is not in the documents | [labs/day-5.md](labs/day-5.md) |
+| Monday | Your first Lambda function | [labs/day-1.md](labs/day-1.md) |
+| Tuesday | DynamoDB for copilot feedback | [labs/day-2.md](labs/day-2.md) |
+| Wednesday | API Gateway HTTP API | [labs/day-3.md](labs/day-3.md) |
+| Thursday | Amazon Bedrock with the Converse API (optional) | [labs/day-4.md](labs/day-4.md) |
+| Friday | AIF-C01 practice and exam booking | [labs/day-5.md](labs/day-5.md) |
 | Saturday | Weekly exam + practical | [exam.md](exam.md) — run `python3 scripts/take_exam.py 14` |
 | Sunday | Catch-up, notes, capstone work | [../../tracker/progress.md](../../tracker/progress.md) |
+
+## Notes
+
+- **Certification:** take AIF-C01 on Sunday of this week. Log the result in `tracker/progress.md`.
+- If you fail, the retake wait is short (check the current AWS retake policy). Review your weak domains and rebook within 2 weeks.

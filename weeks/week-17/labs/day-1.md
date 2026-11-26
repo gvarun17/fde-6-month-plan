@@ -1,45 +1,40 @@
-# Week 17 · Day 1 (Monday) — Structured tracing
+# Week 17 · Day 1 (Monday) — Lambda container image with Mangum
 
-**Goal:** Record a trace with spans for every copilot request.
+**Goal:** Run the copilot API as a Lambda container locally, then push it to ECR.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> 💲 **Cost warning:** ECR storage is about $0.10 per GB-month; one image costs a few cents per month. Delete old images.
 
 ## Steps
 
-1. Create `trace.py` with a context manager:
-   ```python
-   import json, time, uuid, contextlib
+1. `pip install mangum`. In `api/main.py` add `from mangum import Mangum` and `handler = Mangum(app)`.
 
-   class Trace:
-       def __init__(self, name):
-           self.id, self.name, self.spans = uuid.uuid4().hex[:12], name, []
-       @contextlib.contextmanager
-       def span(self, name, **attrs):
-           t0 = time.perf_counter(); rec = {"span": name, **attrs}
-           try:
-               yield rec
-               rec["ok"] = True
-           except Exception as e:
-               rec.update(ok=False, error=repr(e)); raise
-           finally:
-               rec["ms"] = round((time.perf_counter() - t0) * 1000, 1); self.spans.append(rec)
-       def save(self, path="traces.jsonl"):
-           with open(path, "a") as f:
-               f.write(json.dumps({"trace": self.id, "name": self.name, "spans": self.spans}) + "\n")
+2. Create `Dockerfile.lambda`:
+   ```dockerfile
+   FROM public.ecr.aws/lambda/python:3.12
+   COPY requirements-lambda.txt .
+   RUN pip install --no-cache-dir -r requirements-lambda.txt
+   COPY copilot ./copilot
+   COPY api ./api
+   CMD ["api.main.handler"]
    ```
+   `requirements-lambda.txt` holds only runtime packages (fastapi, mangum, boto3, numpy, pydantic, pyjwt, openai if you use Gemini).
 
-2. Wrap retrieval, every LLM call (record tokens) and every tool call in spans in your agent.
+3. Build and test locally with the built-in emulator: `docker build -f Dockerfile.lambda -t copilot-lambda .` then `docker run -p 9000:8080 copilot-lambda` and POST an API Gateway v2 test event to `http://localhost:9000/2015-03-31/functions/function/invocations`.
 
-3. Run 5 questions. Write `trace_report.py` that prints p50/p95 latency per span type and total tokens.
+4. Create an ECR repository (Terraform or `aws ecr create-repository --repository-name brightline-copilot`), log in, tag and push.
 
 ## Check that it works
 
 ```bash
-python trace_report.py
+aws ecr describe-images --repository-name brightline-copilot --query 'imageDetails[].imageTags' --output text
 ```
 
-**Expected result:** A table such as `retrieve p50 40ms p95 70ms | llm p50 900ms ...` and total tokens for the 5 requests.
+**Expected result:** Your image tag (for example the commit SHA).
 
-**Done when:** Every request has a trace and you can find the slowest step.
+## Clean-up
+
+- Old images: add an ECR lifecycle policy that keeps the last 3 images.
+
+**Done when:** The image runs in the local Lambda emulator and is in ECR.
 
 [← Back to week 17](../README.md)

@@ -1,40 +1,29 @@
-# Week 07 · Day 3 (Wednesday) — HAVING and CASE
+# Week 07 · Day 3 (Wednesday) — Prompt engineering for a support answer
 
-**Goal:** Filter groups and create categories in SQL.
+**Goal:** Improve a prompt step by step and compare results.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Price bands:
-   ```sql
-   SELECT CASE WHEN unit_price > 500 THEN 'Premium'
-               WHEN unit_price > 100 THEN 'Mid' ELSE 'Budget' END AS band,
-          COUNT(*) AS products
-   FROM products GROUP BY band;
-   ```
+1. Write `prompts.py` with prompt v1: user message only: "Can I return a chair after 20 days?" Run it 3 times.
 
-2. Revenue per sub-category above 1 million (join comes next week, but this one is given):
-   ```sql
-   SELECT p.sub_category, ROUND(SUM(p.unit_price * oi.quantity * (1 - oi.discount)), 2) AS revenue
-   FROM order_items oi JOIN products p ON p.product_id = oi.product_id
-   GROUP BY p.sub_category
-   HAVING revenue > 1000000
-   ORDER BY revenue DESC;
-   ```
+2. v2: add a system message: role, "answer only from the policy", and paste `data/kb/returns-policy.md` inside `<policy>` tags.
 
-3. Customers with 10 or more orders: `SELECT customer_id, COUNT(*) n FROM orders GROUP BY customer_id HAVING n >= 10 ORDER BY n DESC;`
+3. v3: add output rules: max 2 sentences, quote the rule, say "I don't know" if the policy does not answer.
 
-4. Write a CASE that labels orders `fast` (First Class, Same Day) or `normal`, and count each label.
+4. v4: add 2 few-shot examples (question → ideal answer).
+
+5. Save a table in `prompt_log.md`: version, answer, correct (yes/no). v3 and v4 must say the chair window is 14 days, so 20 days is too late.
 
 ## Check that it works
 
 ```bash
-sqlite3 ~/fde/repo/data/shop.db "SELECT CASE WHEN unit_price>500 THEN 'Premium' WHEN unit_price>100 THEN 'Mid' ELSE 'Budget' END b, COUNT(*) FROM products GROUP BY b;"
+python prompts.py v4
 ```
 
-**Expected result:** `Budget|24`, `Mid|23`, `Premium|13`. The sub-category query returns 4 rows: Phones, Tables, Monitors, Bookcases.
+**Expected result:** An answer that says furniture can be returned within 14 days, so a return after 20 days is not accepted.
 
-**Done when:** Both results match and the fast/normal count is 971 fast and 4029 normal.
+**Done when:** `prompt_log.md` shows the improvement from v1 to v4.
 
 [← Back to week 07](../README.md)

@@ -4,66 +4,66 @@ Do not read this file before you take the exam.
 
 ## Answers
 
-### Q1 — Answer: B
+### Q1 — Answer: D
 
-**What is hit rate@3?** → The share of questions where the right doc is in the top 3 results
+**What does `terraform plan` do?** → Shows the changes Terraform would make
 
-It measures retrieval recall at k.
+Review the plan before apply.
 
 ### Q2 — Answer: D
 
-**If the right result is always at rank 2, MRR is:** → 0.5
+**Why should you not commit Terraform state files?** → They can contain secrets and must be shared safely (remote backend)
 
-MRR averages 1/rank: 1/2 = 0.5.
+Use a remote backend with locking for teams.
 
 ### Q3 — Answer: A
 
-**Why keep the golden set fixed while you tune?** → So results are comparable between experiments
+**What is CI?** → Automatic checks (lint, tests, build) on every change
 
-Changing the test set hides the effect of your changes.
+Continuous integration catches problems early.
 
 ### Q4 — Answer: A
 
-**BM25 is strongest at:** → Exact words, IDs and numbers
+**Why use OIDC instead of AWS access keys in GitHub Actions?** → Short-lived credentials, scoped to repo and branch; no stored secret
 
-Keyword search matches exact terms.
+Nothing long-lived to leak.
 
 ### Q5 — Answer: A
 
-**What does RRF do?** → Merges ranked lists by summing 1/(k + rank)
+**In an OIDC trust policy, the `sub` condition limits:** → Which repo/branch can assume the role
 
-Items high in several lists rise to the top.
+It scopes the role to specific workflows.
 
 ### Q6 — Answer: D
 
-**Retrieval metrics are low. What should you fix first?** → Chunking, search type or k
+**Where should an app's API key live in AWS?** → SSM Parameter Store SecureString or Secrets Manager
 
-The model cannot use text it never receives.
+Read it at runtime through the IAM role.
 
 ### Q7 — Answer: B
 
-**A weakness of LLM-as-judge is:** → It can be biased or wrong, so you check samples by hand
+**What does `needs: test` in a workflow job mean?** → Run only after the test job succeeds
 
-Treat the judge as a tool, not as the truth.
+Jobs can depend on other jobs.
 
 ### Q8 — Answer: A
 
-**Good experiment practice:** → Change one thing, run the full eval, record results
+**Why tag images with the commit SHA?** → Every image traces back to exact code
 
-One change at a time shows cause and effect.
+Traceability for deploys and rollbacks.
 
 ### Q9 — Answer: A
 
-**Faithfulness measures:** → Whether the answer is supported by the given context
+**What should run in CI for an LLM app when no model is available in CI?** → Unit tests and deterministic checks such as retrieval metrics
 
-Unfaithful answers add facts not in the sources.
+Run LLM evals in a separate job with a model and budget.
 
 ### Q10 — Answer: C
 
-**Which belongs in a quality report for a customer?** → Target, method, results table, chosen setup, known gaps
+**`terraform destroy` is used to:** → Remove the resources managed by the configuration
 
-Decision makers need numbers and limits.
+It is your clean-up tool.
 
 ## Practical — how to grade it
 
-Pass when the thresholds are enforced by exit code and the summary prints both metrics. This is the base of the CI quality gate in week 21.
+Pass when branch protection blocked the merge while CI was red, and the final merge happened only after green.

@@ -1,36 +1,27 @@
-# Week 10 · Day 2 (Tuesday) — PostgreSQL in a container with a volume
+# Week 10 · Day 2 (Tuesday) — A small support agent
 
-**Goal:** Run a database whose data survives container restarts.
+**Goal:** Build an agent loop with 3 read-only tools and a step limit.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Start Postgres:
-   ```bash
-   docker volume create pgdata
-   docker run -d --name pg -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app -e POSTGRES_DB=shop \
-     -p 5432:5432 -v pgdata:/var/lib/postgresql/data postgres:16
-   ```
+1. Add tools: `search_policy(query)` (your RAG retriever, returns top 3 chunks with sources) and `customer_orders(customer_id, limit=5)`.
 
-2. Connect: `docker exec -it pg psql -U app -d shop`. Run `\l`, `\dt`, `SELECT version();`.
+2. Write `agent.py` with `run(question, max_steps=5)`: loop, execute each tool call, append results, stop on final text or the limit. Log every step to `agent_log.jsonl` (tool, args, ms, ok).
 
-3. Create a table and insert a row: `CREATE TABLE notes (id serial PRIMARY KEY, body text); INSERT INTO notes (body) VALUES ('hello');`
+3. Validate tool arguments with Pydantic models before you run them. Return a clear error to the model on bad arguments.
 
-4. Remove the container (`docker rm -f pg`) and start it again with the same command. The row is still there because of the volume.
+4. Test: "Order 42 arrived damaged on Dec 6. Can I return it and do I pay for the label?"
 
 ## Check that it works
 
 ```bash
-docker exec pg psql -U app -d shop -tAc "SELECT body FROM notes;"
+python agent.py "Order 42 arrived damaged. Can I return it and do I pay for the label?" && tail -3 agent_log.jsonl
 ```
 
-**Expected result:** `hello` (after the container was removed and started again).
+**Expected result:** The agent calls `get_order` and `search_policy`, and answers: damaged items are refunded in full, report within 7 days, and the label is free. Steps ≤ 5.
 
-## Clean-up
-
-- `docker rm -f pg` and `docker volume rm pgdata` when you finish this lab.
-
-**Done when:** Data survived a container restart.
+**Done when:** The agent uses at least 2 tools, cites the policy, and every step is logged.
 
 [← Back to week 10](../README.md)

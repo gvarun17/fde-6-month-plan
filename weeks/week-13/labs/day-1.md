@@ -1,29 +1,29 @@
-# Week 13 · Day 1 (Monday) — Run a local model with Ollama
+# Week 13 · Day 1 (Monday) — Create a safe AWS account
 
-**Goal:** Install Ollama, download a small model and chat with it.
+**Goal:** Set up the account with MFA, budgets and a non-root admin.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. Signing up needs a payment card for identity checks. Create the account this week, not earlier, so the 6-month Free plan covers weeks 13–26 and your job search.
 
 ## Steps
 
-1. Install Ollama from https://ollama.com/download (Windows, macOS or Linux). In WSL you can use the Linux install script, or the Windows app and call it from WSL.
+1. Sign up at https://aws.amazon.com/free/ and choose the **Free plan**. Use a dedicated email address.
 
-2. Download two models: `ollama pull llama3.2:3b` (about 2 GB) and `ollama pull nomic-embed-text` (embeddings, for next week). You need about 8 GB of RAM.
+2. Turn on MFA for the root user (Security credentials → Assign MFA device). Use an authenticator app.
 
-3. Chat in the terminal: `ollama run llama3.2:3b`. Ask: "Explain an API in one sentence." Type `/bye` to exit.
+3. Billing → Budgets → create a **zero-spend budget** and a **monthly cost budget of $10** with email alerts at 50%, 80% and 100%.
 
-4. Ask it a Brightline question it cannot know: "What is Brightline's return window for chairs?" Note the made-up answer. This is a hallucination.
+4. Enable **IAM Identity Center** in your home region. Create a user for yourself, a permission set `AdministratorAccess`, and assign it to your account. Set up MFA for this user.
 
-5. List models: `ollama list`. Check the server: `curl -s localhost:11434/api/tags`.
+5. Sign out of root. Sign in with the Identity Center portal URL from now on.
 
 ## Check that it works
 
-```bash
-curl -s localhost:11434/api/tags | python3 -c "import sys,json; print(sorted(m['name'] for m in json.load(sys.stdin)['models']))"
+```text
+(manual) Billing → Budgets shows 2 budgets; IAM → root user shows MFA: Assigned
 ```
 
-**Expected result:** A list that includes `llama3.2:3b` and `nomic-embed-text:latest`.
+**Expected result:** Two budgets with alerts and MFA on both root and your admin user.
 
-**Done when:** Both models are installed and you saw one hallucination.
+**Done when:** You never need root again for this course.
 
 [← Back to week 13](../README.md)

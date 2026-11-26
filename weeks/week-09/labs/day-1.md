@@ -1,43 +1,27 @@
-# Week 09 · Day 1 (Monday) — Hello FastAPI
+# Week 09 · Day 1 (Monday) — Retrieval metrics: BM25 baseline
 
-**Goal:** Run your first API and explore the automatic docs.
+**Goal:** Measure keyword retrieval on the golden set.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Create the project:
-   ```bash
-   mkdir -p ~/fde/projects/orders-api/app ~/fde/projects/orders-api/tests
-   cd ~/fde/projects/orders-api
-   python3 -m venv .venv && source .venv/bin/activate
-   pip install "fastapi[standard]" pytest
-   touch app/__init__.py
-   ```
+1. `pip install rank-bm25`. Copy `solutions/week-15-rag-eval/retrieval.py` into `ai-lab/` and run it.
 
-2. Create `app/main.py`:
-   ```python
-   from fastapi import FastAPI
+2. Read `evaluate()`. Explain hit rate@3 and MRR in your notes with one example.
 
-   app = FastAPI(title="Brightline Orders API", version="0.1.0")
+3. Run with k = 1, 2, 3, 5. Record the results.
 
-   @app.get("/health")
-   def health():
-       return {"status": "ok"}
-   ```
-
-3. Run `fastapi dev app/main.py`. Open http://127.0.0.1:8000/docs in your browser and try `/health`.
-
-4. In a second terminal: `curl -s localhost:8000/health`.
+4. Write 5 harder questions yourself (paraphrases, no shared keywords, e.g. "I want my money back for a desk I didn't like"). Add them to a copy `kb_eval_plus.jsonl`.
 
 ## Check that it works
 
 ```bash
-curl -s localhost:8000/health
+python retrieval.py
 ```
 
-**Expected result:** `{"status":"ok"}`
+**Expected result:** `chunks: 18` and `BM25: {'questions': 20, 'hit_rate@3': 1.0, 'mrr': 1.0}` with the reference chunker. Your harder questions lower the score.
 
-**Done when:** The server runs, `/docs` shows the endpoint, and curl returns the JSON.
+**Done when:** You have a baseline table for k = 1, 2, 3, 5 on both question sets.
 
 [← Back to week 09](../README.md)

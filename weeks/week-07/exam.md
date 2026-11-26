@@ -1,4 +1,4 @@
-# Week 07 exam — SQL I: query customer data
+# Week 07 exam — LLM fundamentals: models, prompts and structured output
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,94 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 7`
 
 ## Multiple-choice questions
 
-### Q1. Which clause filters rows before grouping?
+### Q1. What is a hallucination?
 
-- A) LIMIT
-- B) HAVING
-- C) WHERE
-- D) ORDER BY
+- A) A crash
+- B) A slow response
+- C) Fluent output that is false or not supported
+- D) A token limit error
 
-### Q2. What does a primary key guarantee?
+### Q2. About how many English words is 1,000 tokens?
 
-- A) Each row has a unique, non-null identifier
-- B) The table is small
-- C) The column is text
-- D) The column is sorted
+- A) About 100
+- B) About 5,000
+- C) Exactly 1,000
+- D) About 750
 
-### Q3. `SELECT COUNT(*) FROM orders WHERE status = 'Cancelled';` returns:
+### Q3. Which temperature is best for data extraction?
 
-- A) A list of cancelled orders
-- B) An error
-- C) The number of cancelled orders
-- D) All orders
+- A) 2.0
+- B) Temperature does not matter
+- C) 1.5
+- D) 0–0.3
 
-### Q4. Which query is safe from SQL injection in Python sqlite3?
+### Q4. Where do you put the assistant's role and rules?
 
-- A) con.execute(f"... WHERE id = {x}")
-- B) con.execute("... WHERE id = " + x)
-- C) con.execute("... WHERE id = %s" % x)
-- D) con.execute("... WHERE id = ?", (x,))
+- A) The user message
+- B) The system message
+- C) The temperature
+- D) The URL
 
-### Q5. What does `LIKE 'Ph%'` match?
+### Q5. Why validate LLM JSON with Pydantic?
 
-- A) Text that contains % only
-- B) Text that starts with Ph
-- C) Text that ends with Ph
-- D) Exactly 'Ph%'
+- A) It reduces tokens
+- B) Models can return invalid or wrong-shaped JSON
+- C) Models always return perfect JSON
+- D) It makes the model faster
 
-### Q6. In which logical order does SQL run these clauses?
+### Q6. What is the context window?
 
-- A) SELECT, FROM, WHERE
-- B) FROM, WHERE, GROUP BY, HAVING, SELECT
-- C) GROUP BY, FROM, WHERE
-- D) WHERE, FROM, SELECT
+- A) The UI window
+- B) The max tokens of prompt plus output in one request
+- C) The number of users
+- D) The time limit
 
-### Q7. How do you get the month from `'2025-12-31'` in SQLite?
+### Q7. Few-shot prompting means:
 
-- A) order_date.month
-- B) strftime('%Y-%m', order_date)
-- C) DATEPART(order_date)
-- D) MONTH(order_date)
+- A) Low temperature
+- B) Giving a few examples of input and ideal output in the prompt
+- C) Calling the model few times
+- D) Using a small model
 
-### Q8. What does HAVING COUNT(*) >= 10 do?
+### Q8. Before sending customer data to a hosted model, you must:
 
-- A) Sorts by count
-- B) Keeps groups with 10 or more rows
-- C) Limits output to 10 rows
-- D) Keeps rows with 10+ columns
+- A) Translate it
+- B) Check the provider's data-use terms and the customer's rules
+- C) Compress it
+- D) Nothing
 
-### Q9. A foreign key `orders.customer_id` means:
+### Q9. Why does the course use an OpenAI-compatible client for Ollama and Gemini?
 
-- A) Each customer has one order
-- B) customer_id is unique in orders
-- C) Each order points to a customer
-- D) Orders have no customers
+- A) One code path can call several providers
+- B) It is the only SDK
+- C) It is required by law
+- D) It is faster
 
-### Q10. What does `ORDER BY revenue DESC LIMIT 1` return?
+### Q10. A cheap model passes your tests; an expensive one is slightly better. Best default?
 
-- A) The lowest revenue row
-- B) The highest revenue row
-- C) A random row
-- D) All rows
+- A) Always the most expensive
+- B) The smallest model that passes the tests, then revisit
+- C) No model
+- D) Random choice
 
 ## Hands-on practical
 
-### Answer the customer's questions
+### Email triage CLI
 
-The Brightline operations manager sends you five questions. Write one SQL query per question in `week07_practical.sql`, with a comment that states the answer.
+Build `triage.py emails.txt`: read one email per line, extract a `Ticket` for each, and write `tickets.jsonl`. Print a summary: count per intent and per priority, invalid outputs, and total tokens.
 
 **Steps:**
 
-1. How many orders are still Shipped (not yet delivered)?
-2. Which ship mode has the most orders?
-3. How many products cost more than $500?
-4. How many customers are in the Corporate segment?
-5. How many orders were placed in December 2025?
+1. Write 10 realistic emails (include 2 P1 and 3 returns).
+2. Use your extraction function with one retry.
+3. Never crash on one bad output; record it as invalid.
+4. Write a short README with the results.
 
 **Check:**
 
 ```bash
-sqlite3 ~/fde/repo/data/shop.db < week07_practical.sql
+python triage.py emails.txt && wc -l tickets.jsonl
 ```
 
-**Pass when:** Answers: 311, Standard (3058), 13, 311, 334.
+**Pass when:** 10 lines in tickets.jsonl, at most 1 invalid output, and both P1 emails are classified P1.

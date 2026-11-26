@@ -1,27 +1,29 @@
-# Week 14 · Day 5 (Friday) — Refuse when the answer is not in the documents
+# Week 14 · Day 5 (Friday) — AIF-C01 practice and exam booking
 
-**Goal:** Stop the model from guessing.
+**Goal:** Close knowledge gaps and book the exam for Sunday.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> 💲 **Cost warning:** The exam costs $100 (price varies by country). Practice resources in this lab are free.
 
 ## Steps
 
-1. Ask 3 out-of-scope questions: "Do you sell printers in Germany?", "What is the CEO's phone number?", "Which stock should I buy?".
+1. Do the free **official practice question set** for AIF-C01 on AWS Skill Builder. Note every wrong answer and its domain.
 
-2. If the model guesses, strengthen the rule and add one few-shot example of a refusal.
+2. For each weak domain, read the matching section of the exam guide and the AWS service FAQ pages.
 
-3. Add a code-level guard: if the best chunk distance is worse than a threshold (find it by testing), return the refusal without calling the LLM.
+3. Make a one-page cheat sheet: AWS AI services and what each does; ML lifecycle; RAG vs fine-tuning; responsible-AI terms (bias, explainability, transparency); security terms (IAM, encryption, PrivateLink, logging).
 
-4. Log each question, sources, distances and answer to `rag_log.jsonl`.
+4. Book the exam (Pearson VUE, online or test center) for Sunday of this week. Check the online-proctoring system requirements on your computer.
+
+5. Saturday: take your weekly exam and a second timed practice set.
 
 ## Check that it works
 
-```bash
-python rag.py "What is the CEO's phone number?"
+```text
+(manual) Skill Builder practice score
 ```
 
-**Expected result:** "I don't know based on Brightline's policies." (or a very close refusal) and no invented number.
+**Expected result:** 80% or more on the official practice set before the real exam.
 
-**Done when:** All 3 out-of-scope questions are refused and the log file has one line per question.
+**Done when:** The exam is booked and your practice score is 80% or more.
 
 [← Back to week 14](../README.md)

@@ -1,4 +1,4 @@
-# Week 15 exam — RAG quality and evaluation
+# Week 15 exam — Infrastructure as code and CI/CD
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 15`
 
 ## Multiple-choice questions
 
-### Q1. What is hit rate@3?
+### Q1. What does `terraform plan` do?
 
-- A) 3 hits per second
-- B) The share of questions where the right doc is in the top 3 results
-- C) The top-3 MRR
-- D) The speed of 3 queries
+- A) Deletes state
+- B) Creates resources
+- C) Installs providers
+- D) Shows the changes Terraform would make
 
-### Q2. If the right result is always at rank 2, MRR is:
+### Q2. Why should you not commit Terraform state files?
 
-- A) 1.0
-- B) 0.25
-- C) 2.0
-- D) 0.5
+- A) They are big
+- B) They are temporary
+- C) Git cannot store them
+- D) They can contain secrets and must be shared safely (remote backend)
 
-### Q3. Why keep the golden set fixed while you tune?
+### Q3. What is CI?
 
-- A) So results are comparable between experiments
+- A) Automatic checks (lint, tests, build) on every change
+- B) Cloud infrastructure
+- C) Manual testing
+- D) Customer integration
+
+### Q4. Why use OIDC instead of AWS access keys in GitHub Actions?
+
+- A) Short-lived credentials, scoped to repo and branch; no stored secret
 - B) It is faster
-- C) To save disk
-- D) Judges need it
+- C) Keys are not supported
+- D) It is required by Terraform
 
-### Q4. BM25 is strongest at:
+### Q5. In an OIDC trust policy, the `sub` condition limits:
 
-- A) Exact words, IDs and numbers
-- B) Paraphrases
-- C) Images
-- D) Translations
+- A) Which repo/branch can assume the role
+- B) The bucket name
+- C) The instance type
+- D) The region
 
-### Q5. What does RRF do?
+### Q6. Where should an app's API key live in AWS?
 
-- A) Merges ranked lists by summing 1/(k + rank)
-- B) Rewrites queries
-- C) Reduces tokens
-- D) Re-trains embeddings
+- A) In a public S3 object
+- B) In the Docker image
+- C) In the README
+- D) SSM Parameter Store SecureString or Secrets Manager
 
-### Q6. Retrieval metrics are low. What should you fix first?
+### Q7. What does `needs: test` in a workflow job mean?
 
-- A) Temperature
-- B) The answer prompt
-- C) The UI
-- D) Chunking, search type or k
+- A) Install pytest
+- B) Run only after the test job succeeds
+- C) Skip tests
+- D) Run in parallel
 
-### Q7. A weakness of LLM-as-judge is:
+### Q8. Why tag images with the commit SHA?
 
-- A) It needs no prompt
-- B) It can be biased or wrong, so you check samples by hand
-- C) It is always free
-- D) It is perfectly accurate
+- A) Every image traces back to exact code
+- B) It looks nice
+- C) To save space
+- D) Registries require it
 
-### Q8. Good experiment practice:
+### Q9. What should run in CI for an LLM app when no model is available in CI?
 
-- A) Change one thing, run the full eval, record results
-- B) Change many things at once
-- C) Skip latency
-- D) Only test 1 question
+- A) Unit tests and deterministic checks such as retrieval metrics
+- B) Nothing
+- C) Full LLM evals always
+- D) Only the UI
 
-### Q9. Faithfulness measures:
+### Q10. `terraform destroy` is used to:
 
-- A) Whether the answer is supported by the given context
-- B) Speed
-- C) Token count
-- D) Politeness
-
-### Q10. Which belongs in a quality report for a customer?
-
-- A) Only screenshots
-- B) The API key
-- C) Target, method, results table, chosen setup, known gaps
-- D) Raw logs only
+- A) Fix state
+- B) Format code
+- C) Remove the resources managed by the configuration
+- D) Upgrade providers
 
 ## Hands-on practical
 
-### Quality gate in CI style
+### Pull-request quality bar
 
-Write `make eval` (or `python -m evals`) that runs the retrieval and rule-based answer evaluation and **fails** (exit code 1) if hit rate@3 < 0.9 or answer rule accuracy < 0.8 on `kb_eval.jsonl`.
+Open a pull request that breaks the retrieval gate on purpose (for example k=1 and a bad chunk size). Show that CI blocks the merge. Then fix it in the same PR and merge.
 
 **Steps:**
 
-1. Reuse your harness.
-2. Print a one-line summary.
-3. Exit with 1 when below the thresholds.
-4. Show a failing run by breaking the prompt on purpose, then fix it.
+1. Make the breaking change on a branch.
+2. Push and open the PR.
+3. Screenshot the failed check.
+4. Fix, push, wait for green, merge.
 
 **Check:**
 
 ```bash
-python -m evals; echo "exit=$?"
+gh pr view --json statusCheckRollup --jq '.statusCheckRollup[].conclusion'
 ```
 
-**Pass when:** A good configuration exits 0; a broken prompt exits 1.
+**Pass when:** The PR history shows a failed `ci` run, then a successful run, then the merge.

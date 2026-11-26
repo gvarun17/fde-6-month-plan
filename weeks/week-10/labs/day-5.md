@@ -1,33 +1,48 @@
-# Week 10 · Day 5 (Friday) — API on PostgreSQL
+# Week 10 · Day 5 (Friday) — Expose your tools with MCP
 
-**Goal:** Make the API read from PostgreSQL through `DATABASE_URL`.
+**Goal:** Build an MCP server and test it with the Inspector.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free. The MCP Inspector needs Node.js (free) from https://nodejs.org.
 
 ## Steps
 
-1. In `app/main.py`, if `DATABASE_URL` is set, `get_db()` opens a psycopg connection with `row_factory=dict_row`; otherwise use SQLite. Change `?` to `%s` in SQL for Postgres (or keep two query strings).
+1. `pip install "mcp[cli]"` (this course uses MCP Python SDK version 2; `mcp version` shows it).
 
-2. Add the `api` service to `compose.yaml`: build `.`, port `8000:8000`, `API_KEY` and `DATABASE_URL` env vars, `depends_on` the healthy db.
+2. Create `brightline_mcp.py`:
+   ```python
+   from mcp.server.mcpserver import MCPServer
+   from tools import get_order as _get_order, search_policy as _search
 
-3. `docker compose up -d --build api`.
+   mcp = MCPServer("brightline")
 
-4. Update `/health` to run `SELECT 1` and return `{"status": "ok", "db": "ok"}`.
+   @mcp.tool()
+   def get_order(order_id: int) -> dict:
+       """Get status, dates, ship mode and total of one Brightline order."""
+       return _get_order(order_id)
 
-5. Run your tests against SQLite locally. Commit the Dockerfile, compose file and loader.
+   @mcp.tool()
+   def search_policy(query: str) -> list[dict]:
+       """Search Brightline policy documents. Returns chunks with their source file."""
+       return _search(query)
+
+   if __name__ == "__main__":
+       mcp.run()
+   ```
+
+3. Run the Inspector: `mcp dev brightline_mcp.py` (or `npx @modelcontextprotocol/inspector python brightline_mcp.py`). Open the URL it prints.
+
+4. In the Inspector: List tools → call `get_order` with 42 → call `search_policy` with "warranty phone".
+
+5. (Optional) Add the server to an MCP client such as Claude Desktop with its JSON config, and ask about order 42.
 
 ## Check that it works
 
 ```bash
-curl -s localhost:8000/health && curl -s -H 'X-API-Key: s3cret' "localhost:8000/customers/572/orders?limit=100" | python3 -c "import sys,json;print(json.load(sys.stdin)['count'])"
+mcp dev brightline_mcp.py   # then use the Inspector UI
 ```
 
-**Expected result:** `{"status":"ok","db":"ok"}` then `13`.
+**Expected result:** The Inspector lists 2 tools with schemas, and both calls return data.
 
-## Clean-up
-
-- `docker compose down` stops everything. Add `-v` to also delete the database volume.
-
-**Done when:** The API in Compose reads from PostgreSQL and the results match the SQLite version.
+**Done when:** Your tools work through MCP without any change to the tool code.
 
 [← Back to week 10](../README.md)

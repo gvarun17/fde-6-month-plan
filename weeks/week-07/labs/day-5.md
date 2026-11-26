@@ -1,42 +1,27 @@
-# Week 07 · Day 5 (Friday) — SQL from Python and SQL injection
+# Week 07 · Day 5 (Friday) — Compare models on cost and quality
 
-**Goal:** Query the database from Python with parameters, and see why f-strings are dangerous.
+**Goal:** Make a small, evidence-based model choice.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money. The Bedrock option needs an AWS account (week 13) and costs a few cents.
 
 ## Steps
 
-1. Create `~/fde/projects/sql/orders_lookup.py`:
-   ```python
-   import sqlite3, sys
-   from pathlib import Path
+1. Create `compare.py`: run your 5 extraction emails on 2 models (for example `llama3.2:3b` and `qwen2.5:7b`, or local vs Gemini).
 
-   DB = Path.home() / "fde/repo/data/shop.db"
+2. For each model record: valid JSON rate, correct priority rate, average latency, total tokens.
 
-   def orders_for_customer(con, customer_id):
-       sql = "SELECT order_id, order_date, status FROM orders WHERE customer_id = ? ORDER BY order_date"
-       return con.execute(sql, (customer_id,)).fetchall()
+3. Estimate monthly cost for 10,000 emails per month with a hosted model: tokens × price per million tokens (use the provider's pricing page).
 
-   if __name__ == "__main__":
-       con = sqlite3.connect(DB)
-       rows = orders_for_customer(con, sys.argv[1])
-       print(len(rows), rows[:2])
-   ```
-
-2. Run `python3 orders_lookup.py 572`.
-
-3. Now write an **unsafe** version that uses `f"... WHERE customer_id = {cid}"`. Run it with the argument `"0 OR 1=1"`. It returns all 5000 orders. This is SQL injection.
-
-4. Run the safe version with `"0 OR 1=1"`. It returns 0 rows. Delete the unsafe file.
+4. Write a 5-line recommendation in `model_choice.md` as if for the Brightline CTO.
 
 ## Check that it works
 
 ```bash
-python3 ~/fde/projects/sql/orders_lookup.py 572 | cut -c1-3
+python compare.py && cat model_choice.md
 ```
 
-**Expected result:** `13 ` (customer 572 has 13 orders).
+**Expected result:** A table with 2 models and 4 metrics, and a recommendation that names a model and gives a reason.
 
-**Done when:** The safe version returns 13 rows for 572 and 0 rows for the injection string.
+**Done when:** Your recommendation uses numbers, not opinions.
 
 [← Back to week 07](../README.md)

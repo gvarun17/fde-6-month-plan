@@ -1,32 +1,29 @@
-# Week 07 · Day 2 (Tuesday) — Aggregates and GROUP BY
+# Week 07 · Day 2 (Tuesday) — Call the model from Python
 
-**Goal:** Summarize orders and customers by group.
+**Goal:** Use one client module for all providers and log usage.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Customers per state, top 3:
-   ```sql
-   SELECT state, COUNT(*) AS customers FROM customers GROUP BY state ORDER BY customers DESC LIMIT 3;
-   ```
+1. Create `~/fde/projects/ai-lab` with a venv. `pip install openai pydantic`.
 
-2. Orders per year: `SELECT substr(order_date,1,4) AS year, COUNT(*) FROM orders GROUP BY year;`
+2. Copy `../../solutions/week-13-llm/llm.py` from the course repo to `ai-lab/llm.py`. Read every line.
 
-3. Price statistics: `SELECT ROUND(AVG(unit_price),2), MIN(unit_price), MAX(unit_price) FROM products;`
+3. Run `python llm.py`. It prints an answer and `usage` + `latency_s`.
 
-4. Orders per status and ship mode: `GROUP BY status, ship_mode`.
+4. Change the temperature to 1.0 and run 3 times. Then 0.0 and run 3 times. Write what changed.
 
-5. Explain in your notes why `SELECT region, city, COUNT(*) FROM customers GROUP BY region` is a bad query.
+5. (Optional, free tier) Create a Gemini API key in Google AI Studio. `export LLM_PROVIDER=gemini GEMINI_API_KEY=...` and run again. Never commit the key.
 
 ## Check that it works
 
 ```bash
-sqlite3 ~/fde/repo/data/shop.db "SELECT state, COUNT(*) c FROM customers GROUP BY state ORDER BY c DESC LIMIT 3;"
+cd ~/fde/projects/ai-lab && python llm.py
 ```
 
-**Expected result:** `CA|151`, `TX|128`, `MA|81`.
+**Expected result:** One sentence about FDEs, then a dict such as `{'usage': {'input': 30, 'output': 25}, 'latency_s': 1.8}` (numbers vary).
 
-**Done when:** You get the expected top 3 and 2153 orders in 2024 and 2847 in 2025.
+**Done when:** You can call the model from code and see token counts and latency.
 
 [← Back to week 07](../README.md)

@@ -1,25 +1,33 @@
-# Week 15 · Day 2 (Tuesday) — Vector retrieval metrics
+# Week 15 · Day 2 (Tuesday) — Terraform: Lambda with a role
 
-**Goal:** Measure your Chroma search with the same harness.
+**Goal:** Deploy a Lambda and its least-privilege role as code.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps.
 
 ## Steps
 
-1. Write `vector_search(q, k)` that returns chunks from Chroma in the same format as the BM25 search.
+1. Use the `archive_file` data source to zip your `lambda_hello/app.py`.
 
-2. Run `evaluate(vector_search, k)` for k = 1, 3, 5 on both sets.
+2. Write `aws_iam_role` (trust: lambda.amazonaws.com), `aws_iam_role_policy_attachment` (AWSLambdaBasicExecutionRole), `aws_lambda_function` and `aws_lambda_function_url` (auth NONE for this test only).
 
-3. Compare with BM25 in a table. Which questions does each method miss? Print them.
+3. Output the function URL. `terraform apply`. Call it with curl.
+
+4. Change the code, apply again, and see that only the function updates.
+
+5. `terraform destroy`. Check in the console that nothing is left.
 
 ## Check that it works
 
 ```bash
-python eval_vector.py
+curl -s "$(terraform output -raw url)?name=tf"
 ```
 
-**Expected result:** A table with BM25 and vector results. Vector search usually does better on paraphrases; BM25 does better on exact numbers.
+**Expected result:** A JSON body from your function (for example `{"hello": "FDE"}`; the URL event puts query parameters in `queryStringParameters`).
 
-**Done when:** You can name at least one question that only BM25 gets right and one that only vector gets right (or explain why there are none).
+## Clean-up
+
+- `terraform destroy` — confirm `Destroy complete! Resources: N destroyed.`
+
+**Done when:** Lambda, role and URL are created and destroyed by Terraform.
 
 [← Back to week 15](../README.md)

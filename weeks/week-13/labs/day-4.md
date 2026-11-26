@@ -1,37 +1,38 @@
-# Week 13 · Day 4 (Thursday) — Structured extraction with validation
+# Week 13 · Day 4 (Thursday) — Least-privilege IAM policy
 
-**Goal:** Turn customer emails into validated JSON for routing.
+**Goal:** Write and test a policy that allows reading only the KB prefix.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps.
 
 ## Steps
 
-1. Create `extract.py` with a Pydantic model:
-   ```python
-   from typing import Literal
-   from pydantic import BaseModel, Field
-
-   class Ticket(BaseModel):
-       order_id: int | None = Field(default=None, description="order number if present")
-       intent: Literal["return", "shipping_status", "warranty", "billing", "other"]
-       priority: Literal["P1", "P2", "P3"]
-       summary: str = Field(max_length=120)
+1. Write `kb-read-policy.json`:
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {"Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::BUCKET",
+        "Condition": {"StringLike": {"s3:prefix": ["kb/*"]}}},
+       {"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::BUCKET/kb/*"}
+     ]
+   }
    ```
+   Replace BUCKET.
 
-2. Prompt: give the JSON schema (`Ticket.model_json_schema()`), the priority rules from `support-hours-and-escalation.md`, and ask for JSON only. Call `chat(..., json_mode=True)`.
+2. Create a role that Lambda can assume (trust policy for `lambda.amazonaws.com`) named `brightline-kb-reader` and attach this policy as an inline policy (console or `aws iam create-role` + `put-role-policy`).
 
-3. Validate: `Ticket.model_validate_json(text)`. On `ValidationError`, retry once with the error text added to the prompt.
+3. Use the **IAM Policy Simulator** (console) to test: `s3:GetObject` on `kb/warranty.md` → allowed; `s3:PutObject` → denied; `s3:GetObject` on another bucket → denied.
 
-4. Test with 5 emails, for example: "Order 42 arrived broken, I need a refund" and "Our whole company cannot place orders since 9am!!".
+4. Write in your notes why this role must not have `s3:*`.
 
 ## Check that it works
 
 ```bash
-python extract.py "Our whole company cannot place orders since 9am!!"
+aws iam get-role-policy --role-name brightline-kb-reader --policy-name kb-read --query 'PolicyDocument.Statement[].Action'
 ```
 
-**Expected result:** Valid JSON such as `{"order_id": null, "intent": "other", "priority": "P1", ...}`. Order 42 broken → intent `return`, order_id 42.
+**Expected result:** `["s3:ListBucket", "s3:GetObject"]` and the simulator results allowed/denied/denied.
 
-**Done when:** At least 4 of 5 test emails give valid JSON with the right priority.
+**Done when:** The role can read only the KB prefix.
 
 [← Back to week 13](../README.md)

@@ -1,4 +1,4 @@
-# Week 13 exam — LLM fundamentals: models, prompts and structured output
+# Week 13 exam — AWS foundations: accounts, IAM, CLI, S3 and EC2
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,92 @@ Run it in the terminal: `python3 scripts/take_exam.py 13`
 
 ## Multiple-choice questions
 
-### Q1. What is a hallucination?
+### Q1. Which identity should you use for daily AWS work?
 
-- A) A slow response
-- B) A token limit error
-- C) Fluent output that is false or not supported
-- D) A crash
+- A) Root user
+- B) A shared team password
+- C) An Identity Center (or IAM) admin with MFA
+- D) An access key in Git
 
-### Q2. About how many English words is 1,000 tokens?
+### Q2. What is a region?
 
-- A) About 5,000
-- B) About 100
-- C) About 750
-- D) Exactly 1,000
+- A) A VPC
+- B) A geographic area with several availability zones
+- C) One data center
+- D) An IAM group
 
-### Q3. Which temperature is best for data extraction?
+### Q3. In IAM, if no policy allows an action, the result is:
 
-- A) 0–0.3
-- B) Temperature does not matter
-- C) 1.5
-- D) 2.0
+- A) Allow
+- B) Allow for admins only
+- C) Deny
+- D) Ask the user
 
-### Q4. Where do you put the assistant's role and rules?
+### Q4. What gives temporary credentials to a Lambda function?
 
-- A) The URL
-- B) The user message
-- C) The system message
-- D) The temperature
+- A) The root user
+- B) An IAM user access key
+- C) An IAM role
+- D) An S3 bucket policy
 
-### Q5. Why validate LLM JSON with Pydantic?
+### Q5. Under the shared responsibility model, who configures your S3 bucket permissions?
 
-- A) Models always return perfect JSON
-- B) It makes the model faster
-- C) It reduces tokens
-- D) Models can return invalid or wrong-shaped JSON
+- A) AWS
+- B) Nobody
+- C) The internet provider
+- D) You
 
-### Q6. What is the context window?
+### Q6. Why enable S3 versioning?
 
-- A) The max tokens of prompt plus output in one request
-- B) The UI window
-- C) The time limit
-- D) The number of users
+- A) To recover overwritten or deleted objects
+- B) Faster uploads
+- C) To make objects public
+- D) To reduce cost
 
-### Q7. Few-shot prompting means:
+### Q7. A stopped EC2 instance:
 
-- A) Using a small model
-- B) Low temperature
-- C) Calling the model few times
-- D) Giving a few examples of input and ideal output in the prompt
+- A) Costs nothing
+- B) Is free forever
+- C) Is deleted
+- D) Can still cost money for its EBS storage
 
-### Q8. Before sending customer data to a hosted model, you must:
+### Q8. What is the benefit of Session Manager?
 
-- A) Check the provider's data-use terms and the customer's rules
-- B) Nothing
-- C) Compress it
-- D) Translate it
+- A) Shell access without opening port 22 or managing SSH keys
+- B) Faster CPU
+- C) Free instances
+- D) Public IPs
 
-### Q9. Why does the course use an OpenAI-compatible client for Ollama and Gemini?
+### Q9. What should you create before building anything in a new account?
 
-- A) It is required by law
-- B) It is faster
-- C) One code path can call several providers
-- D) It is the only SDK
+- A) A NAT gateway
+- B) A load balancer
+- C) Budget alerts
+- D) A public bucket
 
-### Q10. A cheap model passes your tests; an expensive one is slightly better. Best default?
+### Q10. Least privilege means:
 
-- A) Always the most expensive
-- B) Random choice
-- C) No model
-- D) The smallest model that passes the tests, then revisit
+- A) Give admin to everyone
+- B) Use root keys
+- C) Never use IAM
+- D) Grant only the permissions needed for the task
 
 ## Hands-on practical
 
-### Email triage CLI
+### Account security review
 
-Build `triage.py emails.txt`: read one email per line, extract a `Ticket` for each, and write `tickets.jsonl`. Print a summary: count per intent and per priority, invalid outputs, and total tokens.
+Write `aws-account-review.md` with evidence (CLI output or screenshots) for: root MFA, no root access keys, admin via Identity Center with MFA, 2 budgets, S3 bucket private and versioned, the least-privilege role, no running EC2 instances.
 
 **Steps:**
 
-1. Write 10 realistic emails (include 2 P1 and 3 returns).
-2. Use your extraction function with one retry.
-3. Never crash on one bad output; record it as invalid.
-4. Write a short README with the results.
+1. Use `aws iam get-account-summary` (check `AccountMFAEnabled` and `AccountAccessKeysPresent`).
+2. Use `aws s3api get-public-access-block` and `get-bucket-versioning`.
+3. Use `aws ec2 describe-instances` with a state filter.
 
 **Check:**
 
 ```bash
-python triage.py emails.txt && wc -l tickets.jsonl
+aws iam get-account-summary --query 'SummaryMap.[AccountMFAEnabled,AccountAccessKeysPresent]'
 ```
 
-**Pass when:** 10 lines in tickets.jsonl, at most 1 invalid output, and both P1 emails are classified P1.
+**Pass when:** `[1, 0]` (MFA on, no root keys) and all other items have evidence.

@@ -1,37 +1,37 @@
-# Week 07 · Day 4 (Thursday) — Dates and text
+# Week 07 · Day 4 (Thursday) — Structured extraction with validation
 
-**Goal:** Use SQLite date and text functions for time-based questions.
+**Goal:** Turn customer emails into validated JSON for routing.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Orders per month in late 2025:
-   ```sql
-   SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) FROM orders
-   WHERE order_date >= '2025-09-01' GROUP BY month;
+1. Create `extract.py` with a Pydantic model:
+   ```python
+   from typing import Literal
+   from pydantic import BaseModel, Field
+
+   class Ticket(BaseModel):
+       order_id: int | None = Field(default=None, description="order number if present")
+       intent: Literal["return", "shipping_status", "warranty", "billing", "other"]
+       priority: Literal["P1", "P2", "P3"]
+       summary: str = Field(max_length=120)
    ```
 
-2. Average days to ship per mode:
-   ```sql
-   SELECT ship_mode, ROUND(AVG(julianday(ship_date) - julianday(order_date)), 2) AS avg_days
-   FROM orders GROUP BY ship_mode ORDER BY avg_days;
-   ```
+2. Prompt: give the JSON schema (`Ticket.model_json_schema()`), the priority rules from `support-hours-and-escalation.md`, and ask for JSON only. Call `chat(..., json_mode=True)`.
 
-3. Compare with `data/kb/shipping-policy.md`. Is each mode inside its promise?
+3. Validate: `Ticket.model_validate_json(text)`. On `ValidationError`, retry once with the error text added to the prompt.
 
-4. Text: `SELECT UPPER(last_name) || ', ' || first_name AS name FROM customers LIMIT 3;`
-
-5. Day of week: `strftime('%w', order_date)` (0 = Sunday). Count orders by weekday.
+4. Test with 5 emails, for example: "Order 42 arrived broken, I need a refund" and "Our whole company cannot place orders since 9am!!".
 
 ## Check that it works
 
 ```bash
-sqlite3 ~/fde/repo/data/shop.db "SELECT ship_mode, ROUND(AVG(julianday(ship_date)-julianday(order_date)),2) FROM orders GROUP BY 1 ORDER BY 2;"
+python extract.py "Our whole company cannot place orders since 9am!!"
 ```
 
-**Expected result:** `Same Day|0.0`, `First Class|1.52`, `Second Class|2.98`, `Standard|5.53`.
+**Expected result:** Valid JSON such as `{"order_id": null, "intent": "other", "priority": "P1", ...}`. Order 42 broken → intent `return`, order_id 42.
 
-**Done when:** You can show orders per month (Nov 2025 = 313, Dec 2025 = 334) and days to ship per mode.
+**Done when:** At least 4 of 5 test emails give valid JSON with the right priority.
 
 [← Back to week 07](../README.md)

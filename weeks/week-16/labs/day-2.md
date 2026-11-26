@@ -1,27 +1,29 @@
-# Week 16 · Day 2 (Tuesday) — A small support agent
+# Week 16 · Day 2 (Tuesday) — Verify JWTs in FastAPI
 
-**Goal:** Build an agent loop with 3 read-only tools and a step limit.
+**Goal:** Replace the API key with signed user tokens.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Add tools: `search_policy(query)` (your RAG retriever, returns top 3 chunks with sources) and `customer_orders(customer_id, limit=5)`.
+1. `pip install pyjwt cryptography`. Generate an RSA key pair: `openssl genrsa -out priv.pem 2048 && openssl rsa -in priv.pem -pubout -out pub.pem`.
 
-2. Write `agent.py` with `run(question, max_steps=5)`: loop, execute each tool call, append results, stop on final text or the limit. Log every step to `agent_log.jsonl` (tool, args, ms, ok).
+2. Write `issue_token.py` that signs a token with claims `sub` (customer ID, e.g. "572"), `iss`="https://idp.brightline.example", `aud`="copilot-api", `exp`=now+15 min, algorithm RS256.
 
-3. Validate tool arguments with Pydantic models before you run them. Return a clear error to the model on bad arguments.
+3. In the copilot API, add a dependency `current_user()` that reads `Authorization: Bearer ...` and calls `jwt.decode(token, PUB, algorithms=["RS256"], audience="copilot-api", issuer=ISS)`. Return 401 on any error.
 
-4. Test: "Order 42 arrived damaged on Dec 6. Can I return it and do I pay for the label?"
+4. Use `sub` as the customer ID for `customer_orders` (the model never chooses it).
+
+5. Test: a valid token, an expired token, a wrong audience, and a token signed with another key.
 
 ## Check that it works
 
 ```bash
-python agent.py "Order 42 arrived damaged. Can I return it and do I pay for the label?" && tail -3 agent_log.jsonl
+pytest -q tests/test_auth.py
 ```
 
-**Expected result:** The agent calls `get_order` and `search_policy`, and answers: damaged items are refunded in full, report within 7 days, and the label is free. Steps ≤ 5.
+**Expected result:** 4 tests pass: valid → 200; expired, wrong audience, wrong key → 401.
 
-**Done when:** The agent uses at least 2 tools, cites the policy, and every step is logged.
+**Done when:** The API trusts only verified tokens and uses `sub` for data access.
 
 [← Back to week 16](../README.md)

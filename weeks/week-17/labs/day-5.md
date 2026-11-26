@@ -1,27 +1,33 @@
-# Week 17 · Day 5 (Friday) — Streaming chat API with rate limit
+# Week 17 · Day 5 (Friday) — Cost report and teardown
 
-**Goal:** Serve the copilot through FastAPI with streaming.
+**Goal:** Prove you can run it cheaply and remove it completely.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Create `api.py` with `POST /chat` (body: `{"question": str}`), API-key auth from week 9, and `GET /health`.
+1. From your traces, compute average tokens per chat. Write `docs/cost.md`: cost per 1,000 chats and per month at 100, 1,000 and 10,000 chats/day (Lambda, API Gateway, DynamoDB, logs, model tokens).
 
-2. Stream tokens: use the OpenAI client with `stream=True` and return `StreamingResponse(gen(), media_type="text/event-stream")` where `gen()` yields `f"data: {token}\n\n"`.
+2. Check the real spend: Billing → Cost Explorer, filter by tag `project=brightline-copilot` (activate the cost-allocation tag first).
 
-3. Add a simple in-memory rate limiter: 10 requests per minute per API key; return 429 with `Retry-After`.
+3. Record a 7-minute demo of the cloud deployment (architecture, a live chat, an alarm, the cost page).
 
-4. Test with `curl -N`.
+4. Tear down: `terraform destroy`. Then check ECR, S3 (all versions), CloudWatch log groups, DynamoDB and SSM. Delete leftovers.
+
+5. Keep `infra/` in Git so that anyone can recreate the stack in 15 minutes.
 
 ## Check that it works
 
 ```bash
-curl -N -s -X POST localhost:8000/chat -H 'X-API-Key: s3cret' -H 'Content-Type: application/json' -d '{"question":"How long is the phone warranty?"}' | head -5
+aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=brightline-copilot --query 'ResourceTagMappingList[].ResourceARN'
 ```
 
-**Expected result:** Several `data: ...` lines arrive one after another, and the answer says 2 years. The 11th request in a minute returns 429.
+**Expected result:** `[]` after teardown (it can take a few minutes for deleted resources to disappear from this list).
 
-**Done when:** Streaming works and the rate limit returns 429.
+## Clean-up
+
+- This lab *is* the clean-up. Also delete the Terraform state bucket if you will not redeploy.
+
+**Done when:** You have a cost report, a demo video, and zero tagged resources left.
 
 [← Back to week 17](../README.md)

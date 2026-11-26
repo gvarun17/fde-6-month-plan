@@ -1,4 +1,4 @@
-# Week 12 exam — Capstone 2: the Brightline Integration Service
+# Week 12 exam — Capstone 3: the Brightline Support Copilot
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,88 +6,88 @@ Run it in the terminal: `python3 scripts/take_exam.py 12`
 
 ## Multiple-choice questions
 
-### Q1. Where should the database password live in a twelve-factor app?
+### Q1. Why should copilot tools call the Orders API instead of the database directly?
 
-- A) In the README
-- B) In the code with a comment
-- C) In the Dockerfile
-- D) In environment variables (or a secret manager)
+- A) APIs are free
+- B) Databases cannot be read
+- C) It is slower
+- D) Reuse its auth, validation and contract; fewer direct DB credentials
 
-### Q2. What is `.env.example` for?
+### Q2. Streamlit is best for:
 
-- A) Real secrets
-- B) Logs
-- C) A committed template of variable names with fake values
-- D) Docker builds
+- A) Large consumer apps
+- B) Databases
+- C) Demos, pilots and internal tools
+- D) Mobile apps
 
-### Q3. What is the main difference between unit and integration tests?
+### Q3. What belongs in 'non-goals' in a design doc?
 
-- A) Integration tests never use databases
-- B) Integration tests check parts working together with real dependencies
-- C) There is no difference
-- D) Unit tests are slower
+- A) The team list
+- B) Things the project will deliberately not do
+- C) Costs
+- D) Bugs
 
-### Q4. Why run the pipeline as a one-off Compose service?
+### Q4. Why show sources and steps in the UI?
 
-- A) It must run forever
-- B) It runs, finishes, and can be re-run on demand
-- C) Compose requires it
-- D) To expose a port
+- A) Decoration
+- B) Users can verify answers and trust grows
+- C) It reduces tokens
+- D) Required by Streamlit
 
-### Q5. A good runbook is written for:
+### Q5. A quality gate should:
 
-- A) The original developer only
-- B) An on-call engineer who does not know the system
-- C) Sales
-- D) Auditors only
+- A) Print results only
+- B) Fail (non-zero exit) when thresholds are missed
+- C) Run once a year
+- D) Skip attacks
 
-### Q6. What should a customer demo start with?
+### Q6. Which is a good pilot success metric?
 
-- A) The code
-- B) A list of libraries
-- C) The customer's problem and the result
-- D) The Dockerfile
+- A) Number of commits
+- B) Number of models tried
+- C) Answer accuracy on the golden set and handover rate
+- D) Lines of code
 
-### Q7. Which file lists short commands like `make up` and `make test`?
+### Q7. RAG vs fine-tuning for policy answers that change monthly:
 
-- A) requirements.txt
-- B) Makefile
-- C) .env
-- D) compose.yaml
+- A) Fine-tuning, because it updates instantly
+- B) RAG, because you update documents without retraining
+- C) Neither
+- D) Both are identical
 
-### Q8. What does pydantic-settings do when a required env var is missing?
+### Q8. What should happen when the copilot is not sure?
 
-- A) Generates a random value
-- B) Raises a validation error at startup
-- C) Ignores it
-- D) Uses None silently
+- A) Crash
+- B) Hand over to a human with a summary
+- C) Ask the user to search Google
+- D) Guess
 
-### Q9. Why include the known Same Day policy gap in the runbook?
+### Q9. Why include a cost table per provider?
 
-- A) To hide it
-- B) It is not needed
-- C) So the operations team knows the warning is expected until the customer decides
-- D) To blame the customer
+- A) It replaces evals
+- B) Providers require it
+- C) The customer must choose a provider with known cost
+- D) To look busy
 
-### Q10. Which is the best evidence of a working delivery?
+### Q10. A CISO asks where chat data goes. You answer with:
 
-- A) A long README
-- B) A fresh clone starts with one command and tests pass
-- C) Many commits
-- D) It works on my laptop
+- A) A promise
+- B) The data-flow diagram, provider data terms, retention and masking rules
+- C) The code only
+- D) "It's fine"
 
 ## Hands-on practical
 
-### Capstone 2 acceptance test
+### Capstone 3 acceptance test
 
-Run the Capstone 2 acceptance checklist from `capstones/capstone-2/README.md` on a fresh clone and record the results in `docs/acceptance.md`.
+Run the acceptance checklist in `capstones/capstone-3/README.md` from a fresh clone and record evidence in `docs/acceptance.md`.
 
 **Steps:**
 
-1. Fresh clone into /tmp.
-2. `cp .env.example .env`, then `make up && make load`.
-3. Run every acceptance command and paste the output.
-4. Mark each requirement as Pass or Fail and fix any Fail.
+1. Fresh clone, start Capstone 2 and the copilot.
+2. Run `python evals/run.py`.
+3. Run the 5 demo scenarios.
+4. Record pass/fail with output.
 
 **Check:**
 
@@ -95,4 +95,4 @@ Run the Capstone 2 acceptance checklist from `capstones/capstone-2/README.md` on
 cat docs/acceptance.md
 ```
 
-**Pass when:** Every requirement in the capstone brief is marked Pass with real command output.
+**Pass when:** All must-have requirements pass with evidence.

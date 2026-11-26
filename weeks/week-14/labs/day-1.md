@@ -1,27 +1,47 @@
-# Week 14 · Day 1 (Monday) — Embeddings and cosine similarity by hand
+# Week 14 · Day 1 (Monday) — Your first Lambda function
 
-**Goal:** See that similar meaning gives similar vectors.
+**Goal:** Deploy a Python function with the CLI and read its logs.
 
-> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
+> 💲 **Cost warning:** Uses your AWS account. A new account on the Free plan gets up to $200 in credits for up to 6 months; the steps here stay inside free allowances or cost a few cents. Always do the clean-up steps. Lambda's always-free allowance covers this lab.
 
 ## Steps
 
-1. In `ai-lab`, `pip install numpy`. Use `embed()` from `llm.py`.
+1. Create `lambda_hello/app.py`:
+   ```python
+   import json
 
-2. Embed 4 sentences: "return a chair", "send back furniture", "reset my password", "refund for a desk".
+   def handler(event, context):
+       name = (event or {}).get("name", "FDE")
+       print(json.dumps({"msg": "hello", "name": name}))
+       return {"statusCode": 200, "body": json.dumps({"hello": name})}
+   ```
 
-3. Write `cosine(a, b) = a·b / (|a| |b|)` with numpy. Print the 4×4 similarity table.
+2. Create an execution role `fde-lambda-basic` with the managed policy `AWSLambdaBasicExecutionRole` (console is fine).
 
-4. Check the vector length: `len(vec)` (768 for nomic-embed-text).
+3. Deploy:
+   ```bash
+   cd lambda_hello && zip fn.zip app.py
+   aws lambda create-function --function-name fde-hello --runtime python3.12 \
+     --handler app.handler --zip-file fileb://fn.zip \
+     --role arn:aws:iam::<ACCOUNT_ID>:role/fde-lambda-basic
+   ```
+
+4. Invoke: `aws lambda invoke --function-name fde-hello --payload '{"name":"Ana"}' --cli-binary-format raw-in-base64-out out.json && cat out.json`.
+
+5. Read logs: `aws logs tail /aws/lambda/fde-hello --since 10m`.
 
 ## Check that it works
 
 ```bash
-python similarity.py
+aws lambda invoke --function-name fde-hello --payload '{"name":"Ana"}' --cli-binary-format raw-in-base64-out /dev/stdout
 ```
 
-**Expected result:** "return a chair" is closer to "send back furniture" and "refund for a desk" than to "reset my password".
+**Expected result:** `{"statusCode": 200, "body": "{\"hello\": \"Ana\"}"}` followed by invocation metadata.
 
-**Done when:** Your table shows the expected ordering.
+## Clean-up
+
+- `aws lambda delete-function --function-name fde-hello` at the end of the week (or keep it for lab 3).
+
+**Done when:** The function runs and its log line is in CloudWatch.
 
 [← Back to week 14](../README.md)

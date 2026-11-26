@@ -1,41 +1,45 @@
-# Week 08 · Day 3 (Wednesday) — CTEs for readable analysis
+# Week 08 · Day 3 (Wednesday) — Index in Chroma and search
 
-**Goal:** Build a multi-step answer with CTEs.
+**Goal:** Store chunk embeddings and run top-k search.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Free with Ollama on your computer. Optional: Gemini API free tier (rate-limited; free-tier prompts may be used to improve Google products, so never send real customer data). Optional Bedrock steps cost money.
 
 ## Steps
 
-1. Order totals, then top customers:
-   ```sql
-   WITH order_totals AS (
-     SELECT o.order_id, o.customer_id, o.status,
-            SUM(p.unit_price * oi.quantity * (1 - oi.discount)) AS total
-     FROM orders o
-     JOIN order_items oi ON oi.order_id = o.order_id
-     JOIN products p ON p.product_id = oi.product_id
-     GROUP BY o.order_id
-   ),
-   customer_revenue AS (
-     SELECT customer_id, ROUND(SUM(total), 2) AS revenue, COUNT(*) AS orders
-     FROM order_totals WHERE status <> 'Cancelled'
-     GROUP BY customer_id
-   )
-   SELECT * FROM customer_revenue ORDER BY revenue DESC LIMIT 3;
+1. `pip install chromadb`.
+
+2. Create `index.py`:
+   ```python
+   import chromadb
+   from chunker import load_chunks
+   from llm import embed
+
+   client = chromadb.PersistentClient(path="chroma_db")
+   col = client.get_or_create_collection("brightline_kb", metadata={"hnsw:space": "cosine"})
+   chunks = load_chunks()
+   col.upsert(ids=[c["id"] for c in chunks],
+              documents=[c["text"] for c in chunks],
+              metadatas=[{"doc": c["doc"], "title": c["title"]} for c in chunks],
+              embeddings=embed([c["text"] for c in chunks]))
+   print(col.count())
    ```
 
-2. Add a third CTE that joins `customers` to show the name and segment.
+3. Create `search.py` that embeds a question and calls `col.query(query_embeddings=[q], n_results=3)`. Print doc, distance and text.
 
-3. Write a CTE that counts orders above $5,000 (these need an Approver for Corporate accounts, see `b2b-onboarding.md`).
+4. Try: "Can I get Same Day delivery in Boston?" and "How long is the phone warranty?".
 
 ## Check that it works
 
 ```bash
-sqlite3 ~/fde/repo/data/shop.db < top_customers.sql   # your CTE query saved in a file
+python index.py && python search.py "How long is the phone warranty?"
 ```
 
-**Expected result:** Customer 572 (38510.89), 308 (37871.18), 332 (33624.14). 409 orders are above $5,000.
+**Expected result:** The chunk count, then `warranty.md` as the first result.
 
-**Done when:** Your CTE query gives the top 3 customers and the count of large orders.
+## Clean-up
+
+- `rm -rf chroma_db` removes the local index (you can rebuild it any time).
+
+**Done when:** Both test questions return the right document first.
 
 [← Back to week 08](../README.md)

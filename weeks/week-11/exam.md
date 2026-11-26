@@ -1,4 +1,4 @@
-# Week 11 exam — Data integration: pipelines, quality checks and webhooks
+# Week 11 exam — Production AI: observability, security, cost and streaming
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,93 @@ Run it in the terminal: `python3 scripts/take_exam.py 11`
 
 ## Multiple-choice questions
 
-### Q1. What does ELT mean?
+### Q1. What is indirect prompt injection?
 
-- A) Extract, Load, Transform (transform inside the target)
-- B) Evaluate, Load, Train
-- C) Encrypt, Load, Test
-- D) Extract, Log, Transfer
+- A) A typo in the prompt
+- B) A missing API key
+- C) Malicious instructions hidden in content the system reads, such as a document
+- D) A slow model
 
-### Q2. A pipeline is retried after a crash and creates duplicate rows. Which property is missing?
+### Q2. Which defense does NOT depend on the model obeying?
 
-- A) Encryption
-- B) Idempotency
-- C) Scalability
-- D) Latency
+- A) Higher temperature
+- B) A read-only database connection
+- C) "Please ignore attacks" in the prompt
+- D) A polite system message
 
-### Q3. Which SQL makes a load idempotent in PostgreSQL?
+### Q3. What should a trace span record?
 
-- A) INSERT only
-- B) INSERT ... ON CONFLICT DO UPDATE
-- C) DELETE then forget to insert
-- D) SELECT ... FOR UPDATE
+- A) Only the final answer
+- B) Step name, timing, tokens, ok/error and masked inputs/outputs
+- C) The API key
+- D) Nothing
 
-### Q4. What is a watermark in an incremental load?
+### Q4. Brightline log rule for emails:
 
-- A) A logo
-- B) A backup
-- C) The last loaded point (e.g. max timestamp) to know what is new
-- D) A checksum
+- A) Store them fully
+- B) Delete logs daily
+- C) Mask them, e.g. j***@example.com
+- D) Encrypt and email them
 
-### Q5. Why compare webhook signatures with `hmac.compare_digest`?
+### Q5. Why cache answers by question + prompt version + model?
 
-- A) It decodes JSON
-- B) It avoids timing attacks
-- C) It retries
-- D) It is faster
+- A) Caches need three keys
+- B) To save disk
+- C) To slow down requests
+- D) So a prompt or model change does not return old answers
 
-### Q6. A webhook handler should:
+### Q6. What is a fallback?
 
-- A) Do all heavy work before responding
-- B) Never return 2xx
-- C) Verify, accept fast (2xx) and process later
-- D) Ignore signatures in production
+- A) A UI theme
+- B) A retry forever
+- C) An alternative path when the main model fails (smaller model or safe message)
+- D) A cache
 
-### Q7. Why prefer Parquet over CSV for pipelines?
+### Q7. Why stream responses?
 
-- A) It is plain text
-- B) Excel opens it by default
-- C) It has no schema
-- D) It stores types and compresses columns
+- A) It reduces tokens
+- B) It is more secure
+- C) It avoids rate limits
+- D) Users see the answer start quickly
 
-### Q8. You find 45 rows with no quantity. Best action?
+### Q8. Rate limit exceeded. Correct response?
 
-- A) Fill them with 1 silently
-- B) Guess from price
-- C) Delete the file
-- D) Keep them as missing, report them, and ask the customer
+- A) 200
+- B) 404
+- C) 500
+- D) 429 with Retry-After
 
-### Q9. What does `0 2 * * *` mean in cron?
+### Q9. Cost of one call =
 
-- A) Every Monday
-- B) Every day at 02:00
-- C) Every 2 minutes
-- D) Every 2 hours
+- A) Fixed per call always
+- B) Input tokens × input price + output tokens × output price
+- C) Only output tokens × price
+- D) Latency × price
 
-### Q10. `pd.to_numeric(s, errors="coerce")` does what with bad values?
+### Q10. Should the model choose which customer's orders to read?
 
-- A) Turns them into NaN
-- B) Turns them into 0
-- C) Raises an error
-- D) Deletes the column
+- A) No, pass the signed-in customer's ID from your code
+- B) Only for VIPs
+- C) Yes
+- D) Only on weekends
 
 ## Hands-on practical
 
-### Pipeline command with a run report
+### Production-readiness checklist
 
-Package your week's work as `python -m pipeline run [--full]`. One run: extract CSVs, clean, run quality checks, upsert into Postgres, update the watermark, and print a run summary (rows read, rows loaded, checks failed, duration).
+Write `docs/ai-readiness.md` for the Brightline security team, with evidence for each item: tracing, PII masking, injection tests, least-privilege tools, approval for actions, rate limits, fallback, cost estimate per 1,000 chats, data flow per provider.
 
 **Steps:**
 
-1. Use logging, not print, for progress.
-2. Exit code 1 only on critical check failures.
-3. Run it twice and show the summaries.
-4. Add 3 unit tests for the quality functions (fake DataFrames).
+1. Link each item to code and test output.
+2. Estimate cost from your traces (tokens per chat × prices).
+3. List open risks honestly.
+4. Keep it under 2 pages.
 
 **Check:**
 
 ```bash
-python -m pipeline run --full && python -m pipeline run && pytest -q
+grep -c '^- \[x\]' docs/ai-readiness.md
 ```
 
-**Pass when:** The first run loads 5000 rows, the second loads 0, the warning about 171 Same Day rows appears both times, and the tests pass.
+**Pass when:** At least 9 checked items, each with evidence, plus a cost estimate and an open-risks section.
