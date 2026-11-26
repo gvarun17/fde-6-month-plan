@@ -1,4 +1,4 @@
-# Capstone 4 — Support Copilot on AWS (end of Phase 4, week 23)
+# Capstone 4 — Support Copilot on AWS (end of Phase 3, week 17)
 
 ## Problem statement
 

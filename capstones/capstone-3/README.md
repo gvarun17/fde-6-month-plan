@@ -1,4 +1,4 @@
-# Capstone 3 — Brightline Support Copilot (end of Phase 3, week 18)
+# Capstone 3 — Brightline Support Copilot (end of Phase 2, week 12)
 
 ## Problem statement
 

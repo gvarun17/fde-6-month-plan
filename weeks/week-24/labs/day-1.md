@@ -6,7 +6,7 @@
 
 ## Steps
 
-1. Scenario: Brightline's VP of Operations says: "Our support team is drowning. We need AI." Ask a friend to play the VP (give them `data/kb/` and the week 8 Same Day finding), or use an LLM as the role-player with a prompt that hides facts until asked.
+1. Scenario: Brightline's VP of Operations says: "Our support team is drowning. We need AI." Ask a friend to play the VP (give them `data/kb/` and the week 4 Same Day finding), or use an LLM as the role-player with a prompt that hides facts until asked.
 
 2. Prepare 12 open questions (current process, volume, top ticket types, tools, data access, security rules, success metric, budget, timeline, decision maker).
 

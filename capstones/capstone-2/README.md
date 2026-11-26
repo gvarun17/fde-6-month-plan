@@ -1,4 +1,4 @@
-# Capstone 2 — Brightline Integration Service (end of Phase 2, week 12)
+# Capstone 2 — Brightline Integration Service (end of Phase 1, week 6)
 
 ## Problem statement
 
@@ -44,7 +44,7 @@ Python, FastAPI, Pydantic + pydantic-settings, pandas, PostgreSQL, psycopg 3, Do
 
 - Incremental loads with a watermark table, plus a `--full` flag.
 - Idempotency keys on `POST /tickets`.
-- A `pgvector` column ready for Phase 3.
+- A `pgvector` column ready for Phase 2.
 - A GitHub Actions workflow with a Postgres service container for the integration tests.
 
 ## Acceptance checklist

@@ -6,7 +6,7 @@
 
 ## Steps
 
-1. Download the DVA-C03 exam guide from the certification page. Map each task statement to something you built in weeks 19–23 (most of them).
+1. Download the DVA-C03 exam guide from the certification page. Map each task statement to something you built in weeks 13–17 (most of them).
 
 2. Take the free official practice question set. List wrong answers by domain.
 

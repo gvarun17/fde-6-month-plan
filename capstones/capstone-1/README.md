@@ -1,4 +1,4 @@
-# Capstone 1 — Account Health Report CLI (end of Phase 1, week 6)
+# Capstone 1 — Account Health Report CLI (Phase 1, week 3)
 
 ## Problem statement
 
@@ -42,7 +42,7 @@ Python 3.12, standard library (`csv`, `dataclasses`, `argparse`, `logging`), `re
 
 - `--format json` for machine-readable output.
 - Package with `pyproject.toml` so `pip install .` gives a `brightline` command.
-- A GitHub Actions workflow that runs ruff and pytest (week 21 shows how).
+- A GitHub Actions workflow that runs ruff and pytest (week 15 shows how).
 
 ## Acceptance checklist
 

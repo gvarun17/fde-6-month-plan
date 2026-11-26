@@ -6,7 +6,7 @@
 
 ## Why this week matters
 
-You now have four capstones, two certifications and real FDE skills. This week you package them for hiring
+You now have five capstones, two certifications and real FDE skills. This week you package them for hiring
 managers and practise the technical rounds: coding, practical integration, SQL, and AI-assisted coding. Use the
 material in `interview/`.
 
@@ -30,7 +30,7 @@ RAG/agents, AWS"). Then **Projects** (your capstones, with results: "eval gate: 
 
 ### Portfolio that proves skill
 
-Pin 4 repositories. Each README: one-sentence pitch, architecture diagram, demo video/GIF, quickstart, results (evals, cost), design decisions,
+Pin 5 repositories. Each README: one-sentence pitch, architecture diagram, demo video/GIF, quickstart, results (evals, cost), design decisions,
 limits. Clean commit history, green CI badges, no secrets. Hiring managers spend about a minute per profile: make the first screen count.
 
 ### Coding interview patterns
