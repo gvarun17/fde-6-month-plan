@@ -1,4 +1,4 @@
-# Week 05 exam — Python III: modules, classes, tests and command-line tools
+# Week 05 exam — Backend APIs with FastAPI, and Docker
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,94 +6,102 @@ Run it in the terminal: `python3 scripts/take_exam.py 5`
 
 ## Multiple-choice questions
 
-### Q1. What makes a folder a regular Python package?
+### Q1. What creates the `/docs` page in FastAPI?
 
-- A) A `main.py` file
-- B) An `__init__.py` file
-- C) A README
-- D) A `.venv` folder
+- A) You write HTML by hand
+- B) FastAPI generates it from the OpenAPI schema
+- C) pytest
+- D) Uvicorn
 
-### Q2. What does `@dataclass` generate for you?
+### Q2. In `/orders/{order_id}`, `order_id` is a:
 
-- A) A CLI
-- B) `__init__`, `__repr__` and `__eq__`
+- A) Body field
+- B) Path parameter
+- C) Query parameter
+- D) Header
+
+### Q3. A client sends `priority: "P9"` but the model allows `^P[123]$`. FastAPI returns:
+
+- A) 422
+- B) 500
+- C) 200
+- D) 404
+
+### Q4. What is a FastAPI dependency?
+
+- A) A pip package
+- B) A function FastAPI runs before the endpoint, for shared logic
 - C) A database table
-- D) Unit tests
+- D) A test
 
-### Q3. Which file name does pytest find automatically?
+### Q5. Which status code fits a successful POST that creates a ticket?
 
-- A) metrics_check.py
-- B) check.py
-- C) tests.txt
-- D) test_metrics.py
+- A) 200
+- B) 204
+- C) 302
+- D) 201
 
-### Q4. What is `tmp_path` in pytest?
+### Q6. What is the difference between an image and a container?
 
-- A) A slow test
-- B) A fixture that gives a temporary folder
-- C) A config file
-- D) An environment variable
+- A) No difference
+- B) A container is stored in a registry
+- C) An image is a package; a container is a running instance of it
+- D) Images run, containers are files
 
-### Q5. Which log level is for normal progress messages?
+### Q7. What does `-p 8000:8000` do?
 
-- A) DEBUG
-- B) ERROR
-- C) CRITICAL
-- D) INFO
+- A) Maps host port 8000 to container port 8000
+- B) Sets the CPU count
+- C) Sets the password
+- D) Names the container
 
-### Q6. Do type hints stop a program from running with a wrong type?
+### Q8. Why use a volume for PostgreSQL?
 
-- A) Yes, always
-- B) Only for ints
-- C) No, tools check them, Python does not enforce them at run time
-- D) Only in classes
+- A) It is required for networking
+- B) Faster CPU
+- C) The data survives when the container is removed
+- D) It encrypts data
 
-### Q7. `python -m brightline.cli` does what?
+### Q9. Why copy requirements.txt and install before copying the code?
 
-- A) Installs brightline
-- B) Runs the module cli inside package brightline
-- C) Tests brightline
-- D) Deletes cli.py
+- A) Layer caching: code changes do not reinstall packages
+- B) It makes the image smaller
+- C) Docker requires it
+- D) To run tests
 
-### Q8. Why write a test when you fix a bug?
+### Q10. In Compose, how does the API reach the database?
 
-- A) Git requires it
-- B) Tests make code faster
-- C) So the bug cannot come back without a failing test
-- D) To use more files
-
-### Q9. What does `frozen=True` in a dataclass do?
-
-- A) Saves objects to disk
-- B) Makes it faster to import
-- C) Makes objects immutable
-- D) Removes type hints
-
-### Q10. What does `ruff check .` do?
-
-- A) Runs tests
-- B) Formats JSON
-- C) Finds style problems and simple bugs
-- D) Deploys code
+- A) localhost:5432
+- B) It cannot
+- C) By the service name, e.g. db:5432
+- D) Through the internet
 
 ## Hands-on practical
 
-### Top customers feature with tests
+### Account health endpoint + One-command environment
 
-Add `top_customers(orders, n)` to `metrics.py`. It returns the `n` customer IDs with the most orders, as a list of `(customer_id, count)` tuples, sorted by count (high to low) and then by ID (low to high). Add a CLI option `--top N`.
+**Part A — Account health endpoint:** Add `GET /customers/{customer_id}/health` that returns: order count, revenue excluding Cancelled, return count and a health score (reuse your Capstone 1 rules). Protect it with the API key and add 2 tests.
+
+**Part B — One-command environment:** Make your `orders-api` repository start completely with one command from a fresh clone: `docker compose up -d --build`. The loader must run once and the API must answer.
 
 **Steps:**
 
-1. Write the test first with a fake list of 6 orders.
-2. Implement the function with `collections.Counter`.
-3. Add `--top` to the CLI.
-4. Run ruff and pytest. Commit and push.
+1. (A) Write the SQL with CTEs.
+2. (A) Create a `HealthOut` Pydantic model.
+3. (A) Return 404 for unknown customers.
+4. (A) Add tests for 572 and for 999999.
+5. (B) Delete your local stack: `docker compose down -v`.
+6. (B) Clone your repo into `/tmp/fresh` and run the command there.
+7. (B) Wait for the loader to finish. Call `/health` and `/orders/42`.
+8. (B) Document the command in the README.
 
 **Check:**
 
 ```bash
-python -m brightline.cli --top 3
-pytest -q
+# Part A
+pytest -q && curl -s -H 'X-API-Key: s3cret' localhost:8000/customers/572/health
+# Part B
+cd /tmp/fresh/orders-api && docker compose up -d --build && sleep 20 && curl -s localhost:8000/health
 ```
 
-**Pass when:** `--top 3` prints customers 572, 701 and 955 with 13 orders each, and all tests pass.
+**Pass when:** Part A: Customer 572 shows 13 orders and revenue 38510.89; unknown customers return 404; all tests pass. Part B: A fresh clone starts with one command, `/health` returns db ok, and the README explains it.

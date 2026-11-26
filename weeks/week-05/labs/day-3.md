@@ -1,44 +1,44 @@
-# Week 05 · Day 3 (Wednesday) — Unit tests with pytest
+# Week 05 · Day 3 (Wednesday) — Test the API · Install Docker and run your first containers
 
-**Goal:** Test the metrics functions with small, fake data.
+**Goal:** Part A: Cover the happy and error paths with pytest and TestClient. Part B: Install Docker and learn the core commands.
 
-> ✅ **Cost:** Free. This lab uses only free tools on your computer.
+> 💲 **Cost warning:** Docker Desktop is free for personal use, education and small businesses (fewer than 250 employees and less than $10 million revenue). Larger companies need a paid plan. On Linux/WSL you can also install Docker Engine for free.
 
 ## Steps
 
-1. Create `tests/test_metrics.py`:
-   ```python
-   import pytest
-   from brightline.metrics import line_revenue, status_counts
+1. **[Part A — Test the API]** Create `tests/test_api.py` with tests for: health, 401 without key, order 42 (customer 496, total 85.2), 404, 422 for a bad ticket, and 13 orders for customer 572.
 
-   def test_line_revenue_with_discount():
-       assert line_revenue(100, 2, 0.1) == pytest.approx(180.0)
+2. Run `DB_PATH=~/fde/repo/data/shop.db pytest -q`.
 
-   def test_line_revenue_default_discount():
-       assert line_revenue(10, 3) == 30
+3. Add the project to Git with a README (how to run, endpoints, example curl).
 
-   @pytest.fixture
-   def orders():
-       return [{"status": "Delivered"}, {"status": "Delivered"}, {"status": "Cancelled"}]
+4. Push to GitHub as `orders-api`.
 
-   def test_status_counts(orders):
-       assert status_counts(orders) == {"Delivered": 2, "Cancelled": 1}
-   ```
+5. **[Part B — Install Docker and run your first containers]** **Windows:** install Docker Desktop and turn on the WSL 2 backend. **macOS:** install Docker Desktop. **Ubuntu:** follow https://docs.docker.com/engine/install/ubuntu/.
 
-2. Run `pytest -q`. If `status_counts` uses attributes instead of dict keys, adjust the fixture.
+6. Run `docker run hello-world`.
 
-3. Add a test that uses `tmp_path`: write a 3-line CSV, point `read_csv` at it (add an optional `folder` parameter), and check the row count.
+7. Run a container in the background: `docker run -d --name web -p 8080:80 nginx`. Open http://localhost:8080.
 
-4. Make one test fail on purpose (change 180.0 to 181.0). Read the pytest output. Change it back.
+8. Inspect: `docker ps`, `docker logs web`, `docker exec -it web sh` (type `exit` to leave).
+
+9. Stop and remove: `docker stop web && docker rm web`. List images: `docker images`.
 
 ## Check that it works
 
 ```bash
+# Part A
 pytest -q
+# Part B
+docker run --rm hello-world | head -2
 ```
 
-**Expected result:** `4 passed` (or more).
+**Expected result:** Part A: `6 passed`. Part B: `Hello from Docker!`
 
-**Done when:** All tests pass and none of them reads the real data folder.
+## Clean-up
+
+- `docker rm -f web` if it still runs. `docker image prune` removes unused images.
+
+**Done when:** Part A: Six tests pass and the repo is on GitHub. Part B: You ran, inspected, stopped and removed a container.
 
 [← Back to week 05](../README.md)

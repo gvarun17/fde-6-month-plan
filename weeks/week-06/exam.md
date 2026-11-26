@@ -1,4 +1,4 @@
-# Week 06 exam — HTTP, REST APIs and Capstone 1
+# Week 06 exam — Data integration pipelines and Capstone 2
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,92 +6,102 @@ Run it in the terminal: `python3 scripts/take_exam.py 6`
 
 ## Multiple-choice questions
 
-### Q1. Which method is used to read data without changing it?
+### Q1. What does ELT mean?
 
-- A) PATCH
-- B) POST
-- C) DELETE
-- D) GET
+- A) Evaluate, Load, Train
+- B) Extract, Load, Transform (transform inside the target)
+- C) Extract, Log, Transfer
+- D) Encrypt, Load, Test
 
-### Q2. A call returns `401`. What is the most likely cause?
+### Q2. A pipeline is retried after a crash and creates duplicate rows. Which property is missing?
 
-- A) Too many requests
-- B) Missing or wrong authentication
-- C) The server crashed
-- D) The resource moved
+- A) Latency
+- B) Idempotency
+- C) Scalability
+- D) Encryption
 
-### Q3. Which status codes should a client usually retry?
+### Q3. Which SQL makes a load idempotent in PostgreSQL?
 
-- A) 400 and 404
-- B) 200 and 201
-- C) 401 and 403
-- D) 429 and 503
+- A) INSERT only
+- B) SELECT ... FOR UPDATE
+- C) DELETE then forget to insert
+- D) INSERT ... ON CONFLICT DO UPDATE
 
-### Q4. Why set `timeout=10` in requests?
+### Q4. What is a watermark in an incremental load?
 
-- A) It is required by HTTP
-- B) So a slow server cannot block your program forever
-- C) To retry
-- D) To make calls faster
+- A) A checksum
+- B) The last loaded point (e.g. max timestamp) to know what is new
+- C) A backup
+- D) A logo
 
-### Q5. Where should an API key live?
+### Q5. Why compare webhook signatures with `hmac.compare_digest`?
 
-- A) In the code
-- B) In the URL of a shared link
-- C) In an environment variable or secret manager
-- D) In a public README
+- A) It is faster
+- B) It retries
+- C) It decodes JSON
+- D) It avoids timing attacks
 
-### Q6. What does pagination solve?
+### Q6. Where should the database password live in a twelve-factor app?
 
-- A) Encryption
-- B) Authentication
-- C) Large result sets split into pages
-- D) Slow DNS
+- A) In the code with a comment
+- B) In the README
+- C) In environment variables (or a secret manager)
+- D) In the Dockerfile
 
-### Q7. What does `r.raise_for_status()` do?
+### Q7. What is `.env.example` for?
 
-- A) Raises an HTTPError for 4xx/5xx codes
-- B) Prints the status
-- C) Converts to JSON
-- D) Retries the call
+- A) A committed template of variable names with fake values
+- B) Docker builds
+- C) Logs
+- D) Real secrets
 
-### Q8. What is exponential backoff?
+### Q8. What is the main difference between unit and integration tests?
 
-- A) Using HTTP/2
-- B) Waiting longer after each failed attempt (1s, 2s, 4s...)
-- C) Compressing data
-- D) Sending requests in parallel
+- A) There is no difference
+- B) Integration tests check parts working together with real dependencies
+- C) Integration tests never use databases
+- D) Unit tests are slower
 
-### Q9. Why mock an API in unit tests?
+### Q9. Why run the pipeline as a one-off Compose service?
 
-- A) To hide bugs
-- B) To save disk space
-- C) To test faster and without the network
-- D) Because APIs are illegal in tests
+- A) It runs, finishes, and can be re-run on demand
+- B) To expose a port
+- C) It must run forever
+- D) Compose requires it
 
-### Q10. Which header usually carries a bearer token?
+### Q10. A good runbook is written for:
 
-- A) Content-Type
-- B) Accept
-- C) Authorization
-- D) User-Agent
+- A) The original developer only
+- B) Sales
+- C) An on-call engineer who does not know the system
+- D) Auditors only
 
 ## Hands-on practical
 
-### Resilient rate client
+### Pipeline command with a run report + Capstone 2 acceptance test
 
-Write `fetch_rate(currency, session)` that calls the FX API through `get_json`, and three offline tests: success, a 503 then success (retry works), and a 400 (no retry, error raised).
+**Part A — Pipeline command with a run report:** Package your week's work as `python -m pipeline run [--full]`. One run: extract CSVs, clean, run quality checks, upsert into Postgres, update the watermark, and print a run summary (rows read, rows loaded, checks failed, duration).
+
+**Part B — Capstone 2 acceptance test:** Run the Capstone 2 acceptance checklist from `capstones/capstone-2/README.md` on a fresh clone and record the results in `docs/acceptance.md`.
 
 **Steps:**
 
-1. Use a fake session object whose `.get()` returns prepared fake responses.
-2. Patch `time.sleep` so tests do not wait.
-3. Assert how many times `.get()` was called.
+1. (A) Use logging, not print, for progress.
+2. (A) Exit code 1 only on critical check failures.
+3. (A) Run it twice and show the summaries.
+4. (A) Add 3 unit tests for the quality functions (fake DataFrames).
+5. (B) Fresh clone into /tmp.
+6. (B) `cp .env.example .env`, then `make up && make load`.
+7. (B) Run every acceptance command and paste the output.
+8. (B) Mark each requirement as Pass or Fail and fix any Fail.
 
 **Check:**
 
 ```bash
-pytest -q tests/test_http.py
+# Part A
+python -m pipeline run --full && python -m pipeline run && pytest -q
+# Part B
+cat docs/acceptance.md
 ```
 
-**Pass when:** 3 tests pass in under 2 seconds with the network turned off.
+**Pass when:** Part A: The first run loads 5000 rows, the second loads 0, the warning about 171 Same Day rows appears both times, and the tests pass. Part B: Every requirement in the capstone brief is marked Pass with real command output.

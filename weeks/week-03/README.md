@@ -1,110 +1,189 @@
-# Week 03 — Python I: values, decisions and loops
+# Week 03 — Python packages and tests, HTTP APIs, and Capstone 1
 
-**Phase:** Phase 1 — Engineering foundations (weeks 1–6)  
+**Phase:** Phase 1 — Engineering, data and backend foundations (weeks 1–6, intensive)  
 **Dates:** Mon 14 Dec 2026 to Sun 20 Dec 2026  
 **Time:** Mon–Fri 4 h/day (about 1.5 h study + 2.5 h lab). Sat 6 h (exam + practical + review). Sun 6 h (catch-up, capstone, rest).
 
 ## Why this week matters
 
-Python is the main language in FDE job posts. You use it to connect systems, clean customer data,
-call AI models and write small tools fast. This week you write your first programs. You learn how a
-program stores values, makes decisions and repeats work. Every later week builds on these basics.
+At a customer site you deliver tools that other people run and maintain. They must be organized,
+tested and easy to use. This week you turn scripts into a small package with classes, automated tests,
+a command-line interface and logging. Interviewers for FDE roles check that you write clean, tested,
+production-style code, not only scripts that work once.
+
+Most FDE work is integration: you connect the product to the customer's systems through APIs.
+You must understand HTTP, read API documentation, authenticate, handle errors, rate limits and pagination,
+and write a client that does not break when the network is slow. This week ends with Capstone 1:
+an account-health report tool that combines customer data with a live API.
 
 ## Learning objectives
 
 At the end of this week, you can:
 
-- Run Python in the interactive shell (REPL) and as a script file.
-- Use variables and the basic types: int, float, str and bool.
-- Format output with f-strings and read input from the user and from the command line.
-- Write decisions with if / elif / else and comparison operators.
-- Repeat work with for and while loops, and use range().
-- Read a Python error message (traceback) and fix the bug.
+- Organize code into modules and a package and run it with `python -m`.
+- Model data with classes and `@dataclass`, and add type hints.
+- Write and run unit tests with pytest, including fixtures and `tmp_path`.
+- Build a command-line tool with argparse and use the logging module.
+- Debug with breakpoints in VS Code and lint code with ruff.
+- Explain HTTP requests and responses: method, URL, headers, body and status code.
+- Call REST APIs with curl and with Python `requests`.
+- Use query parameters, pagination and authentication headers.
+- Add timeouts, retries with backoff, and clear error handling to an API client.
+- Mock an API in tests so tests run without the network.
+- Ship Capstone 1: a tested CLI that produces a Markdown report.
 
 ## Study content
 
-### What a program is
+### Modules and packages
 
-A **program** is a list of instructions. Python reads the instructions from top to bottom.
-You can run Python in two ways. The **REPL** (type `python3`) runs one line at a time. It is good for tests.
-A **script** is a `.py` file that you run with `python3 file.py`. Scripts are for real work.
+A **module** is one `.py` file. A **package** is a folder of modules with an `__init__.py` file.
+`from brightline.metrics import revenue_by_category` imports one function. Run a module of a package with
+`python -m brightline.cli`. A clear layout: `brightline/` (code), `tests/` (tests), `pyproject.toml` (project info).
 
-### Variables and types
+### Classes and dataclasses
 
-A **variable** is a name for a value: `price = 19.99`. The value has a **type**.
-`int` is a whole number (`5`). `float` is a decimal number (`19.99`). `str` is text (`"Standard"`).
-`bool` is `True` or `False`. Use `type(x)` to see the type. Convert with `int("5")`, `float("2.5")`, `str(10)`.
-Text from a file or from the user is always `str`. You must convert it before you calculate.
+A **class** groups data and the functions that work on that data (methods). An **object** is one instance.
+`@dataclass` writes the boring parts for you (`__init__`, `__repr__`, `==`).
+Example: `@dataclass class Order: order_id: int; status: str; ship_mode: str`.
+Use classes when data has clear fields and rules. Use plain functions for simple steps.
 
-### Strings and f-strings
+### Type hints
 
-A **string** is text in quotes. Useful methods: `.strip()` removes spaces, `.lower()` and `.upper()`
-change case, `.split(",")` cuts text into a list, `.replace("$", "")` replaces text.
-An **f-string** puts values into text: `f"Total: {total:.2f}"` prints the total with 2 decimals.
+**Type hints** say what types a function expects and returns: `def total(items: list[float]) -> float:`.
+Python does not enforce them at run time, but editors and tools (mypy, pyright) use them to find bugs early.
+They also document your code for the next engineer.
 
-### Decisions
+### Testing with pytest
 
-`if` runs a block only when a test is `True`. `elif` tests another case. `else` runs when no test is true.
-Comparison operators: `==`, `!=`, `<`, `<=`, `>`, `>=`. Join tests with `and`, `or`, `not`.
-Python uses **indentation** (4 spaces) to show which lines belong to a block. Wrong indentation is an error.
+A **unit test** checks one small piece of code. With **pytest**, write functions named `test_...` in files
+named `test_*.py`, and use plain `assert`. Run `pytest -q`. A **fixture** gives test data to many tests.
+`tmp_path` is a built-in fixture with a temporary folder, so tests never touch real customer files.
+Write a test for each bug that you fix, so the bug cannot come back.
 
-### Loops
+### CLI tools and logging
 
-A `for` loop repeats once for each item: `for line in lines:`. `range(5)` gives 0, 1, 2, 3, 4.
-A `while` loop repeats while a test is true. Use `break` to stop a loop early and `continue` to skip to
-the next item. Make sure a `while` loop can end, or the program never stops (press `Ctrl+C`).
+**argparse** reads command-line options: `--status Cancelled`, `--limit 5`. It creates `--help` for free.
+**logging** is better than `print` for tools: it has levels (`DEBUG`, `INFO`, `WARNING`, `ERROR`) and can write
+to files. Print the result for the user. Log what the program does for the engineer.
 
-### Errors and tracebacks
+### Debugging and linting
 
-When Python cannot continue, it prints a **traceback**. Read it from the **bottom**. The last line gives the
-error type and message, for example `ValueError: could not convert string to float: 'two'`.
-The lines above show the file and the line number. Common types: `SyntaxError`, `NameError` (unknown name),
-`TypeError` (wrong type), `ValueError` (wrong value), `IndexError`, `KeyError`, `FileNotFoundError`.
+A **breakpoint** stops the program on a line so you can see the values of variables. In VS Code, click left of the
+line number, then press F5. In the terminal, put `breakpoint()` in the code. A **linter** such as **ruff** finds
+unused imports, bad names and simple bugs. `ruff format` makes the code style consistent.
+
+### HTTP in one page
+
+A client sends a **request**. A server sends back a **response**. A request has a **method** (`GET` reads,
+`POST` creates, `PUT`/`PATCH` changes, `DELETE` removes), a **URL**, **headers** (extra information such as
+`Authorization` and `Content-Type`) and sometimes a **body** (often JSON). A response has a **status code**,
+headers and a body. HTTPS is HTTP with encryption (TLS).
+
+### Status codes
+
+`2xx` means success (`200 OK`, `201 Created`, `204 No Content`). `3xx` means redirect.
+`4xx` means the client made a mistake: `400` bad request, `401` not authenticated, `403` not allowed,
+`404` not found, `422` validation error, `429` too many requests. `5xx` means the server failed (`500`, `502`, `503`).
+Retry only on `429` and some `5xx` codes, never on `400` or `401`.
+
+### REST and JSON APIs
+
+A **REST API** uses URLs for resources (`/orders/42`) and HTTP methods for actions.
+**Query parameters** filter or page results: `?per_page=5&page=2`. **Pagination** splits large results into pages;
+the API tells you the next page in the body or in a `Link` header. **Rate limits** cap how many calls you can make;
+headers such as `X-RateLimit-Remaining` or `Retry-After` tell you the state.
+
+### Authentication
+
+APIs must know who calls them. Common methods: an **API key** in a header (`X-API-Key: ...`), a **bearer token**
+(`Authorization: Bearer ...`), and **OAuth 2.0**, where a user grants an app limited access and the app gets a token.
+Keep secrets in **environment variables** or a secret manager, never in code or Git. Read them with `os.environ`.
+
+### Reliable clients
+
+The network fails. Always set a **timeout** (`requests.get(url, timeout=10)`). Check the status with
+`raise_for_status()`. **Retry with exponential backoff** (wait 1 s, 2 s, 4 s) for temporary errors.
+Make calls **idempotent** when you can, so a retry does not create duplicates. In tests, **mock** the API
+(replace the network call with a fake) so the tests are fast and stable.
 
 ## Diagrams
 
-### How Python runs a script
+### Package layout
 
 ```mermaid
-flowchart TD
-  A["python3 shipping_fee.py Standard 300"] --> B["Read arguments (sys.argv)"]
-  B --> C{"mode == 'Standard'?"}
-  C -- yes --> D{"total > 250?"}
-  D -- yes --> E["fee = 0"]
-  D -- no --> F["fee = 9.95"]
-  C -- no --> G["look up other modes"]
-  E --> H["print(f'Fee: {fee:.2f}')"]
-  F --> H
-  G --> H
+graph TD
+  R["brightline-tools/"] --> P["brightline/ (package)"]
+  R --> T["tests/"]
+  R --> Y["pyproject.toml"]
+  P --> I["__init__.py"]
+  P --> D["data.py — load CSV into dataclasses"]
+  P --> M["metrics.py — pure functions"]
+  P --> C["cli.py — argparse + logging"]
+  T --> TM["test_metrics.py"]
+  T --> TD["test_data.py"]
 ```
 
-### A for loop over file lines
+### Test-driven bug fix loop
 
 ```mermaid
 flowchart LR
-  A["open file"] --> B["skip header"]
-  B --> C["next line"]
-  C --> D{"line exists?"}
-  D -- yes --> E["split by comma, test status"] --> F["count += 1 if Cancelled"] --> C
-  D -- no --> G["print count"]
+  A["Bug report"] --> B["Write a failing test"] --> C["Fix the code"] --> D["pytest -q: all pass"] --> E["Commit test + fix"]
+```
+
+### Request and response
+
+```mermaid
+sequenceDiagram
+  participant C as Client (your code)
+  participant S as API server
+  C->>S: GET /latest?from=USD&to=EUR (headers: Accept, User-Agent)
+  S-->>C: 200 OK + JSON body {"rates": {"EUR": 0.9}}
+  C->>S: GET /orgs/x/repos?page=99
+  S-->>C: 429 Too Many Requests (Retry-After: 30)
+  Note over C: wait, then retry with backoff
+```
+
+### Capstone 1 architecture
+
+```mermaid
+flowchart LR
+  A["orders.csv / customers.csv / order_items.csv"] --> B["brightline.data"]
+  B --> C["brightline.metrics (account health)"]
+  D["Frankfurter FX API"] -->|requests + retry| E["brightline.fx"]
+  C --> F["brightline.report (Markdown)"]
+  E --> F
+  F --> G["reports/account-health.md"]
 ```
 
 ## Resources (free, official docs first)
 
-- [The Python Tutorial (official)](https://docs.python.org/3/tutorial/) — sections 3 and 4
-- [Python docs: Built-in types (str methods)](https://docs.python.org/3/library/stdtypes.html#string-methods)
-- [Python docs: Errors and exceptions](https://docs.python.org/3/tutorial/errors.html)
-- [VS Code: Python tutorial](https://code.visualstudio.com/docs/python/python-tutorial)
-- [Automate the Boring Stuff with Python (free online)](https://automatetheboringstuff.com/) — chapters 1–3
+- [Python Tutorial: Modules](https://docs.python.org/3/tutorial/modules.html)
+- [Python Tutorial: Classes](https://docs.python.org/3/tutorial/classes.html)
+- [Python docs: dataclasses](https://docs.python.org/3/library/dataclasses.html)
+- [pytest: Get started](https://docs.pytest.org/en/stable/getting-started.html)
+- [Python docs: argparse tutorial](https://docs.python.org/3/howto/argparse.html)
+- [Python docs: Logging HOWTO](https://docs.python.org/3/howto/logging.html)
+- [Ruff documentation](https://docs.astral.sh/ruff/)
+- [MDN: An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview)
+- [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+- [Requests: Quickstart](https://requests.readthedocs.io/en/latest/user/quickstart/)
+- [GitHub REST API: Using pagination](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api)
+- [GitHub REST API: Rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
+- [Frankfurter (free FX rates API, no key)](https://frankfurter.dev/)
+- [curl manual](https://curl.se/docs/manual.html)
 
 ## Plan for the week
 
 | Day | Lab | File |
 |---|---|---|
-| Monday | REPL and your first script | [labs/day-1.md](labs/day-1.md) |
-| Tuesday | Types, conversion and f-strings | [labs/day-2.md](labs/day-2.md) |
-| Wednesday | Decisions: the shipping fee rules | [labs/day-3.md](labs/day-3.md) |
-| Thursday | Loops over a customer file | [labs/day-4.md](labs/day-4.md) |
-| Friday | Read tracebacks and fix bugs | [labs/day-5.md](labs/day-5.md) |
+| Monday | Create the brightline package · Model the data with dataclasses | [labs/day-1.md](labs/day-1.md) |
+| Tuesday | Unit tests with pytest · A command-line tool with logging | [labs/day-2.md](labs/day-2.md) |
+| Wednesday | Debug and lint · HTTP with curl | [labs/day-3.md](labs/day-3.md) |
+| Thursday | Call an API from Python · Query parameters, pagination and retries | [labs/day-4.md](labs/day-4.md) |
+| Friday | Capstone 1 (parts 1 and 2) | [labs/day-5.md](labs/day-5.md) |
 | Saturday | Weekly exam + practical | [exam.md](exam.md) — run `python3 scripts/take_exam.py 3` |
 | Sunday | Catch-up, notes, capstone work | [../../tracker/progress.md](../../tracker/progress.md) |
+
+## Notes
+
+- **Intensive week.** This week holds two weeks of the original plan. Each day has a Part A and a Part B (about 5 hours together). Use Sunday for overflow, and skip the optional reading in the resources if you run late.

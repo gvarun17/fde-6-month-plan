@@ -4,68 +4,68 @@ Do not read this file before you take the exam.
 
 ## Answers
 
-### Q1 — Answer: D
+### Q1 — Answer: B
 
-**Which method is used to read data without changing it?** → GET
+**What does ELT mean?** → Extract, Load, Transform (transform inside the target)
 
-GET should be safe and change nothing on the server.
+ELT loads raw data first and transforms in the warehouse.
 
 ### Q2 — Answer: B
 
-**A call returns `401`. What is the most likely cause?** → Missing or wrong authentication
+**A pipeline is retried after a crash and creates duplicate rows. Which property is missing?** → Idempotency
 
-401 means not authenticated. 403 means authenticated but not allowed.
+Idempotent loads give the same result when repeated.
 
 ### Q3 — Answer: D
 
-**Which status codes should a client usually retry?** → 429 and 503
+**Which SQL makes a load idempotent in PostgreSQL?** → INSERT ... ON CONFLICT DO UPDATE
 
-429 and some 5xx codes are temporary. 4xx client errors will fail again.
+Upserts insert or update by key.
 
 ### Q4 — Answer: B
 
-**Why set `timeout=10` in requests?** → So a slow server cannot block your program forever
+**What is a watermark in an incremental load?** → The last loaded point (e.g. max timestamp) to know what is new
 
-Without a timeout, requests can wait indefinitely.
+The next run loads rows after the watermark.
 
-### Q5 — Answer: C
+### Q5 — Answer: D
 
-**Where should an API key live?** → In an environment variable or secret manager
+**Why compare webhook signatures with `hmac.compare_digest`?** → It avoids timing attacks
 
-Secrets must stay out of code and Git.
+Constant-time comparison does not leak information through timing.
 
 ### Q6 — Answer: C
 
-**What does pagination solve?** → Large result sets split into pages
+**Where should the database password live in a twelve-factor app?** → In environment variables (or a secret manager)
 
-The client requests page after page.
+Config, including secrets, comes from the environment.
 
 ### Q7 — Answer: A
 
-**What does `r.raise_for_status()` do?** → Raises an HTTPError for 4xx/5xx codes
+**What is `.env.example` for?** → A committed template of variable names with fake values
 
-It turns an error status into an exception.
+It documents the needed settings without leaking secrets.
 
 ### Q8 — Answer: B
 
-**What is exponential backoff?** → Waiting longer after each failed attempt (1s, 2s, 4s...)
+**What is the main difference between unit and integration tests?** → Integration tests check parts working together with real dependencies
 
-It reduces load on a struggling server.
+Unit = one piece with fakes; integration = real parts together.
 
-### Q9 — Answer: C
+### Q9 — Answer: A
 
-**Why mock an API in unit tests?** → To test faster and without the network
+**Why run the pipeline as a one-off Compose service?** → It runs, finishes, and can be re-run on demand
 
-Mocked tests are fast, stable and repeatable.
+Batch jobs start, do work and exit.
 
 ### Q10 — Answer: C
 
-**Which header usually carries a bearer token?** → Authorization
+**A good runbook is written for:** → An on-call engineer who does not know the system
 
-`Authorization: Bearer <token>`.
+Clear steps for someone new, under pressure.
 
 ## Practical — how to grade it
 
-Grade with these checks: the success test calls `.get` once; the 503 test calls it twice and returns data;
-the 400 test raises `requests.HTTPError` after exactly one call. `time.sleep` must be patched (for example
-`monkeypatch.setattr(time, "sleep", lambda s: None)`). Full marks when all three pass offline.
+**Part A:** Pass when: idempotent (5000 distinct rows after both runs), the incremental run loads 0, summaries print counts and duration, the warning is visible, and the 3 tests pass without a database.
+
+**Part B:** All must-have requirements in capstones/capstone-2/README.md must be Pass. Stretch goals are optional. Clean up with `make down` (and `docker compose down -v`).

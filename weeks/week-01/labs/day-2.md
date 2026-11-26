@@ -1,43 +1,61 @@
-# Week 01 · Day 2 (Tuesday) — Move around and manage files
+# Week 01 · Day 2 (Tuesday) — Read CSV files from the terminal · Answer data questions with pipes
 
-**Goal:** Create the course folder tree and practise the core file commands.
+**Goal:** Part A: Unzip this course repository and inspect a CSV file with read-only commands. Part B: Use `cut`, `sort`, `uniq`, `grep` and pipes to count values in a CSV file.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Show where you are: `pwd`.
-
-2. Go to your home folder and make the course folders:
+1. **[Part A — Read CSV files from the terminal]** Move the course zip into `~/fde`. On WSL, Windows files are under `/mnt/c/Users/<you>/Downloads`. Example:
    ```bash
-   cd ~
-   mkdir -p fde/notes fde/projects fde/scratch
-   ls fde
+   cp /mnt/c/Users/<you>/Downloads/fde-6-month-plan.zip ~/fde/
    ```
 
-3. Create an empty file: `touch fde/notes/week-01.md`.
-
-4. Copy, rename and delete:
+2. Install unzip if needed (`sudo apt install -y unzip`), then:
    ```bash
    cd ~/fde
-   cp notes/week-01.md scratch/test.md
-   mv scratch/test.md scratch/renamed.md
-   ls scratch
-   rm scratch/renamed.md
+   unzip fde-6-month-plan.zip
+   mv fde-6-month-plan repo
+   cd repo
+   ls
    ```
 
-5. Use `ls -la` to see hidden files and sizes. Use `cd ..` to go up one folder.
+3. Look at the first 5 lines of a file: `head -5 data/orders.csv`.
 
-6. Open the notes file in VS Code: `code notes/week-01.md`. Write three commands you learned today. Save.
+4. Look at the last 3 lines: `tail -3 data/orders.csv`.
+
+5. Count lines: `wc -l data/orders.csv`. Remember: one line is the header.
+
+6. Page through a long file with `less data/customers.csv`. Press `q` to quit.
+
+7. **[Part B — Answer data questions with pipes]** See the header with column numbers:
+   ```bash
+   head -1 data/orders.csv | tr ',' '\n' | cat -n
+   ```
+   Column 5 is `ship_mode`. Column 6 is `status`.
+
+8. Count orders by ship mode:
+   ```bash
+   tail -n +2 data/orders.csv | cut -d, -f5 | sort | uniq -c | sort -rn
+   ```
+
+9. Find cancelled orders: `grep -c Cancelled data/orders.csv`.
+
+10. Save a result to a file: `tail -n +2 data/orders.csv | cut -d, -f6 | sort | uniq -c > ~/fde/notes/status_counts.txt`.
+
+11. Show the file: `cat ~/fde/notes/status_counts.txt`.
 
 ## Check that it works
 
 ```bash
-ls ~/fde
+# Part A
+cd ~/fde/repo && wc -l data/orders.csv data/customers.csv
+# Part B
+tail -n +2 data/orders.csv | cut -d, -f5 | sort | uniq -c | sort -rn
 ```
 
-**Expected result:** `notes  projects  scratch` (order can be different).
+**Expected result:** Part A: `5001 data/orders.csv` and `1001 data/customers.csv` (5,000 orders and 1,000 customers plus one header line each). Part B: `3058 Standard`, `971 Second Class`, `723 First Class`, `248 Same Day`.
 
-**Done when:** The three folders exist and `notes/week-01.md` has your notes.
+**Done when:** Part A: You can show the header, the first rows and the row count of any CSV file. Part B: Your counts match the expected result and `status_counts.txt` shows 4489 Delivered, 311 Shipped and 200 Cancelled.
 
 [← Back to week 01](../README.md)

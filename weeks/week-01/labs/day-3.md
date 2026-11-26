@@ -1,41 +1,64 @@
-# Week 01 · Day 3 (Wednesday) — Read CSV files from the terminal
+# Week 01 · Day 3 (Wednesday) — Install Python and SQLite, build the database · Your first local repository
 
-**Goal:** Unzip this course repository and inspect a CSV file with read-only commands.
+**Goal:** Part A: Install the core tools and create the course database `data/shop.db`. Part B: Configure Git and make your first three commits.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Move the course zip into `~/fde`. On WSL, Windows files are under `/mnt/c/Users/<you>/Downloads`. Example:
+1. **[Part A — Install Python and SQLite, build the database]** **Ubuntu/WSL:** `sudo apt install -y python3 python3-pip python3-venv sqlite3 git`.
+   **macOS:** install Homebrew from https://brew.sh, then `brew install python sqlite git`.
+
+2. Check versions: `python3 --version`, `sqlite3 --version`, `git --version`.
+
+3. (Optional) Make the data again from the script. It gives the same data every time:
    ```bash
-   cp /mnt/c/Users/<you>/Downloads/fde-6-month-plan.zip ~/fde/
+   cd ~/fde/repo
+   python3 scripts/make_data.py
    ```
 
-2. Install unzip if needed (`sudo apt install -y unzip`), then:
+4. Build the SQLite database from the CSV files:
    ```bash
-   cd ~/fde
-   unzip fde-6-month-plan.zip
-   mv fde-6-month-plan repo
-   cd repo
-   ls
+   python3 scripts/build_db.py
    ```
 
-3. Look at the first 5 lines of a file: `head -5 data/orders.csv`.
+5. Ask the database a question:
+   ```bash
+   sqlite3 data/shop.db "SELECT status, COUNT(*) FROM orders GROUP BY status;"
+   ```
 
-4. Look at the last 3 lines: `tail -3 data/orders.csv`.
+6. **[Part B — Your first local repository]** Set your name and email (use the email of your GitHub account later):
+   ```bash
+   git config --global user.name "Your Name"
+   git config --global user.email "you@example.com"
+   git config --global init.defaultBranch main
+   ```
 
-5. Count lines: `wc -l data/orders.csv`. Remember: one line is the header.
+7. Create a project:
+   ```bash
+   mkdir -p ~/fde/projects/learning-log && cd ~/fde/projects/learning-log
+   git init
+   ```
 
-6. Page through a long file with `less data/customers.csv`. Press `q` to quit.
+8. Create `README.md` with one line: `# Learning log`. Run `git status`.
+
+9. Stage and commit: `git add README.md` then `git commit -m "Add README"`.
+
+10. Add a file `week-01.md` with your week 1 notes. Commit it with the message `Add week 1 notes`.
+
+11. Change README.md (add a sentence). Run `git diff`, then commit with `Describe the project`.
 
 ## Check that it works
 
 ```bash
-cd ~/fde/repo && wc -l data/orders.csv data/customers.csv
+# Part A
+sqlite3 data/shop.db "SELECT COUNT(*) FROM orders;"
+# Part B
+git log --oneline | wc -l
 ```
 
-**Expected result:** `5001 data/orders.csv` and `1001 data/customers.csv` (5,000 orders and 1,000 customers plus one header line each).
+**Expected result:** Part A: `5000` Part B: `3`
 
-**Done when:** You can show the header, the first rows and the row count of any CSV file.
+**Done when:** Part A: Python 3, SQLite and Git print a version, and the database returns 5000 orders. Part B: `git log --oneline` shows three commits with clear messages.
 
 [← Back to week 01](../README.md)

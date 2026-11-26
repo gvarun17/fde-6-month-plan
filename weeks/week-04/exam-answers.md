@@ -4,66 +4,68 @@ Do not read this file before you take the exam.
 
 ## Answers
 
-### Q1 — Answer: A
+### Q1 — Answer: B
 
-**Which structure is best to count orders per status?** → dict
+**Which clause filters rows before grouping?** → WHERE
 
-A dict maps each status (key) to its count (value).
+WHERE runs before GROUP BY. HAVING filters groups after aggregation.
 
 ### Q2 — Answer: B
 
-**`set([1, 2, 2, 3])` gives:** → {1, 2, 3}
+**What does a primary key guarantee?** → Each row has a unique, non-null identifier
 
-A set keeps only unique values.
+A primary key identifies each row uniquely.
 
 ### Q3 — Answer: D
 
-**What does `d.get("x", 0)` do if key `x` is missing?** → Returns 0
+**`SELECT COUNT(*) FROM orders WHERE status = 'Cancelled';` returns:** → The number of cancelled orders
 
-`get` returns the default instead of raising an error.
+COUNT(*) counts the rows that pass the WHERE filter.
 
-### Q4 — Answer: C
+### Q4 — Answer: A
 
-**Why use `with open(...) as f:`?** → Python closes the file automatically
+**Which query is safe from SQL injection in Python sqlite3?** → con.execute("... WHERE id = ?", (x,))
 
-The context manager closes the file even if an error happens.
+Parameters keep data separate from the SQL code.
 
 ### Q5 — Answer: B
 
-**What does `csv.DictReader` give for each row?** → A dict keyed by the header names
+**What does `LIKE 'Ph%'` match?** → Text that starts with Ph
 
-DictReader uses the first line as keys.
+`%` matches any number of characters.
 
 ### Q6 — Answer: C
 
-**Which is the best practice?** → Catch the specific error you expect, such as ValueError
+**Which join keeps all customers, even those without orders?** → customers LEFT JOIN orders
 
-Catch specific errors so real bugs are not hidden.
+LEFT JOIN keeps every row of the left table.
 
 ### Q7 — Answer: C
 
-**What does `pip freeze > requirements.txt` do?** → Writes the installed package versions to a file
+**How do you find customers with no orders?** → LEFT JOIN orders ... WHERE o.order_id IS NULL
 
-It records exact versions so others can reproduce the setup.
+The anti-join pattern finds unmatched rows.
 
 ### Q8 — Answer: C
 
-**A function without `return` returns:** → None
+**What is a CTE?** → A named sub-query defined with WITH
 
-Python returns None when a function has no return statement.
+CTEs make multi-step queries readable.
 
 ### Q9 — Answer: B
 
-**Which JSON value maps to a Python dict?** → object
+**`RANK()` vs `ROW_NUMBER()` when two rows tie:** → RANK gives the same rank to ties; ROW_NUMBER gives different numbers
 
-JSON objects become dicts. JSON arrays become lists.
+RANK: 1, 1, 3. ROW_NUMBER: 1, 2, 3.
 
-### Q10 — Answer: A
+### Q10 — Answer: D
 
-**What does `if __name__ == "__main__":` allow?** → Running code only when the file is run directly, not when it is imported
+**What does `LAG(n) OVER (ORDER BY month)` return?** → The previous month's n
 
-When you import the module, `__name__` is the module name, so the block does not run.
+LAG reads the previous row in the window order.
 
 ## Practical — how to grade it
 
-Expected: Technology 4989672.10, Furniture 4080905.10, Office Supplies 470025.28. Small rounding differences (±0.01) are acceptable. Full marks if the order and the JSON file are correct.
+**Part A:** Expected: Shipped = 311; Standard = 3058; products > $500 = 13; Corporate customers = 311; December 2025 orders = 334. One point per correct query, 5 points total; pass at 4.
+
+**Part B:** Expected: 171 violations out of 248 Same Day orders (69%). Top 3: Boston 24, Austin 21, San Francisco 20. A good finding says either the policy document is out of date or the checkout allows a mode it should not, and asks the customer which one is true. This is typical FDE work: data vs. written rules.

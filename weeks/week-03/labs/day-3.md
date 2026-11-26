@@ -1,47 +1,53 @@
-# Week 03 · Day 3 (Wednesday) — Decisions: the shipping fee rules
+# Week 03 · Day 3 (Wednesday) — Debug and lint · HTTP with curl
 
-**Goal:** Turn Brightline's shipping policy into code with if / elif / else.
+**Goal:** Part A: Use a debugger and a linter on your package. Part B: See raw requests and responses, status codes and headers.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Read `~/fde/repo/data/kb/shipping-policy.md`.
+1. **[Part A — Debug and lint]** In VS Code, open `cli.py`. Click left of the line `print(len(orders))` to set a breakpoint.
 
-2. Create `shipping_fee.py`:
-   ```python
-   import sys
+2. Open Run and Debug → create a `launch.json` for **Python: Module**, module `brightline.cli`, args `["--year", "2024"]`. Press F5.
 
-   mode = sys.argv[1]
-   order_total = float(sys.argv[2])
+3. When it stops, look at `orders` in the Variables panel. Step over with F10.
 
-   if mode == "Standard":
-       fee = 0.0 if order_total > 250 else 9.95
-   elif mode == "Second Class":
-       fee = 14.95
-   elif mode == "First Class":
-       fee = 24.95
-   elif mode == "Same Day":
-       fee = 39.95
-   else:
-       print(f"Unknown ship mode: {mode}")
-       sys.exit(1)
+4. Run the linter: `ruff check .` and fix every warning. Run `ruff format .`.
 
-   print(f"Fee: {fee:.2f}")
+5. Commit: `Add CLI, tests and lint fixes`. Push the repo to GitHub as `brightline-tools`.
+
+6. **[Part B — HTTP with curl]** Show response headers and body: `curl -i https://api.github.com/zen`.
+
+7. Show only the status code: `curl -s -o /dev/null -w "%{http_code}\n" https://api.github.com/repos/python/cpython`.
+
+8. Get a 404 on purpose: same command with `/repos/python/no-such-repo-xyz`.
+
+9. Send JSON with POST to an echo service:
+   ```bash
+   curl -s -X POST https://httpbin.org/post \
+     -H "Content-Type: application/json" \
+     -d '{"order_id": 42, "status": "Shipped"}'
    ```
+   Find your JSON in the `json` field of the answer.
 
-3. Run it with `"Standard" 300`, `"Standard" 100`, `"Same Day" 50` and `"Drone" 10`.
-
-4. Check the exit code after the last run: `echo $?` prints `1`.
+10. Look at rate-limit headers: `curl -sI https://api.github.com/users/octocat | grep -i ratelimit`.
 
 ## Check that it works
 
 ```bash
-python3 shipping_fee.py Standard 300; python3 shipping_fee.py Standard 100; python3 shipping_fee.py "Same Day" 50
+# Part A
+ruff check . && pytest -q
+# Part B
+curl -s -o /dev/null -w "%{http_code}\n" https://api.github.com/repos/python/cpython
+curl -s -o /dev/null -w "%{http_code}\n" https://api.github.com/repos/python/no-such-repo-xyz
 ```
 
-**Expected result:** `Fee: 0.00`, `Fee: 9.95`, `Fee: 39.95`.
+**Expected result:** Part A: `All checks passed!` and all tests pass. Part B: `200` then `404`.
 
-**Done when:** All four runs give the right output and the unknown mode exits with code 1.
+## Clean-up
+
+- Nothing to clean. httpbin.org is a public test service; if it is down, use https://postman-echo.com/post.
+
+**Done when:** Part A: You stopped at a breakpoint, ruff reports no problems, and the repo is on GitHub. Part B: You can explain every part of the `curl -i` output: status line, headers, blank line, body.
 
 [← Back to week 03](../README.md)

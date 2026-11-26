@@ -6,65 +6,68 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: B
 
-**What is the type of the value `"42"`?** → str
+**What makes a folder a regular Python package?** → An `__init__.py` file
 
-Quotes make it a string. Convert it with `int("42")` before you calculate.
+`__init__.py` marks a regular package (namespace packages exist but are less common).
 
 ### Q2 — Answer: C
 
-**What does `10 // 4` return?** → 2
+**What does `@dataclass` generate for you?** → `__init__`, `__repr__` and `__eq__`
 
-`//` is floor division. `/` gives 2.5 and `%` gives the remainder 2.
+Dataclasses auto-generate common methods from the field list.
 
 ### Q3 — Answer: A
 
-**Which line prints `Total: 97.20` when total = 97.2?** → print(f"Total: {total:.2f}")
+**Which file name does pytest find automatically?** → test_metrics.py
 
-An f-string with `:.2f` formats the float with 2 decimals.
+pytest collects files named `test_*.py` or `*_test.py`.
 
 ### Q4 — Answer: D
 
-**Where do you start reading a traceback?** → The last line
+**What is `tmp_path` in pytest?** → A fixture that gives a temporary folder
 
-The last line has the error type and message.
+It isolates file tests from real data.
 
 ### Q5 — Answer: D
 
-**What is wrong: `if x > 5 print(x)`?** → Missing colon and indentation
+**Which log level is for normal progress messages?** → INFO
 
-An if statement needs `:` and an indented block.
+INFO is for normal events. DEBUG is for detail, WARNING/ERROR for problems.
 
 ### Q6 — Answer: A
 
-**`range(1, 4)` gives:** → 1, 2, 3
+**Which method is used to read data without changing it?** → GET
 
-The stop value is not included.
+GET should be safe and change nothing on the server.
 
-### Q7 — Answer: D
+### Q7 — Answer: B
 
-**Which error does `float("two")` raise?** → ValueError
+**A call returns `401`. What is the most likely cause?** → Missing or wrong authentication
 
-The type (str) is acceptable, but the value cannot be converted, so it is a ValueError.
+401 means not authenticated. 403 means authenticated but not allowed.
 
-### Q8 — Answer: C
+### Q8 — Answer: D
 
-**What does `"  Ana ".strip()` return?** → "Ana"
+**Which status codes should a client usually retry?** → 429 and 503
 
-`strip()` removes spaces at both ends.
+429 and some 5xx codes are temporary. 4xx client errors will fail again.
 
 ### Q9 — Answer: C
 
-**What does `sys.argv[1]` contain for `python3 app.py Standard 300`?** → "Standard"
+**Why set `timeout=10` in requests?** → So a slow server cannot block your program forever
 
-`sys.argv[0]` is the script name. Arguments start at index 1 and are always strings.
+Without a timeout, requests can wait indefinitely.
 
 ### Q10 — Answer: A
 
-**Which keyword skips to the next loop item?** → continue
+**Where should an API key live?** → In an environment variable or secret manager
 
-`continue` skips the rest of this iteration. `break` ends the loop.
+Secrets must stay out of code and Git.
 
 ## Practical — how to grade it
 
-Correct counts: Standard 3058, Second Class 971, First Class 723, Same Day 248. 248 / 5000 = 4.96%, printed as 5.0%.
-Give full marks when all five numbers are right and the script uses a loop, not hard-coded numbers.
+**Part A:** Expected output: (572, 13), (701, 13), (955, 13). The tie-break by ID is part of the spec. Full marks need a unit test that does not use the real data file.
+
+**Part B:** Grade with these checks: the success test calls `.get` once; the 503 test calls it twice and returns data;
+the 400 test raises `requests.HTTPError` after exactly one call. `time.sleep` must be patched (for example
+`monkeypatch.setattr(time, "sleep", lambda s: None)`). Full marks when all three pass offline.

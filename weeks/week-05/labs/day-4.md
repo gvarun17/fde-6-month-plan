@@ -1,53 +1,72 @@
-# Week 05 · Day 4 (Thursday) — A command-line tool with logging
+# Week 05 · Day 4 (Thursday) — PostgreSQL in a container with a volume · Dockerfile for the Orders API
 
-**Goal:** Give the package a friendly CLI with options and logs.
+**Goal:** Part A: Run a database whose data survives container restarts. Part B: Build and run your API as an image.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Create `brightline/cli.py`:
-   ```python
-   import argparse, logging
-   from brightline.data import load_orders
-
-   log = logging.getLogger("brightline")
-
-   def main(argv=None) -> int:
-       p = argparse.ArgumentParser(description="Brightline order tools")
-       p.add_argument("--status", help="filter by status")
-       p.add_argument("--year", type=int)
-       p.add_argument("-v", "--verbose", action="store_true")
-       a = p.parse_args(argv)
-       logging.basicConfig(level=logging.DEBUG if a.verbose else logging.WARNING,
-                           format="%(asctime)s %(levelname)s %(message)s")
-       orders = load_orders()
-       log.info("loaded %d orders", len(orders))
-       if a.status:
-           orders = [o for o in orders if o.status == a.status]
-       if a.year:
-           orders = [o for o in orders if o.order_date.year == a.year]
-       print(len(orders))
-       return 0
-
-   if __name__ == "__main__":
-       raise SystemExit(main())
+1. **[Part A — PostgreSQL in a container with a volume]** Start Postgres:
+   ```bash
+   docker volume create pgdata
+   docker run -d --name pg -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app -e POSTGRES_DB=shop \
+     -p 5432:5432 -v pgdata:/var/lib/postgresql/data postgres:16
    ```
 
-2. Run `python -m brightline.cli --help`.
+2. Connect: `docker exec -it pg psql -U app -d shop`. Run `\l`, `\dt`, `SELECT version();`.
 
-3. Run `python -m brightline.cli --status Cancelled` and then with `-v` to see the log line.
+3. Create a table and insert a row: `CREATE TABLE notes (id serial PRIMARY KEY, body text); INSERT INTO notes (body) VALUES ('hello');`
 
-4. Add a test: `from brightline.cli import main; assert main(["--status", "Cancelled"]) == 0` and use `capsys` to check the printed `200`.
+4. Remove the container (`docker rm -f pg`) and start it again with the same command. The row is still there because of the volume.
+
+5. **[Part B — Dockerfile for the Orders API]** In `~/fde/projects/orders-api`, run `pip freeze > requirements.txt`.
+
+6. Create `.dockerignore`:
+   ```
+   .venv
+   .git
+   __pycache__
+   *.db
+   ```
+
+7. Create `Dockerfile`:
+   ```dockerfile
+   FROM python:3.12-slim
+   WORKDIR /app
+   COPY requirements.txt .
+   RUN pip install --no-cache-dir -r requirements.txt
+   COPY app ./app
+   RUN useradd -m appuser
+   USER appuser
+   ENV DB_PATH=/data/shop.db
+   EXPOSE 8000
+   CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+   ```
+
+8. Build: `docker build -t orders-api:0.1 .`
+
+9. Run with the database mounted read-only:
+   ```bash
+   docker run -d --name api -p 8000:8000 -e API_KEY=s3cret \
+     -v ~/fde/repo/data:/data:ro orders-api:0.1
+   ```
 
 ## Check that it works
 
 ```bash
-python -m brightline.cli --status Cancelled; python -m brightline.cli --year 2025
+# Part A
+docker exec pg psql -U app -d shop -tAc "SELECT body FROM notes;"
+# Part B
+curl -s localhost:8000/health && curl -s -H 'X-API-Key: s3cret' localhost:8000/orders/42
 ```
 
-**Expected result:** `200` then `2847`.
+**Expected result:** Part A: `hello` (after the container was removed and started again). Part B: `{"status":"ok"}` then order 42 with total 85.2.
 
-**Done when:** The CLI has `--help`, filters work, and `-v` shows INFO logs.
+## Clean-up
+
+- `docker rm -f pg` and `docker volume rm pgdata` when you finish this lab.
+- `docker rm -f api`.
+
+**Done when:** Part A: Data survived a container restart. Part B: The API runs from the image and answers on port 8000.
 
 [← Back to week 05](../README.md)

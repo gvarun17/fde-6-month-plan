@@ -1,47 +1,42 @@
-# Week 05 · Day 2 (Tuesday) — Model the data with dataclasses
+# Week 05 · Day 2 (Tuesday) — Pydantic models and status codes · API-key security
 
-**Goal:** Load orders as typed objects instead of raw dicts.
+**Goal:** Part A: Validate input and document output. Part B: Protect all data endpoints with one dependency.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. In `brightline/data.py` add:
-   ```python
-   from dataclasses import dataclass
-   from datetime import date
+1. **[Part A — Pydantic models and status codes]** Add `OrderOut` and use `response_model=OrderOut` on the order endpoint.
 
-   @dataclass(frozen=True)
-   class Order:
-       order_id: int
-       order_date: date
-       customer_id: int
-       ship_mode: str
-       status: str
+2. Add `TicketIn` with `order_id: int = Field(gt=0)`, `subject: str = Field(min_length=3, max_length=120)` and `priority: str = Field(pattern="^P[123]$")`.
 
-       @property
-       def is_open(self) -> bool:
-           return self.status == "Shipped"
+3. Add `POST /tickets` with `status_code=201` that stores tickets in a list for now.
 
-   def load_orders() -> list[Order]:
-       return [Order(int(r["order_id"]), date.fromisoformat(r["order_date"]), int(r["customer_id"]),
-                     r["ship_mode"], r["status"]) for r in read_csv("orders.csv")]
-   ```
+4. Send a valid ticket and an invalid one (priority `P9`). Read the 422 error body.
 
-2. In the REPL: `from brightline.data import load_orders; o = load_orders(); o[0]`. See the nice `repr`.
+5. **[Part B — API-key security]** Read the key from the environment: `API_KEY = os.environ.get("API_KEY", "dev-key-change-me")`.
 
-3. Count open orders: `sum(x.is_open for x in o)`.
+6. Write `require_key(x_api_key: str | None = Header(default=None))` that raises `HTTPException(401)` when the key is wrong.
 
-4. Try `o[0].status = "X"`. A frozen dataclass raises an error. Write in your notes why immutable data is safer.
+7. Add `dependencies=[Depends(require_key)]` to the order, customer and ticket endpoints. Keep `/health` public.
+
+8. Restart with a key: `API_KEY=s3cret fastapi dev app/main.py`. Call with and without the header.
+
+9. In `/docs`, see the header field. Write in your notes why API keys must use HTTPS in real deployments.
 
 ## Check that it works
 
 ```bash
-python -c "from brightline.data import load_orders; o=load_orders(); print(len(o), sum(x.is_open for x in o), o[0].order_date.year)"
+# Part A
+curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8000/tickets -H 'Content-Type: application/json' -d '{"order_id":42,"subject":"Late box","priority":"P2"}'
+curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8000/tickets -H 'Content-Type: application/json' -d '{"order_id":42,"subject":"Hi","priority":"P9"}'
+# Part B
+curl -s -o /dev/null -w "%{http_code}\n" localhost:8000/orders/42
+curl -s -o /dev/null -w "%{http_code}\n" -H 'X-API-Key: s3cret' localhost:8000/orders/42
 ```
 
-**Expected result:** `5000 311 2024`
+**Expected result:** Part A: `201` then `422`. Part B: `401` then `200`.
 
-**Done when:** Orders load as dataclass objects with real `date` values.
+**Done when:** Part A: Valid tickets return 201, invalid tickets return 422 with a clear message. Part B: All data endpoints need the key and `/health` does not.
 
 [← Back to week 05](../README.md)

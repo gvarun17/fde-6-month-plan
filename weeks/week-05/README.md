@@ -1,108 +1,181 @@
-# Week 05 — Python III: modules, classes, tests and command-line tools
+# Week 05 — Backend APIs with FastAPI, and Docker
 
-**Phase:** Phase 1 — Engineering foundations (weeks 1–6)  
+**Phase:** Phase 1 — Engineering, data and backend foundations (weeks 1–6, intensive)  
 **Dates:** Mon 28 Dec 2026 to Sun 03 Jan 2027  
 **Time:** Mon–Fri 4 h/day (about 1.5 h study + 2.5 h lab). Sat 6 h (exam + practical + review). Sun 6 h (catch-up, capstone, rest).
 
 ## Why this week matters
 
-At a customer site you deliver tools that other people run and maintain. They must be organized,
-tested and easy to use. This week you turn scripts into a small package with classes, automated tests,
-a command-line interface and logging. Interviewers for FDE roles check that you write clean, tested,
-production-style code, not only scripts that work once.
+FDEs often build the "glue" service between the product and the customer: an API that exposes
+customer data to an AI assistant, or receives events from the customer's systems. FastAPI is the most common
+Python framework for this in AI companies. This week you build a tested, documented, secured API on top
+of the Brightline database.
+
+Customers run software on their own servers and clouds. A container packages your app with
+everything it needs, so it runs the same way on your laptop and in the customer's environment. Docker and
+Docker Compose are standard tools in FDE job posts. This week you containerize the Orders API and run it
+with PostgreSQL.
 
 ## Learning objectives
 
 At the end of this week, you can:
 
-- Organize code into modules and a package and run it with `python -m`.
-- Model data with classes and `@dataclass`, and add type hints.
-- Write and run unit tests with pytest, including fixtures and `tmp_path`.
-- Build a command-line tool with argparse and use the logging module.
-- Debug with breakpoints in VS Code and lint code with ruff.
+- Create a FastAPI app with path and query parameters and run it locally.
+- Validate input and shape output with Pydantic models.
+- Return correct status codes (200, 201, 401, 404, 422).
+- Protect endpoints with an API-key dependency and add pagination.
+- Test the API with FastAPI's TestClient and pytest.
+- Explain images, containers, layers, registries, ports and volumes.
+- Run, inspect, log into and stop containers.
+- Write a Dockerfile and a `.dockerignore` for a Python API.
+- Run a multi-container app (API + PostgreSQL) with Docker Compose.
+- Load data into PostgreSQL and connect the API to it with an environment variable.
 
 ## Study content
 
-### Modules and packages
+### Web frameworks and FastAPI
 
-A **module** is one `.py` file. A **package** is a folder of modules with an `__init__.py` file.
-`from brightline.metrics import revenue_by_category` imports one function. Run a module of a package with
-`python -m brightline.cli`. A clear layout: `brightline/` (code), `tests/` (tests), `pyproject.toml` (project info).
+A **web framework** turns HTTP requests into function calls. In **FastAPI**, a decorator maps a URL to a function:
+`@app.get("/orders/{order_id}")`. FastAPI reads the type hints to convert and validate parameters.
+It also creates interactive docs at `/docs` (OpenAPI/Swagger) automatically. **Uvicorn** is the server that runs the app.
 
-### Classes and dataclasses
+### Path and query parameters
 
-A **class** groups data and the functions that work on that data (methods). An **object** is one instance.
-`@dataclass` writes the boring parts for you (`__init__`, `__repr__`, `==`).
-Example: `@dataclass class Order: order_id: int; status: str; ship_mode: str`.
-Use classes when data has clear fields and rules. Use plain functions for simple steps.
+A **path parameter** is part of the URL: `/orders/42` → `order_id=42`. A **query parameter** comes after `?`:
+`/customers/572/orders?status=Delivered&limit=5`. Give query parameters defaults to make them optional.
+Use `Query(20, ge=1, le=100)` to set limits. Wrong types return `422` automatically.
 
-### Type hints
+### Pydantic models
 
-**Type hints** say what types a function expects and returns: `def total(items: list[float]) -> float:`.
-Python does not enforce them at run time, but editors and tools (mypy, pyright) use them to find bugs early.
-They also document your code for the next engineer.
+**Pydantic** models describe data with type hints: `class TicketIn(BaseModel): order_id: int; priority: str`.
+FastAPI validates the request body against the model and returns a clear `422` error when it is wrong.
+`response_model=OrderOut` filters and documents the output. Use separate models for input (`...In`) and output (`...Out`).
 
-### Testing with pytest
+### Dependencies
 
-A **unit test** checks one small piece of code. With **pytest**, write functions named `test_...` in files
-named `test_*.py`, and use plain `assert`. Run `pytest -q`. A **fixture** gives test data to many tests.
-`tmp_path` is a built-in fixture with a temporary folder, so tests never touch real customer files.
-Write a test for each bug that you fix, so the bug cannot come back.
+A **dependency** is a function that FastAPI runs before your endpoint. Use dependencies for shared work:
+open a database connection (`Depends(get_db)`), check an API key, read the current user.
+A dependency can raise `HTTPException(401)` to stop the request. This keeps security in one place.
 
-### CLI tools and logging
+### Testing APIs
 
-**argparse** reads command-line options: `--status Cancelled`, `--limit 5`. It creates `--help` for free.
-**logging** is better than `print` for tools: it has levels (`DEBUG`, `INFO`, `WARNING`, `ERROR`) and can write
-to files. Print the result for the user. Log what the program does for the engineer.
+`TestClient(app)` calls your app in memory, with no real server. `client.get("/health").json()` returns the body.
+Test the happy path and the error paths: missing key (401), unknown ID (404), bad input (422).
+Use a small test database or the read-only course database, never the customer's production data.
 
-### Debugging and linting
+### Images and containers
 
-A **breakpoint** stops the program on a line so you can see the values of variables. In VS Code, click left of the
-line number, then press F5. In the terminal, put `breakpoint()` in the code. A **linter** such as **ruff** finds
-unused imports, bad names and simple bugs. `ruff format` makes the code style consistent.
+An **image** is a read-only package: a small Linux file system, your code and its dependencies. A **container** is a
+running instance of an image. You can start many containers from one image. Images are built in **layers**;
+Docker caches layers, so put the lines that change least (installing packages) before the lines that change most
+(copying your code). A **registry** (Docker Hub, GitHub Container Registry, Amazon ECR) stores images.
+
+### Ports, volumes and environment
+
+A container has its own network. `-p 8000:8000` maps a port on your computer to a port in the container.
+A container's files disappear when you remove it. A **volume** keeps data outside the container (use it for databases).
+Pass settings with **environment variables** (`-e DATABASE_URL=...`), not by editing the image.
+
+### Dockerfile
+
+A **Dockerfile** lists the steps to build an image: `FROM python:3.12-slim`, `WORKDIR /app`,
+`COPY requirements.txt .`, `RUN pip install -r requirements.txt`, `COPY app ./app`,
+`CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]`.
+A `.dockerignore` keeps `.venv`, `.git` and data files out of the image. Run as a non-root user in production.
+
+### Docker Compose
+
+**Compose** describes several services in one `compose.yaml` file: the API, the database, a one-off job.
+`docker compose up -d` starts them all. Services find each other by name (`db:5432`). `depends_on` with a
+**healthcheck** waits until the database is ready. `docker compose logs -f api` shows logs. `docker compose down -v` removes everything, including volumes.
+
+### PostgreSQL basics
+
+**PostgreSQL** is the most common open-source server database. Connect with `psql` or a connection string:
+`postgresql://user:password@host:5432/dbname`. Load CSV with `\copy table FROM 'file.csv' CSV HEADER`.
+From Python, use **psycopg** (`pip install "psycopg[binary]"`); parameters use `%s` instead of `?`.
 
 ## Diagrams
 
-### Package layout
+### Request flow inside FastAPI
 
 ```mermaid
-graph TD
-  R["brightline-tools/"] --> P["brightline/ (package)"]
-  R --> T["tests/"]
-  R --> Y["pyproject.toml"]
-  P --> I["__init__.py"]
-  P --> D["data.py — load CSV into dataclasses"]
-  P --> M["metrics.py — pure functions"]
-  P --> C["cli.py — argparse + logging"]
-  T --> TM["test_metrics.py"]
-  T --> TD["test_data.py"]
+sequenceDiagram
+  participant C as Client
+  participant U as Uvicorn
+  participant F as FastAPI router
+  participant D as Dependencies
+  participant E as Endpoint
+  participant DB as SQLite
+  C->>U: GET /orders/42 (X-API-Key)
+  U->>F: ASGI request
+  F->>D: require_key(), get_db()
+  D-->>F: ok, connection
+  F->>E: get_order(order_id=42, db)
+  E->>DB: SELECT ... WHERE order_id = ?
+  DB-->>E: row
+  E-->>C: 200 JSON (validated by OrderOut)
 ```
 
-### Test-driven bug fix loop
+### Orders API endpoints
 
 ```mermaid
 flowchart LR
-  A["Bug report"] --> B["Write a failing test"] --> C["Fix the code"] --> D["pytest -q: all pass"] --> E["Commit test + fix"]
+  A["GET /health"] --> X["no auth"]
+  B["GET /orders/{id}"] --> K["API key"]
+  C["GET /customers/{id}/orders?status&limit&offset"] --> K
+  D["POST /tickets (TicketIn)"] --> K
+  K --> DB[("shop.db")]
+```
+
+### From Dockerfile to running container
+
+```mermaid
+flowchart LR
+  A["Dockerfile + code"] -->|docker build| B["Image (layers)"]
+  B -->|docker push| R["Registry"]
+  B -->|docker run -p 8000:8000| C["Container"]
+  R -->|docker pull| B2["Image on customer server"] --> C2["Container"]
+```
+
+### Compose: API + PostgreSQL
+
+```mermaid
+flowchart LR
+  U["You: curl localhost:8000"] --> API["api container<br/>uvicorn :8000"]
+  API -->|"DATABASE_URL=postgresql://app@db:5432/shop"| DB["db container<br/>postgres:16"]
+  DB --- V[("volume pgdata")]
+  L["loader job (one-off)"] -->|"CSV → tables"| DB
 ```
 
 ## Resources (free, official docs first)
 
-- [Python Tutorial: Modules](https://docs.python.org/3/tutorial/modules.html)
-- [Python Tutorial: Classes](https://docs.python.org/3/tutorial/classes.html)
-- [Python docs: dataclasses](https://docs.python.org/3/library/dataclasses.html)
-- [pytest: Get started](https://docs.pytest.org/en/stable/getting-started.html)
-- [Python docs: argparse tutorial](https://docs.python.org/3/howto/argparse.html)
-- [Python docs: Logging HOWTO](https://docs.python.org/3/howto/logging.html)
-- [Ruff documentation](https://docs.astral.sh/ruff/)
+- [FastAPI tutorial: First steps](https://fastapi.tiangolo.com/tutorial/first-steps/)
+- [FastAPI: Path and query parameters](https://fastapi.tiangolo.com/tutorial/query-params/)
+- [FastAPI: Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/)
+- [FastAPI: Testing](https://fastapi.tiangolo.com/tutorial/testing/)
+- [Pydantic documentation](https://docs.pydantic.dev/latest/)
+- [Reference solution in this repo](../../solutions/week-09-orders-api/) — use only when stuck
+- [Docker: Get started](https://docs.docker.com/get-started/)
+- [Docker: Dockerfile reference](https://docs.docker.com/reference/dockerfile/)
+- [Docker Compose: Quickstart](https://docs.docker.com/compose/gettingstarted/)
+- [Docker Desktop with WSL 2](https://docs.docker.com/desktop/features/wsl/)
+- [PostgreSQL official image (Docker Hub)](https://hub.docker.com/_/postgres)
+- [psycopg 3 documentation](https://www.psycopg.org/psycopg3/docs/)
+- [FastAPI in containers](https://fastapi.tiangolo.com/deployment/docker/)
 
 ## Plan for the week
 
 | Day | Lab | File |
 |---|---|---|
-| Monday | Create the brightline package | [labs/day-1.md](labs/day-1.md) |
-| Tuesday | Model the data with dataclasses | [labs/day-2.md](labs/day-2.md) |
-| Wednesday | Unit tests with pytest | [labs/day-3.md](labs/day-3.md) |
-| Thursday | A command-line tool with logging | [labs/day-4.md](labs/day-4.md) |
-| Friday | Debug and lint | [labs/day-5.md](labs/day-5.md) |
+| Monday | Hello FastAPI · Endpoints over the database | [labs/day-1.md](labs/day-1.md) |
+| Tuesday | Pydantic models and status codes · API-key security | [labs/day-2.md](labs/day-2.md) |
+| Wednesday | Test the API · Install Docker and run your first containers | [labs/day-3.md](labs/day-3.md) |
+| Thursday | PostgreSQL in a container with a volume · Dockerfile for the Orders API | [labs/day-4.md](labs/day-4.md) |
+| Friday | Docker Compose with PostgreSQL · API on PostgreSQL | [labs/day-5.md](labs/day-5.md) |
 | Saturday | Weekly exam + practical | [exam.md](exam.md) — run `python3 scripts/take_exam.py 5` |
 | Sunday | Catch-up, notes, capstone work | [../../tracker/progress.md](../../tracker/progress.md) |
+
+## Notes
+
+- **Intensive week.** This week holds two weeks of the original plan. Each day has a Part A and a Part B (about 5 hours together). Use Sunday for overflow, and skip the optional reading in the resources if you run late.

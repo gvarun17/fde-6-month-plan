@@ -1,4 +1,4 @@
-# Week 01 exam — Computers, files and the terminal
+# Week 01 exam — Terminal, files, Git and GitHub
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -41,58 +41,69 @@ Run it in the terminal: `python3 scripts/take_exam.py 1`
 - C) Deletes a file
 - D) Runs two commands at the same time
 
-### Q6. `uniq -c` gives wrong counts. What did you probably forget?
+### Q6. Which command moves changes into the staging area?
 
-- A) To use `grep`
-- B) To use `sort` before `uniq`
-- C) To use `head`
-- D) To use `wc`
+- A) git push
+- B) git add
+- C) git commit
+- D) git log
 
-### Q7. Which command overwrites `out.txt` with the output?
+### Q7. What does `git status` show?
 
-- A) cmd >> out.txt
-- B) cmd < out.txt
-- C) cmd > out.txt
-- D) cmd | out.txt
+- A) The commit history
+- B) Your SSH key
+- C) The remote URL
+- D) Which files are changed, staged or untracked
 
-### Q8. In a CSV file, what is the first line usually?
+### Q8. What is `origin`?
 
-- A) A comment
-- B) A blank line
-- C) The total row
-- D) The header with column names
+- A) A GitHub user
+- B) The first commit
+- C) The main branch
+- D) The default name of the remote repository
 
-### Q9. Which tool gives Windows users a real Ubuntu terminal for free?
+### Q9. Which file tells Git not to track some files?
 
-- A) Paint
-- B) WSL
-- C) PowerShell ISE
-- D) Command Prompt
+- A) .git/HEAD
+- B) .gitignore
+- C) .gitconfig
+- D) README.md
 
-### Q10. What does `cut -d, -f6 orders.csv` do?
+### Q10. Which part of an SSH key pair do you upload to GitHub?
 
-- A) Prints column 6, using a comma as separator
-- B) Deletes column 6
-- C) Sorts by column 6
-- D) Counts 6 lines
+- A) The private key
+- B) The public key (.pub)
+- C) Both keys
+- D) Your passphrase
 
 ## Hands-on practical
 
-### Customers per region
+### Customers per region + Publish a portfolio skeleton
 
-Use only terminal commands. Count how many customers live in each region. Save the result to `~/fde/notes/region_counts.txt`.
+**Part A — Customers per region:** Use only terminal commands. Count how many customers live in each region. Save the result to `~/fde/notes/region_counts.txt`.
+
+**Part B — Publish a portfolio skeleton:** Create a public GitHub repository named `fde-portfolio`. You will use it for all capstone projects.
 
 **Steps:**
 
-1. Find the column number of `region` in `data/customers.csv`.
-2. Skip the header, cut the region column, sort, and count.
-3. Redirect the output to the file.
-4. Show the file with `cat`.
+1. (A) Find the column number of `region` in `data/customers.csv`.
+2. (A) Skip the header, cut the region column, sort, and count.
+3. (A) Redirect the output to the file.
+4. (A) Show the file with `cat`.
+5. (B) Create the repo locally with `git init`.
+6. (B) Add `README.md` with: your name, a one-paragraph summary, a 'Projects' table (empty rows for 5 capstones), and contact links.
+7. (B) Add a `.gitignore` that ignores `*.db`, `.env`, `__pycache__/` and `.ipynb_checkpoints/`.
+8. (B) Make at least 3 commits. Use one branch and merge it with a pull request on GitHub.
+9. (B) Push to GitHub.
 
 **Check:**
 
 ```bash
+# Part A
 cat ~/fde/notes/region_counts.txt
+# Part B
+git log --oneline | wc -l   # 3 or more
+git ls-files                 # README.md and .gitignore are tracked
 ```
 
-**Pass when:** The file shows Central 202, East 209, South 253 and West 336.
+**Pass when:** Part A: The file shows Central 202, East 209, South 253 and West 336. Part B: The repository is public on GitHub, has 3+ commits, a merged PR, and a README with a table.

@@ -1,48 +1,76 @@
-# Week 06 · Day 3 (Wednesday) — Query parameters, pagination and retries
+# Week 06 · Day 3 (Wednesday) — Signed webhook and a scheduled job · Settings, structure and Makefile
 
-**Goal:** Write a reusable API client function with retries and pagination.
+**Goal:** Part A: Receive order-status events safely and schedule the pipeline. Part B: Create the Capstone 2 repository skeleton with typed settings.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Create `brightline/http.py`:
+1. **[Part A — Signed webhook and a scheduled job]** In your orders API, add:
    ```python
-   import time, logging, requests
+   import hmac, hashlib, os
+   from fastapi import Request
 
-   log = logging.getLogger(__name__)
-   RETRY_CODES = {429, 500, 502, 503, 504}
+   WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "whsec_dev").encode()
 
-   def get_json(url, params=None, retries=3, timeout=10, session=None):
-       s = session or requests.Session()
-       for attempt in range(retries + 1):
-           try:
-               r = s.get(url, params=params, timeout=timeout)
-               if r.status_code in RETRY_CODES and attempt < retries:
-                   wait = float(r.headers.get("Retry-After", 2 ** attempt))
-                   log.warning("status %s, retry in %.0fs", r.status_code, wait)
-                   time.sleep(wait)
-                   continue
-               r.raise_for_status()
-               return r.json()
-           except (requests.ConnectionError, requests.Timeout):
-               if attempt == retries:
-                   raise
-               time.sleep(2 ** attempt)
+   @app.post("/webhooks/order-status", status_code=202)
+   async def order_status(request: Request):
+       body = await request.body()
+       sig = request.headers.get("X-Signature", "")
+       expected = hmac.new(WEBHOOK_SECRET, body, hashlib.sha256).hexdigest()
+       if not hmac.compare_digest(sig, expected):
+           raise HTTPException(status_code=401, detail="bad signature")
+       event = await request.json()
+       EVENTS.append(event)          # later: queue + upsert
+       return {"accepted": True}
    ```
 
-2. Fetch 3 pages of repos: `get_json("https://api.github.com/orgs/python/repos", {"per_page": 5, "page": p})` for p = 1..3. Print the names. Make sure no name repeats.
+2. Send a signed event:
+   ```bash
+   BODY='{"order_id":42,"status":"Cancelled"}'
+   SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac whsec_dev | awk '{print $2}')
+   curl -s -X POST localhost:8000/webhooks/order-status -H "X-Signature: $SIG" -d "$BODY"
+   ```
 
-3. Fetch FX rates: `get_json("https://api.frankfurter.app/latest", {"from": "USD", "to": "EUR,INR"})`. (If the URL changed, check https://frankfurter.dev for the current one.)
+3. Send the same body with a wrong signature. You get 401.
+
+4. Schedule the loader every night: `crontab -e` and add `0 2 * * * cd ~/fde/projects/pipeline && .venv/bin/python load_orders.py >> load.log 2>&1`. Check with `crontab -l`.
+
+5. **[Part B — Settings, structure and Makefile]** Create a new repo `brightline-integration` with the layout from the study content. Copy in your API (week 5–10) and pipeline (week 6).
+
+6. `pip install pydantic-settings`. Create `app/settings.py`:
+   ```python
+   from pydantic_settings import BaseSettings, SettingsConfigDict
+
+   class Settings(BaseSettings):
+       model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+       database_url: str
+       api_key: str
+       webhook_secret: str
+       log_level: str = "INFO"
+
+   settings = Settings()
+   ```
+
+7. Create `.env.example` with fake values and copy it to `.env`. Check that `.env` is in `.gitignore`.
+
+8. Create a `Makefile` with `up`, `down`, `load`, `test`, `lint`, `logs` targets.
 
 ## Check that it works
 
 ```bash
-python -c "from brightline.http import get_json; d=get_json('https://api.frankfurter.app/latest',{'from':'USD','to':'EUR,INR'}); print(sorted(d['rates']))"
+# Part A
+curl -s -o /dev/null -w "%{http_code}\n" -X POST localhost:8000/webhooks/order-status -H 'X-Signature: wrong' -d '{}'
+# Part B
+make lint && python -c "from app.settings import settings; print(settings.log_level)"
 ```
 
-**Expected result:** `['EUR', 'INR']`
+**Expected result:** Part A: `401` for a bad signature, and `202` with `{"accepted":true}` for the correctly signed request. Part B: Lint passes and `INFO` is printed. Removing `API_KEY` from `.env` makes the import fail with a clear validation error.
 
-**Done when:** Pagination returns 15 different repo names and the FX call returns EUR and INR rates.
+## Clean-up
+
+- Remove the cron line after the test if you do not want it: `crontab -e`.
+
+**Done when:** Part A: Signed events are accepted, unsigned events are rejected, and the cron entry exists. Part B: The skeleton exists, settings are validated, and `make` targets work.
 
 [← Back to week 06](../README.md)

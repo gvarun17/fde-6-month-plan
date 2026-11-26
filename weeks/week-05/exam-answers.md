@@ -6,64 +6,66 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: B
 
-**What makes a folder a regular Python package?** → An `__init__.py` file
+**What creates the `/docs` page in FastAPI?** → FastAPI generates it from the OpenAPI schema
 
-`__init__.py` marks a regular package (namespace packages exist but are less common).
+FastAPI builds an OpenAPI schema from your routes and models.
 
 ### Q2 — Answer: B
 
-**What does `@dataclass` generate for you?** → `__init__`, `__repr__` and `__eq__`
+**In `/orders/{order_id}`, `order_id` is a:** → Path parameter
 
-Dataclasses auto-generate common methods from the field list.
+It is part of the URL path.
 
-### Q3 — Answer: D
+### Q3 — Answer: A
 
-**Which file name does pytest find automatically?** → test_metrics.py
+**A client sends `priority: "P9"` but the model allows `^P[123]$`. FastAPI returns:** → 422
 
-pytest collects files named `test_*.py` or `*_test.py`.
+Validation errors return 422 Unprocessable Entity.
 
 ### Q4 — Answer: B
 
-**What is `tmp_path` in pytest?** → A fixture that gives a temporary folder
+**What is a FastAPI dependency?** → A function FastAPI runs before the endpoint, for shared logic
 
-It isolates file tests from real data.
+Dependencies handle DB sessions, auth and more.
 
 ### Q5 — Answer: D
 
-**Which log level is for normal progress messages?** → INFO
+**Which status code fits a successful POST that creates a ticket?** → 201
 
-INFO is for normal events. DEBUG is for detail, WARNING/ERROR for problems.
+201 Created.
 
 ### Q6 — Answer: C
 
-**Do type hints stop a program from running with a wrong type?** → No, tools check them, Python does not enforce them at run time
+**What is the difference between an image and a container?** → An image is a package; a container is a running instance of it
 
-Hints are for tools and readers.
+You start containers from images.
 
-### Q7 — Answer: B
+### Q7 — Answer: A
 
-**`python -m brightline.cli` does what?** → Runs the module cli inside package brightline
+**What does `-p 8000:8000` do?** → Maps host port 8000 to container port 8000
 
-`-m` runs a module by its import name.
+It publishes a container port on the host.
 
 ### Q8 — Answer: C
 
-**Why write a test when you fix a bug?** → So the bug cannot come back without a failing test
+**Why use a volume for PostgreSQL?** → The data survives when the container is removed
 
-This is a regression test.
+Container file systems are temporary.
 
-### Q9 — Answer: C
+### Q9 — Answer: A
 
-**What does `frozen=True` in a dataclass do?** → Makes objects immutable
+**Why copy requirements.txt and install before copying the code?** → Layer caching: code changes do not reinstall packages
 
-Assigning to a field raises FrozenInstanceError.
+Stable layers first speeds up rebuilds.
 
 ### Q10 — Answer: C
 
-**What does `ruff check .` do?** → Finds style problems and simple bugs
+**In Compose, how does the API reach the database?** → By the service name, e.g. db:5432
 
-Ruff is a fast linter (and formatter with `ruff format`).
+Compose creates a network where service names resolve.
 
 ## Practical — how to grade it
 
-Expected output: (572, 13), (701, 13), (955, 13). The tie-break by ID is part of the spec. Full marks need a unit test that does not use the real data file.
+**Part A:** Check: 13 orders, revenue 38510.89 (excluding Cancelled), correct 404, API key required, at least 2 new tests. The score value depends on the learner's documented rules.
+
+**Part B:** Pass when: no manual steps besides the one command (and having the course data folder), the loader is idempotent (running `up` twice does not fail or duplicate rows), and the README has a Quickstart. Clean up with `docker compose down -v` and `rm -rf /tmp/fresh`.

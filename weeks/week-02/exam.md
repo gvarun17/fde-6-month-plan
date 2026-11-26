@@ -1,4 +1,4 @@
-# Week 02 exam — Git, GitHub and Markdown
+# Week 02 exam — Python: basics, data structures, functions and files
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,95 +6,101 @@ Run it in the terminal: `python3 scripts/take_exam.py 2`
 
 ## Multiple-choice questions
 
-### Q1. Which command moves changes into the staging area?
+### Q1. What is the type of the value `"42"`?
 
-- A) git log
-- B) git add
-- C) git push
-- D) git commit
+- A) bool
+- B) str
+- C) float
+- D) int
 
-### Q2. What does `git status` show?
+### Q2. What does `10 // 4` return?
 
-- A) The commit history
-- B) Which files are changed, staged or untracked
-- C) The remote URL
-- D) Your SSH key
+- A) 2.5
+- B) 2
+- C) 3
+- D) 1
 
-### Q3. What is `origin`?
+### Q3. Which line prints `Total: 97.20` when total = 97.2?
 
-- A) The main branch
-- B) The default name of the remote repository
-- C) A GitHub user
-- D) The first commit
+- A) print(Total: total)
+- B) print(f"Total: {total:.2f}")
+- C) print(f"Total: total")
+- D) print("Total: " + total)
 
-### Q4. Which file tells Git not to track some files?
+### Q4. Where do you start reading a traceback?
 
-- A) .gitignore
-- B) README.md
-- C) .gitconfig
-- D) .git/HEAD
+- A) The last line
+- B) The middle
+- C) The first line
+- D) Tracebacks have no order
 
-### Q5. Which part of an SSH key pair do you upload to GitHub?
+### Q5. What is wrong: `if x > 5 print(x)`?
 
-- A) The private key
-- B) The public key (.pub)
-- C) Both keys
-- D) Your passphrase
+- A) Missing quotes
+- B) Nothing
+- C) Missing colon and indentation
+- D) `>` is invalid
 
-### Q6. What causes a merge conflict?
+### Q6. Which structure is best to count orders per status?
 
-- A) The remote is offline
-- B) A branch has too many commits
-- C) A file is in .gitignore
-- D) Two branches change the same lines differently
+- A) dict
+- B) tuple
+- C) str
+- D) list
 
-### Q7. Which Markdown makes a link?
+### Q7. `set([1, 2, 2, 3])` gives:
 
-- A) {text}(url)
-- B) <link>url</link>
-- C) (text)[url]
-- D) [text](url)
+- A) 3
+- B) [1, 2, 2, 3]
+- C) (1, 2, 3)
+- D) {1, 2, 3}
 
-### Q8. What is a pull request?
+### Q8. What does `d.get("x", 0)` do if key `x` is missing?
 
-- A) A proposal on GitHub to merge one branch into another, with review
-- B) A request to delete a branch
-- C) A request for repository access
-- D) A `git pull` command
+- A) Returns 0
+- B) Raises KeyError
+- C) Adds x to d
+- D) Returns None always
 
-### Q9. Which commit message is best?
+### Q9. Why use `with open(...) as f:`?
 
-- A) Add SQL query for monthly revenue
-- B) update
-- C) asdf
-- D) stuff
+- A) It reads JSON
+- B) Python closes the file automatically
+- C) It is required for CSV
+- D) It is faster
 
-### Q10. Which command creates a new branch and switches to it?
+### Q10. What does `csv.DictReader` give for each row?
 
-- A) git merge x
-- B) git switch -c x
-- C) git branch -d x
-- D) git checkout main
+- A) A JSON string
+- B) A dict keyed by the header names
+- C) A list of values
+- D) A tuple
 
 ## Hands-on practical
 
-### Publish a portfolio skeleton
+### Ship-mode report with loops + Revenue by category
 
-Create a public GitHub repository named `fde-portfolio`. You will use it for all capstone projects.
+**Part A — Ship-mode report with loops:** Write `ship_report.py`. Read `orders.csv` with a loop (no extra libraries). Print the number of orders for each of the 4 ship modes, and the percent of all orders that are Same Day.
+
+**Part B — Revenue by category:** Write `category_revenue.py`. Join `order_items.csv` with `products.csv` using a dict. Print the revenue (all statuses) per category, sorted from high to low, and write the same data to `category_revenue.json`.
 
 **Steps:**
 
-1. Create the repo locally with `git init`.
-2. Add `README.md` with: your name, a one-paragraph summary, a 'Projects' table (empty rows for 4 capstones), and contact links.
-3. Add a `.gitignore` that ignores `*.db`, `.env`, `__pycache__/` and `.ipynb_checkpoints/`.
-4. Make at least 3 commits. Use one branch and merge it with a pull request on GitHub.
-5. Push to GitHub.
+1. (A) Use four counter variables, one per ship mode.
+2. (A) Skip the header line.
+3. (A) Print each count and the percent with one decimal place.
+4. (B) Load `{product_id: (category, unit_price)}`.
+5. (B) Loop over the items and add `line_revenue` to a dict by category.
+6. (B) Sort with `sorted(d.items(), key=lambda kv: kv[1], reverse=True)`.
+7. (B) Write JSON with 2 decimals.
 
 **Check:**
 
 ```bash
-git log --oneline | wc -l   # 3 or more
-git ls-files                 # README.md and .gitignore are tracked
+# Part A
+python3 ship_report.py
+# Part B
+python3 category_revenue.py && python3 -m json.tool category_revenue.json
 ```
 
-**Pass when:** The repository is public on GitHub, has 3+ commits, a merged PR, and a README with a table.
+**Pass when:** Part A: Output shows Standard 3058, Second Class 971, First Class 723, Same Day 248 and Same Day 5.0%. Part B: Technology 4,989,672.10, Furniture 4,080,905.10, Office Supplies 470,025.28, in that order.

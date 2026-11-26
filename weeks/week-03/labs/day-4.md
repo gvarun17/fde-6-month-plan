@@ -1,42 +1,68 @@
-# Week 03 · Day 4 (Thursday) — Loops over a customer file
+# Week 03 · Day 4 (Thursday) — Call an API from Python · Query parameters, pagination and retries
 
-**Goal:** Read `orders.csv` line by line and count values with a loop.
+**Goal:** Part A: Use `requests` with a timeout, status checks and JSON parsing. Part B: Write a reusable API client function with retries and pagination.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Create `count_cancelled.py`:
+1. **[Part A — Call an API from Python]** In `brightline-tools`, activate the venv and `pip install requests`.
+
+2. Create `scratch_github.py`:
    ```python
-   path = "/home/YOUR_USER/fde/repo/data/orders.csv"   # change YOUR_USER
+   import requests
 
-   count = 0
-   total = 0
-   with open(path) as f:
-       next(f)                      # skip the header line
-       for line in f:
-           parts = line.strip().split(",")
-           total += 1
-           if parts[5] == "Cancelled":
-               count += 1
-
-   print(f"Cancelled: {count} of {total} ({count / total:.1%})")
+   r = requests.get("https://api.github.com/repos/python/cpython",
+                    headers={"Accept": "application/vnd.github+json"}, timeout=10)
+   r.raise_for_status()
+   repo = r.json()
+   print(repo["full_name"], repo["stargazers_count"] > 10000, r.headers.get("X-RateLimit-Remaining"))
    ```
 
-2. Run it. Then change the code to also count orders where `parts[1]` starts with `"2025"` (use `.startswith`).
+3. Run it. Then change the URL to a repo that does not exist. Catch `requests.HTTPError` and print the status code.
 
-3. Write a `while` loop that prints 5, 4, 3, 2, 1, `Go!`.
+4. Set `timeout=0.001` and catch `requests.Timeout`. Set it back to 10.
 
-4. Use `for i in range(1, 6):` to print the first 5 order lines only. Use `break`.
+5. **[Part B — Query parameters, pagination and retries]** Create `brightline/http.py`:
+   ```python
+   import time, logging, requests
+
+   log = logging.getLogger(__name__)
+   RETRY_CODES = {429, 500, 502, 503, 504}
+
+   def get_json(url, params=None, retries=3, timeout=10, session=None):
+       s = session or requests.Session()
+       for attempt in range(retries + 1):
+           try:
+               r = s.get(url, params=params, timeout=timeout)
+               if r.status_code in RETRY_CODES and attempt < retries:
+                   wait = float(r.headers.get("Retry-After", 2 ** attempt))
+                   log.warning("status %s, retry in %.0fs", r.status_code, wait)
+                   time.sleep(wait)
+                   continue
+               r.raise_for_status()
+               return r.json()
+           except (requests.ConnectionError, requests.Timeout):
+               if attempt == retries:
+                   raise
+               time.sleep(2 ** attempt)
+   ```
+
+6. Fetch 3 pages of repos: `get_json("https://api.github.com/orgs/python/repos", {"per_page": 5, "page": p})` for p = 1..3. Print the names. Make sure no name repeats.
+
+7. Fetch FX rates: `get_json("https://api.frankfurter.app/latest", {"from": "USD", "to": "EUR,INR"})`. (If the URL changed, check https://frankfurter.dev for the current one.)
 
 ## Check that it works
 
 ```bash
-python3 count_cancelled.py
+# Part A
+python scratch_github.py
+# Part B
+python -c "from brightline.http import get_json; d=get_json('https://api.frankfurter.app/latest',{'from':'USD','to':'EUR,INR'}); print(sorted(d['rates']))"
 ```
 
-**Expected result:** `Cancelled: 200 of 5000 (4.0%)` and, after your change, 2847 orders in 2025.
+**Expected result:** Part A: `python/cpython True <a number below 60>` (unauthenticated GitHub calls allow 60 per hour). Part B: `['EUR', 'INR']`
 
-**Done when:** Your script prints 200 cancelled orders and 2847 orders in 2025.
+**Done when:** Part A: Your script handles 200, 404 and timeout cases without a traceback. Part B: Pagination returns 15 different repo names and the FX call returns EUR and INR rates.
 
 [← Back to week 03](../README.md)

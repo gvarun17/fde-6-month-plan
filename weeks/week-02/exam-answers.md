@@ -6,64 +6,67 @@ Do not read this file before you take the exam.
 
 ### Q1 — Answer: B
 
-**Which command moves changes into the staging area?** → git add
+**What is the type of the value `"42"`?** → str
 
-`git add` stages changes. `git commit` saves the staged changes as a commit.
+Quotes make it a string. Convert it with `int("42")` before you calculate.
 
 ### Q2 — Answer: B
 
-**What does `git status` show?** → Which files are changed, staged or untracked
+**What does `10 // 4` return?** → 2
 
-`git status` reports the state of the working directory and the staging area.
+`//` is floor division. `/` gives 2.5 and `%` gives the remainder 2.
 
 ### Q3 — Answer: B
 
-**What is `origin`?** → The default name of the remote repository
+**Which line prints `Total: 97.20` when total = 97.2?** → print(f"Total: {total:.2f}")
 
-`origin` is the usual name for the remote that you cloned from or added first.
+An f-string with `:.2f` formats the float with 2 decimals.
 
 ### Q4 — Answer: A
 
-**Which file tells Git not to track some files?** → .gitignore
+**Where do you start reading a traceback?** → The last line
 
-`.gitignore` lists patterns of files that Git must not track.
+The last line has the error type and message.
 
-### Q5 — Answer: B
+### Q5 — Answer: C
 
-**Which part of an SSH key pair do you upload to GitHub?** → The public key (.pub)
+**What is wrong: `if x > 5 print(x)`?** → Missing colon and indentation
 
-Upload only the public key. Never share the private key.
+An if statement needs `:` and an indented block.
 
-### Q6 — Answer: D
+### Q6 — Answer: A
 
-**What causes a merge conflict?** → Two branches change the same lines differently
+**Which structure is best to count orders per status?** → dict
 
-Git cannot decide which version to keep, so you must choose.
+A dict maps each status (key) to its count (value).
 
 ### Q7 — Answer: D
 
-**Which Markdown makes a link?** → [text](url)
+**`set([1, 2, 2, 3])` gives:** → {1, 2, 3}
 
-Markdown links use square brackets for the text and parentheses for the URL.
+A set keeps only unique values.
 
 ### Q8 — Answer: A
 
-**What is a pull request?** → A proposal on GitHub to merge one branch into another, with review
+**What does `d.get("x", 0)` do if key `x` is missing?** → Returns 0
 
-A PR shows the diff and lets people review before the merge.
+`get` returns the default instead of raising an error.
 
-### Q9 — Answer: A
+### Q9 — Answer: B
 
-**Which commit message is best?** → Add SQL query for monthly revenue
+**Why use `with open(...) as f:`?** → Python closes the file automatically
 
-A good message says what changed, in the imperative mood.
+The context manager closes the file even if an error happens.
 
 ### Q10 — Answer: B
 
-**Which command creates a new branch and switches to it?** → git switch -c x
+**What does `csv.DictReader` give for each row?** → A dict keyed by the header names
 
-`git switch -c` creates and switches. `git checkout -b` does the same in older Git.
+DictReader uses the first line as keys.
 
 ## Practical — how to grade it
 
-Check on GitHub: the Pull requests tab shows one merged PR; the README renders a table; `.gitignore` contains the four patterns. Full marks if all four are true.
+**Part A:** Correct counts: Standard 3058, Second Class 971, First Class 723, Same Day 248. 248 / 5000 = 4.96%, printed as 5.0%.
+Give full marks when all five numbers are right and the script uses a loop, not hard-coded numbers.
+
+**Part B:** Expected: Technology 4989672.10, Furniture 4080905.10, Office Supplies 470025.28. Small rounding differences (±0.01) are acceptable. Full marks if the order and the JSON file are correct.

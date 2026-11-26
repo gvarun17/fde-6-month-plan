@@ -1,4 +1,4 @@
-# Week 03 exam — Python I: values, decisions and loops
+# Week 03 exam — Python packages and tests, HTTP APIs, and Capstone 1
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,92 +6,102 @@ Run it in the terminal: `python3 scripts/take_exam.py 3`
 
 ## Multiple-choice questions
 
-### Q1. What is the type of the value `"42"`?
+### Q1. What makes a folder a regular Python package?
 
-- A) int
-- B) str
-- C) float
-- D) bool
+- A) A `main.py` file
+- B) An `__init__.py` file
+- C) A `.venv` folder
+- D) A README
 
-### Q2. What does `10 // 4` return?
+### Q2. What does `@dataclass` generate for you?
 
-- A) 3
-- B) 2.5
-- C) 2
-- D) 1
+- A) Unit tests
+- B) A database table
+- C) `__init__`, `__repr__` and `__eq__`
+- D) A CLI
 
-### Q3. Which line prints `Total: 97.20` when total = 97.2?
+### Q3. Which file name does pytest find automatically?
 
-- A) print(f"Total: {total:.2f}")
-- B) print(Total: total)
-- C) print(f"Total: total")
-- D) print("Total: " + total)
+- A) test_metrics.py
+- B) metrics_check.py
+- C) check.py
+- D) tests.txt
 
-### Q4. Where do you start reading a traceback?
+### Q4. What is `tmp_path` in pytest?
 
-- A) The middle
-- B) Tracebacks have no order
-- C) The first line
-- D) The last line
+- A) A config file
+- B) An environment variable
+- C) A slow test
+- D) A fixture that gives a temporary folder
 
-### Q5. What is wrong: `if x > 5 print(x)`?
+### Q5. Which log level is for normal progress messages?
 
-- A) Nothing
-- B) `>` is invalid
-- C) Missing quotes
-- D) Missing colon and indentation
+- A) DEBUG
+- B) CRITICAL
+- C) ERROR
+- D) INFO
 
-### Q6. `range(1, 4)` gives:
+### Q6. Which method is used to read data without changing it?
 
-- A) 1, 2, 3
-- B) 1, 2, 3, 4
-- C) 0, 1, 2, 3
-- D) 4, 3, 2, 1
+- A) GET
+- B) POST
+- C) DELETE
+- D) PATCH
 
-### Q7. Which error does `float("two")` raise?
+### Q7. A call returns `401`. What is the most likely cause?
 
-- A) TypeError
-- B) NameError
-- C) KeyError
-- D) ValueError
+- A) The server crashed
+- B) Missing or wrong authentication
+- C) The resource moved
+- D) Too many requests
 
-### Q8. What does `"  Ana ".strip()` return?
+### Q8. Which status codes should a client usually retry?
 
-- A) "ana"
-- B) "Ana "
-- C) "Ana"
-- D) "  Ana"
+- A) 401 and 403
+- B) 200 and 201
+- C) 400 and 404
+- D) 429 and 503
 
-### Q9. What does `sys.argv[1]` contain for `python3 app.py Standard 300`?
+### Q9. Why set `timeout=10` in requests?
 
-- A) "300"
-- B) 300
-- C) "Standard"
-- D) "app.py"
+- A) It is required by HTTP
+- B) To retry
+- C) So a slow server cannot block your program forever
+- D) To make calls faster
 
-### Q10. Which keyword skips to the next loop item?
+### Q10. Where should an API key live?
 
-- A) continue
-- B) pass
-- C) return
-- D) break
+- A) In an environment variable or secret manager
+- B) In a public README
+- C) In the URL of a shared link
+- D) In the code
 
 ## Hands-on practical
 
-### Ship-mode report with loops
+### Top customers feature with tests + Resilient rate client
 
-Write `ship_report.py`. Read `orders.csv` with a loop (no extra libraries). Print the number of orders for each of the 4 ship modes, and the percent of all orders that are Same Day.
+**Part A — Top customers feature with tests:** Add `top_customers(orders, n)` to `metrics.py`. It returns the `n` customer IDs with the most orders, as a list of `(customer_id, count)` tuples, sorted by count (high to low) and then by ID (low to high). Add a CLI option `--top N`.
+
+**Part B — Resilient rate client:** Write `fetch_rate(currency, session)` that calls the FX API through `get_json`, and three offline tests: success, a 503 then success (retry works), and a 400 (no retry, error raised).
 
 **Steps:**
 
-1. Use four counter variables, one per ship mode.
-2. Skip the header line.
-3. Print each count and the percent with one decimal place.
+1. (A) Write the test first with a fake list of 6 orders.
+2. (A) Implement the function with `collections.Counter`.
+3. (A) Add `--top` to the CLI.
+4. (A) Run ruff and pytest. Commit and push.
+5. (B) Use a fake session object whose `.get()` returns prepared fake responses.
+6. (B) Patch `time.sleep` so tests do not wait.
+7. (B) Assert how many times `.get()` was called.
 
 **Check:**
 
 ```bash
-python3 ship_report.py
+# Part A
+python -m brightline.cli --top 3
+pytest -q
+# Part B
+pytest -q tests/test_http.py
 ```
 
-**Pass when:** Output shows Standard 3058, Second Class 971, First Class 723, Same Day 248 and Same Day 5.0%.
+**Pass when:** Part A: `--top 3` prints customers 572, 701 and 955 with 13 orders each, and all tests pass. Part B: 3 tests pass in under 2 seconds with the network turned off.

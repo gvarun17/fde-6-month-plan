@@ -36,40 +36,42 @@ A pipe connects the output (stdout) of the left command to the input (stdin) of 
 
 ### Q6 — Answer: B
 
-**`uniq -c` gives wrong counts. What did you probably forget?** → To use `sort` before `uniq`
+**Which command moves changes into the staging area?** → git add
 
-`uniq` only joins lines that are next to each other. You must `sort` first.
+`git add` stages changes. `git commit` saves the staged changes as a commit.
 
-### Q7 — Answer: C
+### Q7 — Answer: D
 
-**Which command overwrites `out.txt` with the output?** → cmd > out.txt
+**What does `git status` show?** → Which files are changed, staged or untracked
 
-`>` creates or overwrites. `>>` appends. `<` reads input from a file.
+`git status` reports the state of the working directory and the staging area.
 
 ### Q8 — Answer: D
 
-**In a CSV file, what is the first line usually?** → The header with column names
+**What is `origin`?** → The default name of the remote repository
 
-The first line usually holds the column names. That is why `wc -l` is one more than the row count.
+`origin` is the usual name for the remote that you cloned from or added first.
 
 ### Q9 — Answer: B
 
-**Which tool gives Windows users a real Ubuntu terminal for free?** → WSL
+**Which file tells Git not to track some files?** → .gitignore
 
-WSL (Windows Subsystem for Linux) runs Ubuntu inside Windows.
+`.gitignore` lists patterns of files that Git must not track.
 
-### Q10 — Answer: A
+### Q10 — Answer: B
 
-**What does `cut -d, -f6 orders.csv` do?** → Prints column 6, using a comma as separator
+**Which part of an SSH key pair do you upload to GitHub?** → The public key (.pub)
 
-`-d,` sets the delimiter to a comma and `-f6` selects field 6.
+Upload only the public key. Never share the private key.
 
 ## Practical — how to grade it
 
-Region is column 7. One correct answer:
+**Part A:** Region is column 7. One correct answer:
 
 ```bash
 tail -n +2 data/customers.csv | cut -d, -f7 | sort | uniq -c > ~/fde/notes/region_counts.txt
 ```
 
 Expected: `202 Central`, `209 East`, `253 South`, `336 West`. Give full marks if the numbers match.
+
+**Part B:** Check on GitHub: the Pull requests tab shows one merged PR; the README renders a table; `.gitignore` contains the four patterns. Full marks if all four are true.

@@ -1,40 +1,63 @@
-# Week 01 · Day 5 (Friday) — Install Python and SQLite, build the database
+# Week 01 · Day 5 (Friday) — Branches, .gitignore and merge · Pull request and merge conflict
 
-**Goal:** Install the core tools and create the course database `data/shop.db`.
+**Goal:** Part A: Work on a branch, ignore files, and merge into main. Part B: Open a pull request on GitHub and resolve a merge conflict.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. **Ubuntu/WSL:** `sudo apt install -y python3 python3-pip python3-venv sqlite3 git`.
-   **macOS:** install Homebrew from https://brew.sh, then `brew install python sqlite git`.
+1. **[Part A — Branches, .gitignore and merge]** Create and switch to a branch: `git switch -c add-data-folder`.
 
-2. Check versions: `python3 --version`, `sqlite3 --version`, `git --version`.
-
-3. (Optional) Make the data again from the script. It gives the same data every time:
+2. Create a folder and a large dummy file:
    ```bash
-   cd ~/fde/repo
-   python3 scripts/make_data.py
+   mkdir data && seq 1 100000 > data/big.csv
    ```
 
-4. Build the SQLite database from the CSV files:
-   ```bash
-   python3 scripts/build_db.py
+3. Create `.gitignore` with these lines:
+   ```
+   data/*.csv
+   *.db
+   .env
    ```
 
-5. Ask the database a question:
+4. Run `git status`. `big.csv` must not appear. Commit `.gitignore` with `Ignore data files`.
+
+5. Switch back and merge:
    ```bash
-   sqlite3 data/shop.db "SELECT status, COUNT(*) FROM orders GROUP BY status;"
+   git switch main
+   git merge add-data-folder
+   git push
    ```
+
+6. Delete the branch: `git branch -d add-data-folder`.
+
+7. **[Part B — Pull request and merge conflict]** Create branch `update-goals`. Change the first goal line in README.md. Commit and push: `git push -u origin update-goals`.
+
+8. On GitHub, click **Compare & pull request**. Write a title and a description. Do **not** merge yet.
+
+9. Back in the terminal: `git switch main`. Change the **same** goal line in a different way. Commit and push.
+
+10. On GitHub the PR now says it has conflicts. In the terminal:
+   ```bash
+   git switch update-goals
+   git merge main
+   ```
+
+11. Open README.md. Find the `<<<<<<<`, `=======` and `>>>>>>>` markers. Keep the correct text. Delete the markers.
+
+12. `git add README.md`, `git commit -m "Resolve conflict in goals"`, `git push`. Merge the PR on GitHub. Then `git switch main && git pull`.
 
 ## Check that it works
 
 ```bash
-sqlite3 data/shop.db "SELECT COUNT(*) FROM orders;"
+# Part A
+git check-ignore data/big.csv && git log --oneline -1
+# Part B
+git log --oneline --graph -8
 ```
 
-**Expected result:** `5000`
+**Expected result:** Part A: `data/big.csv` is printed (it is ignored), then the last commit `Ignore data files`. Part B: A graph that shows the branch, the conflict-resolution commit and the merge into main.
 
-**Done when:** Python 3, SQLite and Git print a version, and the database returns 5000 orders.
+**Done when:** Part A: `.gitignore` is on GitHub and `big.csv` is not. Part B: The PR shows **Merged** on GitHub and local `main` matches GitHub.
 
 [← Back to week 01](../README.md)

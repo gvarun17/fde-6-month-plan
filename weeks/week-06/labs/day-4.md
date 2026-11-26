@@ -1,29 +1,38 @@
-# Week 06 · Day 4 (Thursday) — Capstone 1, part 1 — account health metrics
+# Week 06 · Day 4 (Thursday) — One stack: pipeline, database, API · Integration tests
 
-**Goal:** Build the metrics and the report for Capstone 1 (see `capstones/capstone-1/README.md`).
+**Goal:** Part A: Run all parts with Compose and make the pipeline a one-off service. Part B: Test the API against a real PostgreSQL in a container.
 
 > ✅ **Cost:** Free. This lab uses only free tools on your computer.
 
 ## Steps
 
-1. Read `capstones/capstone-1/README.md` in the course repo.
+1. **[Part A — One stack: pipeline, database, API]** In `compose.yaml` define `db`, `pipeline` (runs `python -m pipeline run --full`, `restart: "no"`) and `api`.
 
-2. In `metrics.py` add `account_health(orders, items, products, customer_id)`. It returns a dict: order count, revenue (excluding Cancelled), last order date, return count, cancelled count.
+2. Use `env_file: .env` for the api and pipeline services.
 
-3. Add `health_score()` with simple, documented rules (for example: start at 100, −20 if no order in the last 180 days of the data, −10 per return above 1, −10 per cancellation).
+3. Add endpoints: `GET /quality/latest` (returns the last quality report) and `GET /customers/{id}/health`.
 
-4. Add `brightline/fx.py` with `usd_to(currency)` that uses `get_json` and caches the rate in memory.
+4. `make up` then `make load`. Call all endpoints.
 
-5. Add an `--account ID` option to `cli.py` that prints the metrics, the score and the revenue in USD and EUR. Run it for customer 572.
+5. **[Part B — Integration tests]** Create `tests/fixtures/` with small CSVs (10 customers, 20 orders, 30 items) that you write by hand.
+
+6. Create a test database service `db_test` in a `compose.test.yaml` (or use Testcontainers).
+
+7. Write `tests/integration/test_api_db.py`: load the fixture with the pipeline function, then call endpoints with TestClient and check exact values from your fixture.
+
+8. Add `make test-integration`. Keep `make test` for fast unit tests only.
 
 ## Check that it works
 
 ```bash
-python -c "from brightline.cli import main; main(['--account', '572'])"
+# Part A
+make up && make load && curl -s -H "X-API-Key: $(grep API_KEY .env | cut -d= -f2)" localhost:8000/quality/latest | head -c 300
+# Part B
+make test && make test-integration
 ```
 
-**Expected result:** A summary for customer 572 with 13 orders (your score depends on your documented rules).
+**Expected result:** Part A: A JSON quality report with the same-day warning (171 rows). Part B: Unit tests and integration tests pass; the integration run removes its database at the end.
 
-**Done when:** `--account 572` prints the metrics, the score and revenue in USD and one other currency.
+**Done when:** Part A: The stack starts with `make up`, loads with `make load`, and all endpoints answer. Part B: At least 5 integration tests pass against PostgreSQL.
 
 [← Back to week 06](../README.md)

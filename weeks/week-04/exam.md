@@ -1,4 +1,4 @@
-# Week 04 exam — Python II: data structures, functions, files and packages
+# Week 04 exam — SQL: queries, joins, CTEs and window functions
 
 Answer the 10 questions first. Then do the practical task. Pass mark: 70%.
 
@@ -6,93 +6,103 @@ Run it in the terminal: `python3 scripts/take_exam.py 4`
 
 ## Multiple-choice questions
 
-### Q1. Which structure is best to count orders per status?
+### Q1. Which clause filters rows before grouping?
 
-- A) dict
-- B) tuple
-- C) list
-- D) str
+- A) ORDER BY
+- B) WHERE
+- C) HAVING
+- D) LIMIT
 
-### Q2. `set([1, 2, 2, 3])` gives:
+### Q2. What does a primary key guarantee?
 
-- A) (1, 2, 3)
-- B) {1, 2, 3}
-- C) [1, 2, 2, 3]
-- D) 3
+- A) The table is small
+- B) Each row has a unique, non-null identifier
+- C) The column is sorted
+- D) The column is text
 
-### Q3. What does `d.get("x", 0)` do if key `x` is missing?
+### Q3. `SELECT COUNT(*) FROM orders WHERE status = 'Cancelled';` returns:
 
-- A) Raises KeyError
-- B) Adds x to d
-- C) Returns None always
-- D) Returns 0
+- A) All orders
+- B) An error
+- C) A list of cancelled orders
+- D) The number of cancelled orders
 
-### Q4. Why use `with open(...) as f:`?
+### Q4. Which query is safe from SQL injection in Python sqlite3?
 
-- A) It reads JSON
-- B) It is required for CSV
-- C) Python closes the file automatically
-- D) It is faster
+- A) con.execute("... WHERE id = ?", (x,))
+- B) con.execute("... WHERE id = %s" % x)
+- C) con.execute("... WHERE id = " + x)
+- D) con.execute(f"... WHERE id = {x}")
 
-### Q5. What does `csv.DictReader` give for each row?
+### Q5. What does `LIKE 'Ph%'` match?
 
-- A) A JSON string
-- B) A dict keyed by the header names
-- C) A tuple
-- D) A list of values
+- A) Exactly 'Ph%'
+- B) Text that starts with Ph
+- C) Text that contains % only
+- D) Text that ends with Ph
 
-### Q6. Which is the best practice?
+### Q6. Which join keeps all customers, even those without orders?
 
-- A) `except:` around all code
-- B) Never use try
-- C) Catch the specific error you expect, such as ValueError
-- D) Print and ignore every error
+- A) INNER JOIN
+- B) orders LEFT JOIN customers
+- C) customers LEFT JOIN orders
+- D) CROSS JOIN
 
-### Q7. What does `pip freeze > requirements.txt` do?
+### Q7. How do you find customers with no orders?
 
-- A) Activates the venv
-- B) Deletes packages
-- C) Writes the installed package versions to a file
-- D) Installs packages
+- A) HAVING COUNT(*) = 0 after INNER JOIN
+- B) GROUP BY customer_id
+- C) LEFT JOIN orders ... WHERE o.order_id IS NULL
+- D) INNER JOIN ... WHERE order_id IS NULL
 
-### Q8. A function without `return` returns:
+### Q8. What is a CTE?
 
-- A) An error
-- B) 0
-- C) None
-- D) The last value
+- A) A transaction
+- B) A type of index
+- C) A named sub-query defined with WITH
+- D) A constraint
 
-### Q9. Which JSON value maps to a Python dict?
+### Q9. `RANK()` vs `ROW_NUMBER()` when two rows tie:
 
-- A) string
-- B) object
-- C) array
-- D) number
+- A) Both give different numbers
+- B) RANK gives the same rank to ties; ROW_NUMBER gives different numbers
+- C) ROW_NUMBER gives ties the same number
+- D) Neither works with ties
 
-### Q10. What does `if __name__ == "__main__":` allow?
+### Q10. What does `LAG(n) OVER (ORDER BY month)` return?
 
-- A) Running code only when the file is run directly, not when it is imported
-- B) Defining a class
-- C) Running two files at once
-- D) Faster code
+- A) The next month's n
+- B) The max of n
+- C) The total of n
+- D) The previous month's n
 
 ## Hands-on practical
 
-### Revenue by category
+### Answer the customer's questions + Policy audit: Same Day deliveries
 
-Write `category_revenue.py`. Join `order_items.csv` with `products.csv` using a dict. Print the revenue (all statuses) per category, sorted from high to low, and write the same data to `category_revenue.json`.
+**Part A — Answer the customer's questions:** The Brightline operations manager sends you five questions. Write one SQL query per question in `week07_practical.sql`, with a comment that states the answer.
+
+**Part B — Policy audit: Same Day deliveries:** Brightline's shipping policy says Same Day is only available in New York, Chicago, Dallas, Los Angeles and Seattle. Write one SQL query that counts Same Day orders outside these cities, and a second query that lists the top 3 cities with violations. Write a 3-sentence finding for the customer.
 
 **Steps:**
 
-1. Load `{product_id: (category, unit_price)}`.
-2. Loop over the items and add `line_revenue` to a dict by category.
-3. Sort with `sorted(d.items(), key=lambda kv: kv[1], reverse=True)`.
-4. Write JSON with 2 decimals.
+1. (A) How many orders are still Shipped (not yet delivered)?
+2. (A) Which ship mode has the most orders?
+3. (A) How many products cost more than $500?
+4. (A) How many customers are in the Corporate segment?
+5. (A) How many orders were placed in December 2025?
+6. (B) Join orders to customers.
+7. (B) Filter `ship_mode = 'Same Day'` and `city NOT IN (...)`.
+8. (B) Group by city for the second query.
+9. (B) Write the finding: the number, the impact, and a suggested next step.
 
 **Check:**
 
 ```bash
-python3 category_revenue.py && python3 -m json.tool category_revenue.json
+# Part A
+sqlite3 ~/fde/repo/data/shop.db < week07_practical.sql
+# Part B
+sqlite3 ~/fde/repo/data/shop.db < same_day_audit.sql
 ```
 
-**Pass when:** Technology 4,989,672.10, Furniture 4,080,905.10, Office Supplies 470,025.28, in that order.
+**Pass when:** Part A: Answers: 311, Standard (3058), 13, 311, 334. Part B: 171 of 248 Same Day orders are outside the allowed cities. Top cities: Boston (24), Austin (21), San Francisco (20).
